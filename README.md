@@ -52,8 +52,7 @@ tests/                        테스트 (구현 예정)
   "name": "상품 이름",
   "categoryId": "tools",
   "price": 12000,
-  "description": "상품 설명. 줄바꿈은 
- 으로 씁니다.",
+  "description": "상품 설명. 줄바꿈은 \n으로 씁니다.",
   "imagePath": "/images/products/my-product.jpg"
 }
 ```
