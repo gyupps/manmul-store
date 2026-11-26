@@ -2,14 +2,16 @@ import { useEffect, useRef } from 'react'
 import { brand } from './brand'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
-import { productName, products } from './data'
+import { productName } from './data'
 import { AccountPage } from './pages/AccountPage'
+import { AdminPage } from './pages/AdminPage'
 import { CartPage } from './pages/CartPage'
 import { DetailPage } from './pages/DetailPage'
 import { HomePage } from './pages/HomePage'
 import { NoticePage, NotFoundPage, SupportPage } from './pages/InfoPages'
 import { ListPage } from './pages/ListPage'
 import { useRoute } from './router'
+import { useCatalog } from './store/catalog'
 
 const pageTitles: Record<string, string> = {
   '/products': '상품 목록',
@@ -25,11 +27,13 @@ function App() {
   const previousPath = useRef(path)
   const productId = path.startsWith('/product/') ? path.slice('/product/'.length) : null
 
+  const { products } = useCatalog()
+  const product = products.find((item) => item.id === productId)
+  const title = product ? productName(product) : path.startsWith('/admin') ? '상품 관리' : pageTitles[path]
+
   useEffect(() => {
-    const product = products.find((item) => item.id === productId)
-    const title = product ? productName(product) : pageTitles[path]
     document.title = `${title ? `${title} - ` : ''}${brand.nameKo} | ${brand.nameEn}`
-  }, [path, productId])
+  }, [title])
 
   // 화면이 바뀔 때만 맨 위로 이동하고 본문에 포커스를 준다.
   useEffect(() => {
@@ -41,6 +45,7 @@ function App() {
 
   const page = () => {
     if (productId !== null) return <DetailPage id={productId} />
+    if (path === '/admin' || path.startsWith('/admin/')) return <AdminPage key={path} path={path} />
     switch (path) {
       case '/': return <HomePage />
       case '/products': return <ListPage params={params} />

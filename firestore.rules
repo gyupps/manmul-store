@@ -2,6 +2,50 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // 여기 적지 않은 경로는 모두 거부된다.
+
+    // 관리자 한 명: 콘솔에서 만든 config/admin 문서의 uid이며 이메일 인증을 마친 계정.
+    // 이 문서에는 쓰기 허용이 없으므로 앱에서는 아무도 만들거나 바꿀 수 없다.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.uid == get(/databases/$(database)/documents/config/admin).data.uid;
+    }
+
+    match /config/admin {
+      // 지정된 본인만 자신이 관리자인지 확인할 수 있다.
+      allow get: if request.auth != null && resource != null && request.auth.uid == resource.data.uid;
+    }
+
+    // 상품: 방문자는 공개 상품만 읽는다. 목록 조회도 visibility == 'public' 조건이 있어야 한다.
+    match /products/{productId} {
+      function validProduct() {
+        let data = request.resource.data;
+        return productId.matches('^[a-z0-9-]{1,100}$')
+          && data.keys().hasOnly(['name', 'price', 'categoryId', 'description', 'imagePath', 'visibility',
+            'summary', 'specs', 'recommendRank', 'popularRank', 'bestRank', 'createdAt', 'updatedAt'])
+          && data.keys().hasAll(['name', 'price', 'categoryId', 'description', 'imagePath', 'visibility',
+            'createdAt', 'updatedAt'])
+          && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+          && data.price is int && data.price >= 0 && data.price <= 100000000
+          && data.categoryId is string && data.categoryId.matches('^[a-z0-9-]{1,40}$')
+          && data.description is string && data.description.size() >= 1 && data.description.size() <= 5000
+          && (data.imagePath == null
+            || (data.imagePath is string && data.imagePath.matches('^/images/[A-Za-z0-9_./-]{1,200}$')))
+          && data.visibility in ['draft', 'public', 'hidden']
+          && (!('summary' in data) || (data.summary is string && data.summary.size() <= 200))
+          && (!('specs' in data) || (data.specs is list && data.specs.size() <= 20))
+          && (!('recommendRank' in data) || data.recommendRank is int)
+          && (!('popularRank' in data) || data.popularRank is int)
+          && (!('bestRank' in data) || data.bestRank is int)
+          && data.updatedAt == request.time;
+      }
+
+      allow read: if (resource != null && resource.data.visibility == 'public') || isAdmin();
+      allow create: if isAdmin() && validProduct() && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() && validProduct() && request.resource.data.createdAt == resource.data.createdAt;
+      // 영구 삭제는 허용하지 않는다. 숨김(hidden)을 쓴다.
+    }
+
     match /users/{uid} {
       function isOwner() {
         return request.auth != null && request.auth.uid == uid;

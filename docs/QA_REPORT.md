@@ -111,3 +111,10 @@ node -e "const fs=require('node:fs'); for(const name of ['products','reviews','n
 - 실제 프로젝트 접근 검사 22/22(프로필·장바구니·주문 문서의 본인 허용, 다른 계정·비로그인 거부). 임시 계정 삭제.
 - firestore.rules는 변경이 없어 규칙 테스트(이전 8/8)를 반복하지 않았다.
 - 미실시: 실제 휴대폰, Edge 외 브라우저, 콘솔 규칙 원문 대조, 독립 리뷰.
+
+## 이메일 인증·관리자 상품 — feat/admin-products
+- `npm.cmd run build`, `npm.cmd run lint` 성공.
+- `npm.cmd run test:rules` 21/21 (Temurin 21 임시 JRE, firebase-tools 15.37.0). 대조: 이메일 인증 조건을 빼면 3건, 상품 전체 공개로 바꾸면 4건 실패.
+- `npm.cmd run test:e2e` 45/45, 페이지 예외 없음. Auth·Firestore 에뮬레이터, Edge 헤드리스. 인증 메일은 에뮬레이터 링크로 처리.
+- 1440·320px 관리자 화면 스크린샷 확인 중 320px 헤더의 상품 관리 링크 줄바꿈을 발견해 모바일에서는 메뉴에만 표시하도록 수정.
+- 실제 프로젝트: 새 규칙 미게시(비로그인 공개 상품 조회 403 확인). 실제 인증 메일 수신, 실제 관리자 흐름, 실제 휴대폰, 타 브라우저, 독립 리뷰 미검증.

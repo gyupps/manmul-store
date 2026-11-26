@@ -1,7 +1,14 @@
 import { inquiries, notices } from '../data'
 import { InquiryEntry } from '../components/InquiryEntry'
+import { useCatalog } from '../store/catalog'
 
 export function SupportPage() {
+  const { products } = useCatalog()
+  // 공개 중인 상품의 문의만 대표로 보여 준다.
+  const featured = inquiries
+    .filter((item) => item.featured && products.some((product) => product.id === item.productId))
+    .slice(0, 3)
+
   return (
     <section className="section">
       <h1>고객센터</h1>
@@ -11,12 +18,12 @@ export function SupportPage() {
           <InquiryEntry key={item.id} item={item} />
         ))}
       </section>
-      <section className="section">
+      {featured.length > 0 && <section className="section">
         <h2>대표 상품 문의</h2>
-        {inquiries.filter((item) => item.productId && item.featured).slice(0, 3).map((item) => (
+        {featured.map((item) => (
           <InquiryEntry key={item.id} item={item} />
         ))}
-      </section>
+      </section>}
     </section>
   )
 }

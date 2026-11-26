@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
+import { CatalogStatus } from '../components/CatalogStatus'
 import { ProductGrid } from '../components/ProductGrid'
-import { categories, productName, products } from '../data'
+import { categories, productName } from '../data'
 import { listHref, rememberList } from '../router'
+import { useCatalog } from '../store/catalog'
 import type { Product } from '../types'
 
 const sorters: Record<string, (a: Product, b: Product) => number> = {
@@ -19,6 +21,8 @@ export function ListPage({ params }: { params: URLSearchParams }) {
   const sort = params.get('sort') ?? ''
   const categoryName = categories.find((item) => item.id === category)?.name
 
+  const { status, products } = useCatalog()
+
   useEffect(() => rememberList(listHref({ category, q, sort })), [category, q, sort])
 
   const items = products.filter(
@@ -35,6 +39,7 @@ export function ListPage({ params }: { params: URLSearchParams }) {
     <section className="section">
       <p className="sub"><a href="#/">홈</a> / 상품</p>
       <h1>{title}</h1>
+      {status !== 'ready' ? <CatalogStatus status={status} /> : <>
       <div className="list-toolbar">
         <p role="status">상품 {items.length}개</p>
         <label>
@@ -55,6 +60,7 @@ export function ListPage({ params }: { params: URLSearchParams }) {
           <a className="button" href={listHref()}>전체 상품 보기</a>
         </div>
       )}
+      </>}
     </section>
   )
 }

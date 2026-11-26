@@ -1,7 +1,9 @@
-import { productName, products } from '../data'
+import { productName } from '../data'
+import { useCatalog } from '../store/catalog'
 import type { Inquiry } from '../types'
 
 export function InquiryEntry({ item, showProduct = true }: { item: Inquiry; showProduct?: boolean }) {
+  const { products } = useCatalog()
   const product = products.find((product) => product.id === item.productId)
   return (
     <details>

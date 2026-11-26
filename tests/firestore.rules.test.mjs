@@ -99,7 +99,7 @@ test('본인이라도 형식에 맞지 않는 장바구니 항목은 거부한�
 })
 
 test('정해 두지 않은 경로는 로그인해도 거부한다', async () => {
-  for (const path of [['products', 'p1'], ['users', 'alice', 'secrets', 's1']]) {
+  for (const path of [['unlisted', 'x'], ['config', 'other'], ['users', 'alice', 'secrets', 's1']]) {
     await denied(getDoc(doc(alice, ...path)))
     await denied(setDoc(doc(alice, ...path), { a: 1 }))
   }

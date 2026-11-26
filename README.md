@@ -20,17 +20,18 @@ npm.cmd run build
 npm.cmd run preview -- --host 127.0.0.1
 ```
 
-build는 TypeScript 검사 후 dist/에 결과물을 생성합니다. preview는 빌드 결과를 로컬에서 제공합니다. `npm.cmd run lint`는 템플릿에 포함된 Oxlint 검사입니다. 기능 테스트 러너는 아직 도입하지 않았습니다.
+build는 TypeScript 검사 후 dist/에 결과물을 생성합니다. preview는 빌드 결과를 로컬에서 제공합니다. `npm.cmd run lint`는 템플릿에 포함된 Oxlint 검사입니다. 테스트 방법은 아래를 참조합니다.
 
-## 회원·장바구니 (Firebase)
-- `.env.example`을 `.env.local`로 복사해 Firebase 웹 앱 설정값을 채웁니다. 값이 없으면 회원 기능만 꺼집니다.
+## 회원·장바구니·상품 (Firebase)
+- `.env.example`을 `.env.local`로 복사해 Firebase 웹 앱 설정값을 채웁니다. 값이 없으면 회원 기능이 꺼지고 상품을 불러올 수 없습니다.
 - 비회원 장바구니는 브라우저에 저장하고, 로그인하면 계정 장바구니에 합칩니다.
 - Firestore 구조: `users/{uid}`(email, createdAt), `users/{uid}/cart/{상품 id}`(quantity, updatedAt). 상품 id는 100자 이하여야 합니다.
 - 접근 규칙은 `firestore.rules`입니다. 파일을 고쳐도 Firebase에는 자동 적용되지 않습니다. 콘솔의 Firestore → 규칙에 붙여 넣고 게시합니다.
-- 규칙 테스트(Java 21 이상과 Firebase CLI 필요, 실제 프로젝트에 접속하지 않음):
+- 테스트에는 Java 21 이상과 Firebase CLI(`firebase` 명령)가 필요합니다. 에뮬레이터만 사용하며 실제 프로젝트에 접속하지 않습니다.
 
 ```powershell
-npx.cmd firebase-tools emulators:exec --only firestore --project demo-manmul "node --test tests/firestore.rules.test.mjs"
+npm.cmd run test:rules   # Firestore 보안 규칙
+npm.cmd run test:e2e     # 인증·관리자·상품·장바구니 화면 흐름 (설치된 Edge 또는 Chrome 사용)
 ```
 
 ## 폴더 구조
@@ -46,33 +47,30 @@ src/components/               공통 UI
 src/pages/                    페이지
 src/data/                     products/categories/reviews/inquiries/notices.json
 src/story/                    events/triggers/endings.ts
-src/store/                    상태 관리 (구현 예정)
+src/store/                    로그인·장바구니·상품 상태
 src/styles/                   공통 스타일
-tests/                        테스트 (구현 예정)
+tests/                        규칙 테스트와 화면 흐름 테스트
 ```
 
 루트에는 Vite·TypeScript·Oxlint 설정, index.html, package.json과 package-lock.json도 있습니다. 빈 폴더는 .gitkeep으로 유지합니다.
 
 ## 상품과 이미지 추가
-1. 이미지를 `public/images/products/`에 넣습니다(세로 4:5 권장, 파일명은 영문 소문자와 `-`).
-2. `src/data/products.json` 배열에 항목을 추가합니다.
+상품의 원본은 Firestore입니다. `src/data/products.json`을 고쳐도 화면은 바뀌지 않습니다.
 
-```json
-{
-  "id": "my-product",
-  "name": "상품 이름",
-  "categoryId": "tools",
-  "price": 12000,
-  "description": "상품 설명. 줄바꿈은 \n으로 씁니다.",
-  "imagePath": "/images/products/my-product.jpg"
-}
-```
+1. 이미지를 `public/images/products/`에 넣습니다(세로 4:5 권장, 파일명은 영문·숫자·`-`). 업로드 기능은 없습니다.
+2. 관리자 계정으로 로그인해 `#/admin`에서 ‘새 상품 등록’을 누릅니다.
+3. 상품명, 가격, 분류, 설명, 이미지 경로(`/images/products/파일명`, 선택)를 입력해 초안으로 저장하고 미리보기 뒤 공개합니다.
 
-- `id`는 다른 상품과 겹치지 않게 정합니다. 상세 주소는 `#/product/my-product`입니다.
-- `categoryId`는 `categories.json`의 `id` 중 하나입니다(`food`, `tools`, `cosmos`).
-- 이미지가 아직 없으면 `"imagePath": null`로 두면 플레이스홀더가 표시됩니다.
-- 선택 항목: `summary`, `specs`, `recommendRank`, `popularRank`, `bestRank`(홈의 추천·인기·BEST 순서).
-- 후기는 `reviews.json`, 문의·답변은 `inquiries.json`에 추가하고 `productId`에 상품 `id`를 적습니다.
+- 영구 삭제 대신 ‘숨기기’를 씁니다.
+- 후기는 `reviews.json`, 문의·답변은 `inquiries.json`에 추가하고 `productId`에 관리 화면에 표시되는 상품 ID를 적습니다.
+- 분류를 늘리려면 `categories.json`을 고칩니다.
+
+## 관리자 지정
+1. 앱에서 관리자용 계정을 가입하고 인증 메일의 링크를 누른 뒤 계정 화면에서 ‘인증 완료 확인’을 누릅니다.
+2. `#/admin`에 표시되는 UID를 복사합니다(Firebase 콘솔 Authentication → 사용자에서도 확인 가능).
+3. 콘솔 Firestore → 데이터에서 컬렉션 `config`, 문서 ID `admin`을 만들고 문자열 필드 `uid`에 UID를 넣습니다.
+4. `firestore.rules`를 게시한 상태에서 `#/admin`의 ‘다시 확인’을 누릅니다.
+5. 처음 한 번 ‘기존 상품 가져오기’를 누릅니다. 다시 눌러도 기존 문서를 덮어쓰거나 중복 생성하지 않습니다.
 
 작업 전에 AGENTS.md, docs/TASKS.md, docs/HANDOFF.md를 읽습니다. 초기화 이후에는 `git switch -c feat/작업명`으로 브랜치를 만들고 병렬 구현은 별도 worktree를 사용합니다. 작업 종료 시 TASKS·HANDOFF·QA_REPORT를 갱신합니다.
 

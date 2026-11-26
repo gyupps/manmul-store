@@ -1,0 +1,387 @@
+// 화면 흐름 테스트. Auth·Firestore 에뮬레이터에서만 실행한다. 실행: npm.cmd run test:e2e
+// 에뮬레이터 설정으로 임시 폴더에 빌드해 5199 포트에서 제공하므로 개발 서버와 겹치지 않는다.
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import { extname, join } from 'node:path'
+import { build } from 'vite'
+import { closeAll, launch, pageErrors, sleep } from './browser.mjs'
+
+const firestore = process.env.FIRESTORE_EMULATOR_HOST
+const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST
+if (!firestore || !authHost) throw new Error('에뮬레이터 안에서 실행해야 합니다: npm.cmd run test:e2e')
+
+const PROJECT = 'demo-manmul'
+const BASE = 'http://127.0.0.1:5199/'
+const PASSWORD = 'test-pass-123'
+const STAR = 'mini-glow-star-stickers'
+const MEMORY = 'tomorrows-memory'
+
+const work = mkdtempSync(join(tmpdir(), 'manmul-e2e-'))
+const dist = join(work, 'dist')
+Object.assign(process.env, {
+  VITE_USE_EMULATORS: '1',
+  VITE_FIREBASE_PROJECT_ID: PROJECT,
+  VITE_FIREBASE_API_KEY: 'demo-key',
+  VITE_FIREBASE_AUTH_DOMAIN: 'localhost',
+})
+await build({ logLevel: 'error', build: { outDir: dist, emptyOutDir: true } })
+
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }
+const server = createServer((request, response) => {
+  let file = join(dist, new URL(request.url, BASE).pathname)
+  if (!existsSync(file) || statSync(file).isDirectory()) file = join(dist, 'index.html')
+  response.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' })
+  response.end(readFileSync(file))
+})
+await new Promise((resolve) => server.listen(5199, '127.0.0.1', resolve))
+
+let passed = 0
+let failed = 0
+const expect = (label, actual, wanted) => {
+  const ok = actual === wanted
+  if (ok) passed++
+  else failed++
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${label}${ok ? '' : `: ${JSON.stringify(actual)} (기대 ${JSON.stringify(wanted)})`}`)
+}
+const scenario = async (name, run) => {
+  console.log(`-- ${name}`)
+  try { await run() } catch (error) { failed++; console.log(`FAIL ${name}: ${error.message}`) }
+}
+
+// 에뮬레이터 전용 도우미: 콘솔 작업과 인증 메일 링크 클릭을 대신한다.
+const documents = `http://${firestore}/v1/projects/${PROJECT}/databases/(default)/documents`
+const asConsole = { authorization: 'Bearer owner', 'content-type': 'application/json' }
+const setAdmin = (uid) => fetch(`${documents}/config/admin`, {
+  method: 'PATCH', headers: asConsole, body: JSON.stringify({ fields: { uid: { stringValue: uid } } }),
+})
+const productCount = async () =>
+  ((await (await fetch(`${documents}/products?pageSize=100`, { headers: asConsole })).json()).documents ?? []).length
+const mails = async (email) =>
+  (await (await fetch(`http://${authHost}/emulator/v1/projects/${PROJECT}/oobCodes`)).json())
+    .oobCodes.filter((code) => code.email === email && code.requestType === 'VERIFY_EMAIL')
+const openMailLink = async (email) => fetch((await mails(email)).at(-1).oobLink)
+
+const main = await launch(join(work, 'profile-main'), BASE)
+const p = main.page // 회원·관리자 브라우저
+const visitor = (await launch(join(work, 'profile-visitor'), BASE)).page // 로그인하지 않는 방문자
+
+const account = async (page, kind, email) => {
+  await page.go('#/account')
+  await page.wait(`!!document.querySelector('input[name=email]')`, '로그인 폼')
+  const signingUp = await page.js(`document.querySelector('h1').textContent === '회원가입'`)
+  if (signingUp !== (kind === 'signup')) await page.click('.link-button')
+  await page.type('input[name=email]', email)
+  await page.type('input[name=password]', PASSWORD)
+  await page.click('main button[type=submit]')
+  await page.has('로그아웃')
+}
+const logout = async () => {
+  await p.go('#/account')
+  await p.click('main button', '로그아웃')
+  await p.wait(`!!document.querySelector('input[name=email]')`, '로그아웃')
+}
+const add = async (product, quantity) => {
+  await p.go(`#/product/${product}`)
+  await p.type('input[name=quantity]', String(quantity))
+  await p.click('main button', '장바구니 담기')
+}
+const cart = async (page = p) => {
+  await page.go('#/products')
+  await page.go('#/cart')
+  await page.wait(`!!document.querySelector('.cart, main .empty:not([role=status]), main [role=alert]')`, '장바구니')
+  return page.js(`[...document.querySelectorAll('.cart li')].map((li) => {
+    const href = li.querySelector('a')?.getAttribute('href')
+    const name = href ? (href.endsWith('${STAR}') ? 'star' : href.endsWith('${MEMORY}') ? 'memory' : 'other') : 'unavailable'
+    return name + (href ? ':' + li.querySelector('select').value : '')
+  }).sort().join(',')`)
+}
+const visitorSees = async (name) => {
+  await visitor.open('#/products')
+  await visitor.reload()
+  await visitor.wait(`!!document.querySelector('.card, main .empty:not([role=status])')`, '상품 목록')
+  return visitor.js(`[...document.querySelectorAll('.card-name')].some((e) => e.textContent === ${JSON.stringify(name)})`)
+}
+const visitorDetail = async (id) => {
+  await visitor.open(`#/product/${id}`)
+  await visitor.reload()
+  await visitor.wait(`!!document.querySelector('main h1')`, '상품 상세')
+  return visitor.js(`document.querySelector('main h1').textContent`)
+}
+const UNAVAILABLE = '지금은 볼 수 없는 상품입니다'
+
+const adminEmail = 'admin@example.com'
+let productId
+
+await scenario('이메일 인증', async () => {
+  await account(p, 'signup', adminEmail)
+  await p.has('인증 메일을 보냈습니다')
+  expect('가입하면 인증 메일 발송', (await mails(adminEmail)).length, 1)
+  await p.click('main button', '인증 메일 보내기')
+  await p.has('인증 메일을 보냈습니다')
+  expect('재발송', (await mails(adminEmail)).length, 2)
+  await p.click('main button', '인증 완료 확인')
+  await p.has('아직 인증되지 않았습니다')
+  await p.go('#/admin')
+  await p.has('이메일 인증을 마쳐야')
+  expect('인증 전에는 관리 메뉴 없음', await p.js(`!!document.querySelector('a[href="#/admin"]')`), false)
+  await openMailLink(adminEmail)
+  await p.go('#/account')
+  await p.click('main button', '인증 완료 확인')
+  await p.has('이메일 인증: 완료')
+  expect('인증 완료 확인 반영', true, true)
+})
+
+await scenario('관리자 지정', async () => {
+  await p.go('#/admin')
+  await p.has('상품 관리 권한이 없습니다')
+  const uid = await p.js(`document.querySelector('main code').textContent`)
+  await setAdmin(uid)
+  await p.click('main button', '다시 확인')
+  await p.has('새 상품 등록')
+  expect('지정 후 관리 메뉴 표시', await p.js(`!!document.querySelector('a[href="#/admin"]')`), true)
+})
+
+await scenario('기존 상품 가져오기', async () => {
+  expect('가져오기 전 방문자 목록 비어 있음', await visitorSees('내일의 기억'), false)
+  await p.click('main button', '기존 상품 가져오기')
+  await p.has('4개를 가져왔습니다')
+  await p.click('main button', '기존 상품 가져오기')
+  await p.has('0개를 가져왔습니다')
+  expect('두 번 실행해도 4개', await productCount(), 4)
+  expect('방문자에게 기존 상품 표시', await visitorSees('내일의 기억'), true)
+  expect('기존 ID 상세 유지', await visitorDetail(STAR), '미니 야광 별 스티커 · 24매')
+  expect('후기 연결 유지', await visitor.js(`document.querySelectorAll('.reviews li').length`), 3)
+  expect('문의 연결 유지', await visitor.js(`document.querySelectorAll('main details').length`), 2)
+})
+
+await scenario('상품 등록: 초안 → 미리보기 → 공개 → 수정 → 숨김', async () => {
+  await p.go('#/admin/new')
+  await p.click('.admin-form button', '초안 저장')
+  await p.has('상품명을 1~100자로')
+  await p.type('input[name=name]', '시험 상품')
+  await p.type('input[name=price]', '12.5')
+  await p.click('.admin-form button', '초안 저장')
+  await p.has('정수로 입력')
+  await p.type('input[name=price]', '1200')
+  await p.choose('select[name=categoryId]', 'tools')
+  await p.type('textarea[name=description]', '<img src=x onerror="window.hacked=1">')
+  await p.click('.admin-form button', '초안 저장')
+  await p.has('현재 상태: 초안')
+  await p.click('.admin-form button', '초안 저장')
+  await p.has('현재 상태: 초안')
+  expect('초안을 다시 저장해도 상품 5개', await productCount(), 5)
+  await p.click('.admin-form button', '미리보기')
+  await p.has('저장하지 않은 입력도 반영')
+  expect('설명은 글자로만 표시', await p.js(`!window.hacked && !document.querySelector('.preview .manuscript img') && document.querySelector('.preview .manuscript').textContent.startsWith('<img')`), true)
+  productId = await p.js(`document.querySelector('main .sub:not(:has(a))').textContent.replace('상품 ID ', '')`)
+  expect('초안은 목록에 없음', await visitorSees('시험 상품'), false)
+  expect('초안 상세 접근 불가', await visitorDetail(productId), UNAVAILABLE)
+
+  await p.click('.admin-form button', '공개하기')
+  await p.has('현재 상태: 공개')
+  expect('공개 후 목록 표시', await visitorSees('시험 상품'), true)
+  expect('공개 후 상세 표시', await visitorDetail(productId), '시험 상품')
+
+  await p.go('#/admin')
+  await p.click('.admin-list a', '시험 상품')
+  await p.wait(`document.querySelector('input[name=name]')?.value === '시험 상품'`, '수정 폼')
+  await p.type('input[name=name]', '시험 상품 수정')
+  await p.type('input[name=imagePath]', '/images/products/tomorrows-memory.svg')
+  await p.click('.admin-form button', '저장')
+  await p.has('현재 상태: 공개')
+  expect('수정 반영', await visitorDetail(productId), '시험 상품 수정')
+
+  await p.click('.admin-form button', '숨기기')
+  await p.has('현재 상태: 숨김')
+  expect('숨기면 목록에서 제외', await visitorSees('시험 상품 수정'), false)
+  expect('숨긴 상세 접근 불가', await visitorDetail(productId), UNAVAILABLE)
+})
+
+await scenario('수정해도 입력 화면에 없는 필드 유지', async () => {
+  await p.go(`#/admin/edit/${MEMORY}`)
+  await p.wait(`document.querySelector('input[name=name]')?.value === '내일의 기억'`, '수정 폼')
+  await p.click('.admin-form button', '저장')
+  await p.has('현재 상태: 공개')
+  await visitorDetail(MEMORY)
+  expect('요약·구성 유지', await visitor.js(`document.body.innerText.includes('하루 먼저 도착하는 기억.') && document.querySelectorAll('.specs div').length === 2`), true)
+})
+
+await scenario('상품 조회의 로딩·실패 상태', async () => {
+  await visitor.intercept('query-hang')
+  await visitor.open('#/products')
+  await visitor.reload()
+  await visitor.has('상품을 불러오는 중입니다')
+  expect('로딩 상태', true, true)
+  await visitor.intercept('query-fail')
+  await visitor.reload()
+  await visitor.has('상품을 불러오지 못했습니다')
+  await visitor.go('#/cart')
+  await visitor.has('담긴 상품이 없습니다').catch(() => {})
+  await visitor.go(`#/product/${STAR}`)
+  await visitor.has('상품을 불러오지 못했습니다')
+  expect('실패 때 JSON 상품으로 대체하지 않음', await visitor.js(`document.body.innerText.includes('6,900원')`), false)
+  await visitor.intercept(null)
+  await visitor.click('main button', '다시 시도')
+  await visitor.has('6,900원')
+  expect('다시 시도로 복구', true, true)
+})
+
+await logout()
+
+await scenario('일반 회원은 관리 화면을 쓸 수 없음', async () => {
+  const email = 'member@example.com'
+  await account(p, 'signup', email)
+  await openMailLink(email)
+  await p.click('main button', '인증 완료 확인')
+  await p.has('이메일 인증: 완료')
+  await p.go('#/admin/new')
+  await p.has('상품 관리 권한이 없습니다')
+  expect('관리 메뉴·폼 없음', await p.js(`!!document.querySelector('a[href="#/admin"], .admin-form')`), false)
+  await logout()
+})
+
+// 장바구니 회귀. 각 시나리오는 로그아웃한 비회원 + 별 2개에서 시작한다.
+let memberNumber = 0
+const newEmail = () => `cart${++memberNumber}@example.com`
+const freshGuest = async () => {
+  await p.intercept(null)
+  await p.open()
+  await p.go('#/account')
+  await p.wait(`!!document.querySelector('input[name=email], main .actions')`, '계정')
+  if (!(await p.js(`!!document.querySelector('input[name=email]')`))) await logout()
+  await p.js('localStorage.clear()')
+  await p.reload()
+  await add(STAR, 2)
+  await p.has('장바구니에 담았습니다')
+}
+const guestStorage = () => p.js(`localStorage.getItem('manmul-store:cart:v1')`)
+const first = newEmail()
+
+await scenario('병합·새로고침·계정 분리', async () => {
+  await freshGuest()
+  await account(p, 'signup', first)
+  expect('가입 후 병합', await cart(), 'star:2')
+  expect('병합 후 비회원 저장소 비움', await guestStorage(), '{}')
+  await p.reload()
+  await p.reload()
+  expect('새로고침해도 수량 유지', await cart(), 'star:2')
+  await logout()
+  expect('로그아웃 후 빈 장바구니', await cart(), '')
+  await account(p, 'login', first)
+  expect('재로그인 수량 유지', await cart(), 'star:2')
+  await logout()
+  await account(p, 'signup', newEmail())
+  expect('다른 계정과 섞이지 않음', await cart(), '')
+  await logout()
+})
+
+await scenario('다른 브라우저에서 같은 계정', async () => {
+  await account(visitor, 'login', first)
+  expect('서버 장바구니 불러오기', await cart(visitor), 'star:2')
+})
+
+await scenario('숨긴 상품이 담긴 장바구니', async () => {
+  await freshGuest()
+  await account(p, 'signup', newEmail())
+  await add(MEMORY, 1)
+  await p.has('장바구니에 담았습니다')
+  await logout()
+  await account(p, 'login', adminEmail)
+  await p.go(`#/admin/edit/${MEMORY}`)
+  await p.click('.admin-form button', '숨기기')
+  await p.has('현재 상태: 숨김')
+  await logout()
+  await account(p, 'login', `cart${memberNumber}@example.com`)
+  expect('숨긴 상품은 볼 수 없음으로 표시', await cart(), 'star:2,unavailable')
+  await logout()
+  await account(p, 'login', adminEmail)
+  await p.go(`#/admin/edit/${MEMORY}`)
+  await p.click('.admin-form button', '공개하기')
+  await p.has('현재 상태: 공개')
+  await logout()
+  await account(p, 'login', `cart${memberNumber}@example.com`)
+  expect('다시 공개하면 항목 복원', await cart(), 'memory:1,star:2')
+  await logout()
+})
+
+await scenario('병합 저장 전에 새로고침', async () => {
+  await freshGuest()
+  await p.intercept('hang')
+  await account(p, 'signup', newEmail())
+  await p.waitHit()
+  p.fault = null // 붙잡힌 요청은 풀지 않고 새로고침으로 버린다.
+  await p.reload()
+  await p.intercept(null)
+  expect('상품이 남고 중복 없음', await cart(), 'star:2')
+})
+
+await scenario('서버 저장 직후 응답을 못 받고 새로고침', async () => {
+  await freshGuest()
+  await p.intercept('lose-response')
+  await account(p, 'signup', newEmail())
+  await p.waitHit()
+  await sleep(1500)
+  p.fault = null
+  await p.reload()
+  await p.intercept(null)
+  expect('수량이 두 번 더해지지 않음', await cart(), 'star:2')
+  expect('비회원 저장소 정리', await guestStorage(), '{}')
+})
+
+await scenario('병합 저장 중 탭 강제 종료', async () => {
+  await freshGuest()
+  await p.intercept('hang')
+  await account(p, 'signup', newEmail())
+  await p.waitHit()
+  p.fault = null
+  p.send('Page.crash')
+  await sleep(1500)
+  await p.open()
+  await p.intercept(null)
+  await p.reload()
+  expect('상품이 남고 중복 없음', await cart(), 'star:2')
+})
+
+await scenario('병합 저장 실패 시 비회원 장바구니 보존', async () => {
+  await freshGuest()
+  await p.intercept('fail')
+  await account(p, 'signup', newEmail())
+  await p.waitHit()
+  await sleep(1000)
+  expect('비회원 장바구니 보존', await guestStorage(), `{"${STAR}":2}`)
+  await p.go('#/cart')
+  await p.has('불러오지 못했습니다')
+  await p.intercept(null)
+  await p.reload()
+  expect('복구 후 한 번만 병합', await cart(), 'star:2')
+})
+
+await scenario('회원 담기 저장 실패', async () => {
+  await p.intercept('fail')
+  await add(MEMORY, 1)
+  await p.has('저장하지 못했습니다')
+  expect('성공 안내 없음', await p.js(`document.body.innerText.includes('장바구니에 담았습니다')`), false)
+  await p.intercept(null)
+  await p.reload()
+  expect('기존 항목 유지', await cart(), 'star:2')
+})
+
+await scenario('탭 두 개를 연 상태에서 가입', async () => {
+  await freshGuest()
+  const tab = await main.newTab()
+  await account(p, 'signup', newEmail())
+  await sleep(3000)
+  expect('가입한 탭', await cart(), 'star:2')
+  expect('다른 탭에 오류 없음', await tab.js(`!document.querySelector('[role=alert]')`), true)
+  await p.reload()
+  expect('새로고침해도 한 번만 병합', await cart(), 'star:2')
+  await tab.send('Page.close')
+})
+
+await closeAll()
+server.close()
+try { rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }) } catch { console.log(`임시 폴더를 지우지 못했습니다: ${work}`) }
+console.log('page exceptions:', JSON.stringify(pageErrors))
+console.log(`passed: ${passed}, failed: ${failed}`)
+process.exit(failed || pageErrors.length ? 1 : 0)

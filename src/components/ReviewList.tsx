@@ -1,7 +1,9 @@
-import { productName, products } from '../data'
+import { productName } from '../data'
+import { useCatalog } from '../store/catalog'
 import type { Review } from '../types'
 
 export function ReviewList({ items, fullText = false }: { items: Review[]; fullText?: boolean }) {
+  const { products } = useCatalog()
   if (items.length === 0) return <p className="empty">등록된 리뷰가 없습니다.</p>
   return (
     <ul className="reviews">

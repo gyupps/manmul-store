@@ -1,8 +1,10 @@
 import { FirebaseError } from 'firebase/app'
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import {
+  createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword, signOut,
+} from 'firebase/auth'
 import { useState, type FormEvent } from 'react'
 import { auth } from '../firebase'
-import { useCart } from '../store/cart'
+import { refreshVerification, useSession } from '../store/session'
 
 const messages: Record<string, string> = {
   'auth/invalid-credential': '이메일 또는 비밀번호가 맞지 않습니다.',
@@ -17,11 +19,14 @@ const messages: Record<string, string> = {
   'auth/operation-not-allowed': '지금은 이메일 로그인을 사용할 수 없습니다.',
 }
 
+const SENT = '인증 메일을 보냈습니다. 메일의 링크를 누른 뒤 ‘인증 완료 확인’을 눌러 주세요.'
+
 export function AccountPage() {
-  const { user } = useCart()
+  const { ready, user } = useSession()
   const [signingUp, setSigningUp] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
 
   if (!auth) {
     return (
@@ -32,10 +37,12 @@ export function AccountPage() {
     )
   }
   const firebaseAuth = auth
+  if (!ready) return <p className="section empty" role="status">로그인 상태를 확인하는 중입니다.</p>
 
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true)
     setError('')
+    setNotice('')
     try {
       await action()
       setSigningUp(false)
@@ -47,16 +54,39 @@ export function AccountPage() {
     }
   }
 
+  const sendVerification = async () => {
+    // 메일 언어를 한국어로 요청한다.
+    firebaseAuth.languageCode = 'ko'
+    await sendEmailVerification(firebaseAuth.currentUser!)
+    setNotice(SENT)
+  }
+
   if (user) {
     return (
       <section className="section account">
         <h1>내 계정</h1>
         <p>{user.email}</p>
+        <p>이메일 인증: <strong>{user.emailVerified ? '완료' : '미완료'}</strong></p>
+        {!user.emailVerified && (
+          <div className="actions">
+            <button type="button" disabled={busy} onClick={() => run(sendVerification)}>인증 메일 보내기</button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => run(async () => {
+                if (!(await refreshVerification())) setNotice('아직 인증되지 않았습니다. 메일의 링크를 눌러 주세요.')
+              })}
+            >
+              인증 완료 확인
+            </button>
+          </div>
+        )}
+        <p role="status">{notice}</p>
+        {error && <p role="alert">{error}</p>}
         <div className="actions">
           <a className="button" href="#/cart">장바구니 보기</a>
           <button type="button" disabled={busy} onClick={() => run(() => signOut(firebaseAuth))}>로그아웃</button>
         </div>
-        {error && <p role="alert">{error}</p>}
       </section>
     )
   }
@@ -66,8 +96,12 @@ export function AccountPage() {
     const form = new FormData(event.currentTarget)
     const email = String(form.get('email')).trim()
     const password = String(form.get('password'))
-    const action = signingUp ? createUserWithEmailAndPassword : signInWithEmailAndPassword
-    run(() => action(firebaseAuth, email, password))
+    run(async () => {
+      if (!signingUp) return signInWithEmailAndPassword(firebaseAuth, email, password)
+      await createUserWithEmailAndPassword(firebaseAuth, email, password)
+      // 메일 발송이 실패해도 가입은 끝났으므로 계정 화면에서 다시 보낼 수 있다.
+      await sendVerification()
+    })
   }
 
   return (
@@ -82,7 +116,7 @@ export function AccountPage() {
           비밀번호
           <input type="password" name="password" autoComplete={signingUp ? 'new-password' : 'current-password'} minLength={signingUp ? 6 : undefined} required />
         </label>
-        {signingUp && <p className="sub">6자 이상 입력해 주세요. 이메일 주소와 장바구니는 Google Firebase에 저장됩니다.</p>}
+        {signingUp && <p className="sub">6자 이상 입력해 주세요. 가입하면 인증 메일을 보냅니다. 이메일 주소와 장바구니는 Google Firebase에 저장됩니다.</p>}
         {error && <p role="alert">{error}</p>}
         <button type="submit" disabled={busy}>{signingUp ? '가입하기' : '로그인하기'}</button>
       </form>

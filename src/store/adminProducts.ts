@@ -1,0 +1,82 @@
+// 관리자 상품 조회·저장·최초 이전. 입력 제한은 firestore.rules의 validProduct()와 함께 바꾼다.
+import { collection, doc, getDoc, getDocs, runTransaction, serverTimestamp } from 'firebase/firestore/lite'
+import { categories } from '../data'
+import { db } from '../firebase'
+import type { Product, Visibility } from '../types'
+
+export interface ProductInput {
+  name: string
+  price: string
+  categoryId: string
+  description: string
+  imagePath: string
+}
+
+const IMAGE_PATH = /^\/images\/[A-Za-z0-9_./-]{1,200}$/
+
+/** 문제가 없으면 빈 문자열 */
+export function validateProduct(input: ProductInput) {
+  const name = input.name.trim()
+  const description = input.description.trim()
+  const price = Number(input.price)
+  if (!name || name.length > 100) return '상품명을 1~100자로 입력해 주세요.'
+  if (!/^\d+$/.test(input.price.trim()) || price > 100_000_000) return '가격은 0~100,000,000 사이의 정수로 입력해 주세요.'
+  if (!categories.some((item) => item.id === input.categoryId)) return '분류를 선택해 주세요.'
+  if (!description || description.length > 5000) return '설명을 1~5,000자로 입력해 주세요.'
+  if (input.imagePath.trim() && !IMAGE_PATH.test(input.imagePath.trim())) {
+    return '이미지 경로는 /images/ 로 시작하고 영문·숫자·_ . / - 만 쓸 수 있습니다. 없으면 비워 두세요.'
+  }
+  return ''
+}
+
+export const inputToFields = (input: ProductInput) => ({
+  name: input.name.trim(),
+  price: Number(input.price),
+  categoryId: input.categoryId,
+  description: input.description.trim(),
+  imagePath: input.imagePath.trim() || null,
+})
+
+export const newProductId = () => `p-${crypto.randomUUID().slice(0, 8)}`
+
+const toProduct = (id: string, data: object) => ({ ...data, id }) as Product
+
+export async function listAllProducts() {
+  const snapshot = await getDocs(collection(db!, 'products'))
+  return snapshot.docs
+    .map((item) => toProduct(item.id, item.data()))
+    .sort((a, b) => (a.createdAt?.toMillis() ?? 0) - (b.createdAt?.toMillis() ?? 0))
+}
+
+export async function getProduct(id: string) {
+  const snapshot = await getDoc(doc(db!, 'products', id))
+  return snapshot.exists() ? toProduct(id, snapshot.data()) : null
+}
+
+// 입력 화면에 없는 필드(요약, 구성, 순위)는 수정할 때 그대로 둔다.
+export async function saveProduct(id: string, input: ProductInput, visibility: Visibility) {
+  const ref = doc(db!, 'products', id)
+  const fields = { ...inputToFields(input), visibility, updatedAt: serverTimestamp() }
+  await runTransaction(db!, async (transaction) => {
+    if ((await transaction.get(ref)).exists()) transaction.update(ref, fields)
+    else transaction.set(ref, { ...fields, createdAt: serverTimestamp() })
+  })
+}
+
+// 기존 JSON 상품을 같은 ID의 공개 상품으로 옮긴다.
+// 이미 있는 문서는 덮어쓰지 않으므로 여러 번 실행해도 중복·되돌림이 없다.
+export async function importSeedProducts() {
+  const seed = (await import('../data/products.json')).default
+  let added = 0
+  // 하나씩 저장해 생성 시각이 원본 순서를 따르게 한다.
+  for (const { id, ...fields } of seed) {
+    const ref = doc(db!, 'products', id)
+    const created = await runTransaction(db!, async (transaction) => {
+      if ((await transaction.get(ref)).exists()) return false
+      transaction.set(ref, { ...fields, visibility: 'public', createdAt: serverTimestamp(), updatedAt: serverTimestamp() })
+      return true
+    })
+    if (created) added++
+  }
+  return { added, skipped: seed.length - added }
+}

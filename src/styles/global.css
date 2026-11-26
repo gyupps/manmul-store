@@ -132,6 +132,20 @@ summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
 .cart-controls { display: flex; flex-wrap: wrap; gap: 12px; }
 .cart-controls select { min-width: 5rem; }
 
+/* 상품 관리 */
+.utility a.admin-link { display: none; }
+@media (min-width: 768px) { .utility a.admin-link { display: inline-flex; } }
+.admin-toolbar .button { justify-content: center; flex: 1; }
+.admin-list { padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.admin-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; border-bottom: 1px solid var(--line); }
+.admin-list a { display: inline-flex; flex: 1; align-items: center; min-width: 10rem; min-height: 44px; }
+.admin-form { display: grid; gap: 12px; max-width: 640px; }
+.admin-form label { display: grid; gap: 4px; }
+.admin-form input, .admin-form select, .admin-form textarea { width: 100%; font-size: 1rem; }
+textarea { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 2px; padding: 8px 12px; resize: vertical; }
+.preview { border-top: 1px solid var(--line); }
+code { overflow-wrap: anywhere; }
+
 /* 푸터 */
 .footer { padding-block: 40px; border-top: 1px solid var(--line); background: var(--surface); }
 .footer-columns { display: grid; gap: 24px; }

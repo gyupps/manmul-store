@@ -1,0 +1,69 @@
+// 로그인 사용자의 이메일 인증 여부와 관리자 여부.
+// 화면 표시용이다. 실제 상품 변경 권한은 firestore.rules가 검사한다.
+import { onIdTokenChanged, type User } from 'firebase/auth'
+import { doc, getDoc } from 'firebase/firestore/lite'
+import { useSyncExternalStore } from 'react'
+import { auth, db } from '../firebase'
+
+export type AdminState = 'checking' | 'yes' | 'no' | 'error'
+
+interface Session {
+  ready: boolean
+  user: { uid: string; email: string; emailVerified: boolean } | null
+  admin: AdminState
+}
+
+let state: Session = { ready: !auth, user: null, admin: 'no' }
+const listeners = new Set<() => void>()
+
+function update(next: Partial<Session>) {
+  state = { ...state, ...next }
+  listeners.forEach((listener) => listener())
+}
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => { listeners.delete(listener) }
+}
+
+export const useSession = () => useSyncExternalStore(subscribe, () => state)
+
+// 늦게 끝난 이전 확인 결과는 버린다.
+let sequence = 0
+
+async function apply(user: User | null) {
+  const mine = ++sequence
+  if (!user) {
+    update({ ready: true, user: null, admin: 'no' })
+    return
+  }
+  const info = { uid: user.uid, email: user.email ?? '', emailVerified: user.emailVerified }
+  const keep = state.user?.uid === info.uid && state.user.emailVerified === info.emailVerified
+  update({ ready: true, user: info, admin: keep ? state.admin : info.emailVerified ? 'checking' : 'no' })
+  if (!info.emailVerified) return
+
+  let admin: AdminState = 'no'
+  try {
+    // 인증 직후에는 토큰에 이전 상태가 남아 있을 수 있어 새로 받는다.
+    if ((await user.getIdTokenResult()).claims.email_verified !== true) await user.getIdToken(true)
+    // config/admin 문서는 지정된 UID 본인만 읽을 수 있다.
+    admin = (await getDoc(doc(db!, 'config', 'admin'))).data()?.uid === info.uid ? 'yes' : 'no'
+  } catch (error) {
+    admin = (error as { code?: string }).code === 'permission-denied' ? 'no' : 'error'
+  }
+  if (mine === sequence) update({ admin })
+}
+
+if (auth) onIdTokenChanged(auth, (user) => { apply(user) })
+
+export const recheckAdmin = () => apply(auth?.currentUser ?? null)
+
+/** 인증 메일의 링크를 누른 뒤 사용자 정보와 토큰을 새로 받는다. 인증됐으면 true */
+export async function refreshVerification() {
+  const user = auth?.currentUser
+  if (!user) return false
+  await user.reload()
+  await user.getIdToken(true)
+  await apply(user)
+  return user.emailVerified
+}

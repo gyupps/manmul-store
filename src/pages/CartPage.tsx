@@ -1,12 +1,16 @@
+import { CatalogStatus } from '../components/CatalogStatus'
 import { ProductImage } from '../components/ProductImage'
-import { formatPrice, productName, products } from '../data'
+import { formatPrice, productName } from '../data'
 import { MAX_QUANTITY, removeFromCart, setQuantity, useCart } from '../store/cart'
+import { useCatalog } from '../store/catalog'
 
 export function CartPage() {
   const { ready, user, items, error } = useCart()
-  // 목록에서 사라진 상품은 표시하지 않는다.
+  const { status, products } = useCatalog()
   const lines = products.filter((product) => items[product.id]).map((product) => ({ product, quantity: items[product.id] }))
   const total = lines.reduce((sum, { product, quantity }) => sum + (product.price ?? 0) * quantity, 0)
+  // 담아 둔 뒤 비공개가 된 상품. 저장된 항목은 지우지 않고 알려만 준다.
+  const unavailable = Object.keys(items).filter((id) => !products.some((product) => product.id === id))
 
   return (
     <section className="section">
@@ -17,7 +21,9 @@ export function CartPage() {
       {error && <p role="alert">{error}</p>}
       {!ready ? (
         <p className="empty" role="status">장바구니를 불러오는 중입니다.</p>
-      ) : lines.length === 0 ? (
+      ) : status !== 'ready' ? (
+        <CatalogStatus status={status} />
+      ) : lines.length === 0 && unavailable.length === 0 ? (
         !error && (
           <div className="empty">
             <p>장바구니에 담긴 상품이 없습니다.</p>
@@ -42,6 +48,16 @@ export function CartPage() {
                     </label>
                     <button type="button" aria-label={`${productName(product)} 삭제`} onClick={() => removeFromCart(product.id)}>삭제</button>
                   </div>
+                </div>
+              </li>
+            ))}
+            {unavailable.map((id) => (
+              <li key={id} className="unavailable">
+                <ProductImage />
+                <div>
+                  <p>지금은 볼 수 없는 상품 · 수량 {items[id]}</p>
+                  <p className="sub">합계에 포함하지 않습니다.</p>
+                  <button type="button" onClick={() => removeFromCart(id)}>삭제</button>
                 </div>
               </li>
             ))}

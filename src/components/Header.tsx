@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { brand } from '../brand'
-import { categories, products } from '../data'
+import { categories } from '../data'
 import { listHref } from '../router'
 import { useCart } from '../store/cart'
+import { useCatalog } from '../store/catalog'
+import { useSession } from '../store/session'
 
 interface HeaderProps {
   path: string
@@ -24,7 +26,13 @@ export function Header({ path, category, query, sort }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const isList = path === '/products'
   const { user, items } = useCart()
-  const count = products.reduce((sum, product) => sum + (items[product.id] ?? 0), 0)
+  const { status, products } = useCatalog()
+  const { admin } = useSession()
+  // 상품 목록을 알 때는 볼 수 있는 상품만 센다.
+  const count = Object.entries(items)
+    .filter(([id]) => status !== 'ready' || products.some((product) => product.id === id))
+    .reduce((sum, [, quantity]) => sum + quantity, 0)
+  const links = admin === 'yes' ? [...menu, ['#/admin', '상품 관리']] : menu
 
   const search = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -59,12 +67,13 @@ export function Header({ path, category, query, sort }: HeaderProps) {
           <button type="submit">검색</button>
         </form>
         <nav className="utility" aria-label="보조 메뉴">
+          {admin === 'yes' && <a className="admin-link" href="#/admin" aria-current={current(path.startsWith('/admin'))}>상품 관리</a>}
           <a href="#/account" aria-current={current(path === '/account')}>{user ? '내 계정' : '로그인'}</a>
           <a href="#/cart" aria-current={current(path === '/cart')}>장바구니{count > 0 && ` ${count}`}</a>
         </nav>
       </div>
       <nav id="site-menu" className={menuOpen ? 'container site-menu open' : 'container site-menu'} aria-label="전체 메뉴">
-        {menu.map(([href, label]) => (
+        {links.map(([href, label]) => (
           <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>
         ))}
       </nav>

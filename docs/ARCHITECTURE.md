@@ -1,17 +1,27 @@
 # 시스템 설계
 
 ## 현재 구성
-React + TypeScript + Vite 단일 프런트엔드. 자체 백엔드와 결제는 없다. 회원 인증과 회원 장바구니는 Firebase(src/firebase.ts, src/store/cart.ts, firestore.rules)를 사용한다. App은 해시 주소로 홈페이지와 상품 탐색 화면을 연결한다.
+React + TypeScript + Vite 단일 프런트엔드. 자체 백엔드와 결제는 없다. 회원 인증, 회원 장바구니, 상품은 Firebase(src/firebase.ts, src/store, firestore.rules)를 사용한다. App은 해시 주소로 홈페이지와 상품 탐색 화면을 연결한다.
 
 공통 브랜드 설정은 `src/brand.ts`에 둔다. App과 Vite의 HTML 변환이 같은 설정을 읽어 화면·제목·설명 메타데이터를 생성한다. 프로젝트 식별자는 package.json과 package-lock.json에도 동일하게 유지한다.
 
 ## 디렉터리 경계
 - components: 재사용 UI. pages: 화면 단위 UI.
-- data: 상품·리뷰·공지·문답 JSON. 상품·카테고리·리뷰·공지는 교체 가능한 프로토타입 데이터다.
+- data: 분류·리뷰·공지·문답 JSON. products.json은 Firestore 최초 이전용 원본이다.
+- store: session.ts(이메일 인증·관리자 여부), catalog.ts(공개 상품), adminProducts.ts(관리자 저장·이전).
 - story/events.ts: 이벤트 정의. triggers.ts: 조건 정의. endings.ts: 엔딩 정의. 현재 빈 레지스트리만 제공한다.
 - store: cart.ts는 로그인 상태와 장바구니(비회원 localStorage, 회원 Firestore). 주문과 스토리 진행 저장은 미구현.
 - styles: 공통 스타일. public/images/products 및 banners: 사용자가 추가할 정적 이미지.
-- tests: 향후 행동·저장·분기 검증 테스트 위치.
+- tests: Firestore 규칙 테스트와 e2e/(에뮬레이터 화면 흐름 테스트).
+
+## Firestore 데이터
+| 경로 | 필드 | 접근 |
+| --- | --- | --- |
+| users/{uid}, cart, orders | 기존과 동일 | 본인만 |
+| products/{id} | name, price, categoryId, description, imagePath, visibility(draft·public·hidden), createdAt, updatedAt, 선택: summary, specs, recommendRank, popularRank, bestRank | 공개 상품은 누구나 읽기. 전체 읽기·쓰기는 관리자. 삭제 불가 |
+| config/admin | uid | 해당 본인만 읽기. 콘솔에서만 작성 |
+
+관리자는 config/admin의 uid와 같고 토큰의 email_verified가 true인 계정이다. 방문자 목록 조회는 visibility == 'public' 조건이 필요하다. 상품 id는 영문 소문자·숫자·-이며 후기·문의·장바구니가 이 id로 연결된다.
 
 ## 향후 데이터 계약 초안 (확정 전)
 | 데이터 | 후보 필드 | 상태 |

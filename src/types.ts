@@ -12,7 +12,12 @@ export interface Product {
   recommendRank?: number
   popularRank?: number
   bestRank?: number
+  // 아래는 Firestore 문서에만 있다.
+  visibility?: Visibility
+  createdAt?: { toMillis(): number }
 }
+
+export type Visibility = 'draft' | 'public' | 'hidden'
 
 export interface Category {
   id: string
