@@ -1,0 +1,55 @@
+# QA 기록
+
+## 초기화 검증 — 2026-11-27 (Asia/Seoul)
+수행자: Codex 단독. 독립 Reviewer 및 Claude Code 참여 없음.
+환경: Windows PowerShell, Node.js v26.13.1, npm 11.20.0.
+
+## 실행 명령 및 결과
+| 명령 / 작업 | 실제 결과 |
+| --- | --- |
+| `Get-Location`, `Get-ChildItem -Force`, `git status --short --branch` | 요청된 작업 경로 확인. 최초 .git만 존재, main에 커밋 없음 |
+| `node --version` | v26.13.1 |
+| `npm --version` | npm.ps1 실행 정책으로 실패. 정책 변경 안 함 |
+| `npm.cmd --version` | 11.20.0 |
+| `git log -1 --oneline` (초기 확인) | 아직 커밋이 없어 실패 — 예상된 초기 상태 |
+| `npm.cmd create vite@latest . -- --template react-ts --no-interactive` | 레지스트리 접근 EACCES로 실패, 소스 생성 안 됨 |
+| `npm.cmd create vite@latest .vite-scaffold -- --template react-ts --no-interactive` (권한 검토 후) | create-vite 9.4.0 공식 템플릿 생성 성공 |
+| `Get-ChildItem -LiteralPath .vite-scaffold -Force` + 충돌 검사 후 `Move-Item`, 빈 폴더 `Remove-Item` | 템플릿을 루트로 이동, 기존 작성 문서 보존 |
+| `npm.cmd install` (권한 검토 후) | 29개 패키지 추가, 30개 감사, 보고된 취약점 0, package-lock.json 생성 |
+| `npm.cmd run build` | 첫 빌드 및 한글 수정 후 최종 빌드 모두 성공. tsc -b 및 Vite 8.4.0, 16개 모듈 변환 |
+| `npm.cmd ls --depth=0` | 직접 의존성 9개 정상 설치 확인 |
+| Node `JSON.parse` / 배열 검사 | products, reviews, notices, inquiries 모두 유효한 빈 배열 |
+| Node UTF-8 문자열 검사 | App.tsx의 만물상점 문자열 확인 PASS |
+| `npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort` | 182ms에 준비, http://127.0.0.1:5173/ |
+| `Invoke-WebRequest -UseBasicParsing` (아래 경로) | `/`, `/src/main.tsx`, `/src/App.tsx` 모두 HTTP 200. 루트 HTML의 lang=ko 확인 |
+| 개발 서버 Ctrl+C | 검증 완료 후 직접 시작한 서버 종료 |
+| `git diff --check` | 오류 출력 없음. 초기 untracked 파일은 커밋 전 staged 검사로 보완 |
+| `git add .` (최초) | .git/index.lock 쓰기 권한 제한으로 실패. 권한 검토 후 성공 |
+| `git diff --cached --check`, `git diff --cached --stat` | 공백 오류 없음, 초기 파일 37개 확인 |
+| `git commit -m "chore: initialize manmul-store development foundation"` (최초) | 작성자 정보 미설정으로 실패 |
+| `git -c user.name=Codex -c user.email=codex@localhost commit -m "chore: initialize manmul-store development foundation"` | 이번 커밋에만 AI 작성자 지정. 전역·저장소 사용자 설정을 변경하지 않음 |
+
+문서와 파일은 apply_patch 및 프로젝트 내부 Node 파일 생성 명령으로 작성했다. 사용하지 않는 기본 데모 이미지·스타일은 제거했다. Git 초기 기록은 `git add .`, `git diff --cached --check`, `git commit -m "chore: initialize manmul-store development foundation"`으로 남기고 최종 `git status --short --branch`, `git log -1 --format=%H`로 확인한다. 최종 커밋 결과는 작업 완료 보고와 Git 이력에서 확인한다.
+
+## 실제 JSON / 인코딩 검사 명령
+```powershell
+node -e "const fs=require('node:fs'); for(const name of ['products','reviews','notices','inquiries']) { const p='src/data/'+name+'.json'; const d=JSON.parse(fs.readFileSync(p,'utf8')); if(!Array.isArray(d)||d.length) throw Error(p); console.log(p+': valid empty array'); } if(!fs.readFileSync('src/App.tsx','utf8').includes('\uB9CC\uBB3C\uC0C1\uC810')) throw Error('Korean text corrupted'); console.log('Korean UTF-8: PASS');"
+```
+
+## 결함 및 해결
+| ID | 현상 | 조치 | 상태 |
+| --- | --- | --- | --- |
+| ENV-01 | PowerShell npm.ps1 차단 | npm.cmd 사용, 전역 실행 정책 유지 | 해결 |
+| ENV-02 | 제한 환경의 레지스트리 접근 실패 | 승인된 네트워크 접근으로 공식 템플릿·의존성 설치 | 해결 |
+| INIT-ENC-01 | PowerShell → Node 파이프에서 한글이 물음표로 저장됨 | apply_patch로 해당 화면·메타·주석을 UTF-8 재작성, 문자열 확인 및 재빌드 | 해결 |
+| GIT-01 | .git 쓰기 제한 및 작성자 정보 없음 | 권한 검토 후 실행, 명령 범위의 Codex 작성자 지정 | 해결 |
+
+## 검증 범위와 한계
+- 빌드는 타입 검사와 번들 생성 검증이다. HTTP 확인은 개발 서버 제공 여부 검증이며 브라우저 렌더링 테스트가 아니다.
+- 브라우저 시각 검증, 모바일·데스크톱 실기기 검사, 접근성 검사, 린트, 기능 테스트, E2E는 미실시.
+- tests/는 .gitkeep만 포함한다. 아직 구현하지 않은 쇼핑·스토리 기능의 통과를 주장하지 않는다.
+- 설치 시 npm 감사 결과는 해당 시점 결과이며 보안 완전성을 보장하지 않는다.
+- main에 초기화 커밋만 허용. 이후 개발은 작업별 브랜치. 원격 push와 외부 배포 미실시.
+
+## 후속 QA 양식
+날짜 / 담당 / 작업 ID·브랜치·커밋 / 환경 / 명령 / 기대 결과 / 실제 결과 / 결함·심각도 / 재검증 / 미실시 항목: TBD

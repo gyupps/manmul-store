@@ -1,0 +1,30 @@
+# 시스템 설계
+
+## 현재 구성
+React + TypeScript + Vite 단일 프런트엔드. 백엔드·외부 API·인증·결제는 없다. 현재 App은 초기 준비 화면만 렌더링한다.
+
+## 디렉터리 경계
+- components: 재사용 UI. pages: 화면 단위 UI.
+- data: 상품·리뷰·공지·문답 JSON. 현재 전부 빈 배열이며 공식 콘텐츠 없음.
+- story/events.ts: 이벤트 정의. triggers.ts: 조건 정의. endings.ts: 엔딩 정의. 현재 빈 레지스트리만 제공한다.
+- store: 장바구니·주문 및 스토리 진행 상태를 별도 영역으로 구현할 위치. 현재 저장 기능 미구현.
+- styles: 공통 스타일. public/images/products 및 banners: 사용자가 추가할 정적 이미지.
+- tests: 향후 행동·저장·분기 검증 테스트 위치.
+
+## 향후 데이터 계약 초안 (확정 전)
+| 데이터 | 후보 필드 | 상태 |
+| --- | --- | --- |
+| 상품 | id, name, categoryId, description, imagePath, price | TBD |
+| 리뷰 | id, productId, displayName, body, bestRank | TBD |
+| 공지 | id, title, body | TBD |
+| Q&A | id, productId(선택), question, answer | TBD |
+
+ID 연결·필수 필드·정렬 기준·가격 단위·날짜 표현은 콘텐츠 승인 후 확정한다. displayName은 창작 인물용이며 실제 개인정보를 수집하지 않는다.
+이미지 경로는 public 기준 `/images/products/파일명` 형태를 권장한다. 승인된 스키마에 맞춰 JSON 항목을 추가하면 UI가 읽는 구조로 개발한다.
+
+## 스토리와 상태 설계 방향
+UI 행동 → trigger 평가 → event 처리 → 진행 상태 갱신 → ending 평가 경계를 유지한다. 구체적인 조건, 중복 실행 정책, 숨겨진 경로는 TBD.
+스토리 진행과 장바구니·주문은 구분하고 localStorage 기반 저장을 검토한다. 저장 키·스키마 버전·마이그레이션·초기화 범위는 TBD. 저장은 이 브라우저에만 적용되고 기기 간 동기화는 제공하지 않는 방향이다.
+
+## 확장 시 결정
+라우터, 상태관리 라이브러리, 테스트 도구는 필요가 확정되면 선택한다. 현재 불필요한 런타임 의존성을 추가하지 않는다. 사용자에게 전달하는 프런트엔드 소스의 숨겨진 설정은 보안상 비밀로 취급할 수 없다.
