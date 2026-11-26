@@ -118,6 +118,20 @@ main.container { min-height: 60vh; padding-bottom: 64px; }
 details { border-bottom: 1px solid var(--line); }
 summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
 
+/* 계정·장바구니 */
+.account { max-width: 400px; margin-inline: auto; }
+.account form, .account label { display: grid; gap: 4px; }
+.account form { gap: 12px; }
+.account input { width: 100%; font-size: 1rem; }
+.account .actions .button { justify-content: center; flex: 1; }
+.link-button { margin-top: 8px; padding: 0; border: 0; text-decoration: underline; }
+.cart { padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.cart li { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 16px; align-items: start; padding-block: 16px; border-bottom: 1px solid var(--line); }
+.cart .placeholder { padding: 0; font-size: 0; }
+.cart p { margin: 4px 0; }
+.cart-controls { display: flex; flex-wrap: wrap; gap: 12px; }
+.cart-controls select { min-width: 5rem; }
+
 /* 푸터 */
 .footer { padding-block: 40px; border-top: 1px solid var(--line); background: var(--surface); }
 .footer-columns { display: grid; gap: 24px; }

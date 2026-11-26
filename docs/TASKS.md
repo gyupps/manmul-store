@@ -32,3 +32,14 @@
 - DONE · 홈에 전체 상품 목록 추가. 미구현 장바구니 메뉴·화면 제거(MVP-03에서 다시 추가).
 - DONE · README에 상품·이미지 추가 방법 기록.
 - TODO · 상품 이미지 수령 후 교체, 음식·도구 상품 등록, 디자인 사용자 승인.
+
+## Firebase 연결 (feat/firebase-setup)
+- DONE · SDK 설치, .env.local·.env.example, src/firebase.ts. 화면에서는 아직 사용하지 않음.
+- BLOCKED · 회원 기능: 요구사항(로그인 방식·수집 항목·화면) 기록이 없어 사용자 확인 필요.
+
+## 회원·장바구니 (feat/firebase-setup)
+- DONE · 이메일·비밀번호 가입·로그인·로그아웃, 비회원/회원 장바구니, 로그인 시 병합. 위의 BLOCKED 항목과 MVP-03의 장바구니 부분을 대체.
+- DONE · firestore.rules 작성과 에뮬레이터 검증.
+- DONE · 사용자가 Firebase 콘솔에 firestore.rules 게시.
+- DONE · 게시 후 실제 프로젝트에서 접근 규칙과 회원 장바구니 확인.
+- TODO · 비밀번호 재설정, 회원 탈퇴, 주문 내역. 주문 구현 시 orders 규칙에 형식 검사 추가.

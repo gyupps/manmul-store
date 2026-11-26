@@ -51,3 +51,16 @@
 - 이전 세션의 미커밋 변경은 feat/glow-star-stickers의 992b21d로 먼저 보존했고, 이 브랜치는 그 커밋에서 분기했다.
 - 완료 항목과 남은 작업은 TASKS.md, 검증은 QA_REPORT.md 참조. 병합·push·배포 없음.
 - 남은 사항: 상품 이미지, 음식·도구 상품(현재 0개), 디자인 승인. 홈의 추천·인기·BEST는 상품이 적어 전체 상품과 중복된다.
+
+## Firebase 연결
+- feat/firebase-setup에서 Claude Code 단독 수행, 독립 리뷰 미실시. 사용자 요청으로 커밋.
+- .env.local은 Git 제외. 다른 환경에서는 .env.example을 복사해 값을 채운다.
+- 회원 기능은 미구현. 구현 시 AGENTS.md·PRD.md·README.md의 ‘회원가입·개인정보 수집 없음’ 규정과 inquiries.json q2를 사용자 확인 후 함께 고친다.
+- 2026-11-27 확인: Firebase Authentication 설정 조회 결과 CONFIGURATION_NOT_FOUND(콘솔에서 시작 전).
+
+## 회원·장바구니
+- feat/firebase-setup에서 Claude Code 단독 수행, 독립 리뷰 미실시. 사용자 요청으로 커밋.
+- 사용자 요청에 따라 AGENTS·PRD·README·ARCHITECTURE의 회원가입 없음 규정과 FAQ q2를 갱신했다.
+- 요청에 상세 사양이 없어 정한 것: 비회원 장바구니 localStorage 저장, 로그인 시 수량 합산, 프로필은 email·createdAt, firestore/lite 사용(다른 탭·기기의 변경은 새로고침 후 반영).
+- 구현 시점에는 CLI 인증이 없어 firestore.rules를 게시하지 않았다.
+- 이후 사용자가 규칙을 게시했고 실제 프로젝트에서 확인했다(QA_REPORT 참조). 위의 미게시 기록을 대체한다.

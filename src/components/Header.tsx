@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { brand } from '../brand'
-import { categories } from '../data'
+import { categories, products } from '../data'
 import { listHref } from '../router'
+import { useCart } from '../store/cart'
 
 interface HeaderProps {
   path: string
@@ -15,11 +16,15 @@ const menu = [
   ['#/products', '전체 상품'],
   ['#/notices', '공지사항'],
   ['#/support', '고객센터'],
+  ['#/cart', '장바구니'],
+  ['#/account', '계정'],
 ]
 
 export function Header({ path, category, query, sort }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const isList = path === '/products'
+  const { user, items } = useCart()
+  const count = products.reduce((sum, product) => sum + (items[product.id] ?? 0), 0)
 
   const search = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -54,7 +59,8 @@ export function Header({ path, category, query, sort }: HeaderProps) {
           <button type="submit">검색</button>
         </form>
         <nav className="utility" aria-label="보조 메뉴">
-          <a href="#/support" aria-current={current(path === '/support')}>고객센터</a>
+          <a href="#/account" aria-current={current(path === '/account')}>{user ? '내 계정' : '로그인'}</a>
+          <a href="#/cart" aria-current={current(path === '/cart')}>장바구니{count > 0 && ` ${count}`}</a>
         </nav>
       </div>
       <nav id="site-menu" className={menuOpen ? 'container site-menu open' : 'container site-menu'} aria-label="전체 메뉴">

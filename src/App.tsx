@@ -3,6 +3,8 @@ import { brand } from './brand'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { productName, products } from './data'
+import { AccountPage } from './pages/AccountPage'
+import { CartPage } from './pages/CartPage'
 import { DetailPage } from './pages/DetailPage'
 import { HomePage } from './pages/HomePage'
 import { NoticePage, NotFoundPage, SupportPage } from './pages/InfoPages'
@@ -13,6 +15,8 @@ const pageTitles: Record<string, string> = {
   '/products': '상품 목록',
   '/support': '고객센터',
   '/notices': '공지사항',
+  '/cart': '장바구니',
+  '/account': '계정',
 }
 
 function App() {
@@ -42,6 +46,8 @@ function App() {
       case '/products': return <ListPage params={params} />
       case '/support': return <SupportPage />
       case '/notices': return <NoticePage />
+      case '/cart': return <CartPage />
+      case '/account': return <AccountPage />
       default: return <NotFoundPage />
     }
   }

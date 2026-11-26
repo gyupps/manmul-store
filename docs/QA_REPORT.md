@@ -86,3 +86,21 @@ node -e "const fs=require('node:fs'); for(const name of ['products','reviews','n
 - `npm.cmd run build`(tsc -b, Vite) 및 `npm.cmd run lint` 성공.
 - Edge 헤드리스(DevTools 프로토콜, 마우스 클릭) 1440·390·320px: 검색 → 코스모스 선택 → 상세 → 후기 3건·문의 답변 열람 → 목록 복귀(검색·분류 유지) 확인. 결과 없음, 문의 없는 상품, 없는 상품 주소, 제거한 #/cart 안내 확인. 가로 넘침과 콘솔 오류 없음. 1440·390px 화면은 스크린샷으로 확인.
 - 미실시: 실제 모바일 기기, 타 브라우저, 키보드 전체 탐색, 스크린리더, 200% 확대, 독립 리뷰.
+
+## Firebase 연결 — feat/firebase-setup
+- `npm.cmd run build`, `npm.cmd run lint` 성공. Vite SSR 로드로 src/firebase.ts 초기화와 projectId=manmul-store 확인. `git check-ignore`로 .env.local 제외 확인.
+- 로그인·가입 동작은 미구현·미검증. 브라우저 확인 미실시(화면 코드 변경 없음).
+
+## 회원·장바구니 — feat/firebase-setup
+- `npm.cmd run build`, `npm.cmd run lint` 성공.
+- 규칙: 임시 폴더의 Temurin 21 JRE와 firebase-tools 15.37.0, Firestore 에뮬레이터(demo-manmul)에서 tests/firestore.rules.test.mjs 8/8 통과. 대조로 ‘로그인하면 모두 허용’ 규칙을 넣으면 4건 실패.
+- 화면: Auth·Firestore 에뮬레이터용 빌드를 Edge 헤드리스에서 1440·320px로 확인. 비회원 담기·새로고침, 가입 후 병합, 추가·수량 변경·삭제, 로그아웃, 다른 계정 분리, 틀린 비밀번호·중복 이메일 안내, 재로그인. Firestore 전부 거부 시 오류 안내와 비회원 장바구니 보존. 예외 없음.
+- 발견·수정: auth/wrong-password·user-not-found 안내 문구 누락.
+- 실제 프로젝트: 임시 계정 2개 가입·로그인 성공 후 삭제. 현재 규칙은 로그인 사용자의 본인·타인·기타 경로 읽기를 모두 403으로 거부(쓰기는 시험하지 않음).
+- 미실시: 규칙 게시, 실제 프로젝트의 회원 장바구니, 실제 프로젝트에 연결한 화면 테스트, 실제 모바일 기기, 타 브라우저, 스크린리더, 독립 리뷰.
+
+## 규칙 게시 후 실제 프로젝트 확인
+- 사용자가 콘솔에 게시한 뒤 임시 계정으로 접근 허용·거부 38건 통과(본인 허용, 다른 계정·비로그인·미정의 경로·잘못된 형식 거부).
+- 개발 서버 127.0.0.1:5173, Edge 헤드리스 390px: 비회원 담기 → 가입 병합 → 추가·수량 변경·삭제(새로고침 유지) → 로그아웃 → 재로그인 확인. 콘솔 오류·경고 없음.
+- 발견: 실행 중이던 개발 서버가 DetailPage의 중간 변환 결과를 캐시해 상품 상세에서 `AddToCart is not defined` 발생. 소스는 정상이며 파일 수정 시각 갱신 후 해소.
+- 임시 계정 3개와 해당 문서는 삭제. 미실시: 실제 모바일 기기, 타 브라우저, 독립 리뷰.

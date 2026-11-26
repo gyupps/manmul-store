@@ -3,7 +3,7 @@
 공식 영문명: **MANMUL STORE** · 프로젝트 식별자: `manmul-store`.
 공통 브랜드 설정은 `src/brand.ts`입니다. 화면과 Vite가 생성하는 페이지 제목·설명 메타데이터가 이 설정을 참조합니다. 브랜드 변경 시 이 파일과 문서를 수정하고, 식별자 변경 시 package.json·package-lock.json의 이름도 동기화합니다. 로컬 폴더 이름은 유지합니다.
 
-가상의 쇼핑몰을 탐색하며 코스믹 호러와 나폴리탄 괴담을 발견하는 인터랙티브 웹사이트입니다. React·TypeScript·Vite로 만든 첫 화면에서 상품 검색, 카테고리 필터, 상품 상세, 후기·문의 열람을 할 수 있습니다. 장바구니·주문은 구현하지 않았습니다.
+가상의 쇼핑몰을 탐색하며 코스믹 호러와 나폴리탄 괴담을 발견하는 인터랙티브 웹사이트입니다. React·TypeScript·Vite로 만든 첫 화면에서 상품 검색, 카테고리 필터, 상품 상세, 후기·문의 열람을 할 수 있습니다. 비회원과 회원 모두 장바구니를 쓸 수 있습니다. 주문·결제는 구현하지 않았습니다.
 
 ## 실행 방법
 검증 환경: Node.js v26.13.1 / npm 11.20.0 / Windows PowerShell.
@@ -21,6 +21,17 @@ npm.cmd run preview -- --host 127.0.0.1
 ```
 
 build는 TypeScript 검사 후 dist/에 결과물을 생성합니다. preview는 빌드 결과를 로컬에서 제공합니다. `npm.cmd run lint`는 템플릿에 포함된 Oxlint 검사입니다. 기능 테스트 러너는 아직 도입하지 않았습니다.
+
+## 회원·장바구니 (Firebase)
+- `.env.example`을 `.env.local`로 복사해 Firebase 웹 앱 설정값을 채웁니다. 값이 없으면 회원 기능만 꺼집니다.
+- 비회원 장바구니는 브라우저에 저장하고, 로그인하면 계정 장바구니에 합칩니다.
+- Firestore 구조: `users/{uid}`(email, createdAt), `users/{uid}/cart/{상품 id}`(quantity, updatedAt). 상품 id는 100자 이하여야 합니다.
+- 접근 규칙은 `firestore.rules`입니다. 파일을 고쳐도 Firebase에는 자동 적용되지 않습니다. 콘솔의 Firestore → 규칙에 붙여 넣고 게시합니다.
+- 규칙 테스트(Java 21 이상과 Firebase CLI 필요, 실제 프로젝트에 접속하지 않음):
+
+```powershell
+npx.cmd firebase-tools emulators:exec --only firestore --project demo-manmul "node --test tests/firestore.rules.test.mjs"
+```
 
 ## 폴더 구조
 ```text
@@ -65,4 +76,4 @@ tests/                        테스트 (구현 예정)
 
 작업 전에 AGENTS.md, docs/TASKS.md, docs/HANDOFF.md를 읽습니다. 초기화 이후에는 `git switch -c feat/작업명`으로 브랜치를 만들고 병렬 구현은 별도 worktree를 사용합니다. 작업 종료 시 TASKS·HANDOFF·QA_REPORT를 갱신합니다.
 
-유료 서비스, 실제 결제, 회원가입, 개인정보 수집은 사용하지 않습니다. main 병합·원격 push·외부 배포에는 사용자 승인이 필요합니다. 미확정 상품·리뷰·세계관·디자인은 TBD입니다.
+유료 서비스와 실제 결제는 사용하지 않습니다. main 병합·원격 push·외부 배포에는 사용자 승인이 필요합니다. 미확정 상품·리뷰·세계관·디자인은 TBD입니다.

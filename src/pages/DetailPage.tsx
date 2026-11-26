@@ -1,3 +1,4 @@
+import { AddToCart } from '../components/AddToCart'
 import { ProductImage } from '../components/ProductImage'
 import { ReviewList } from '../components/ReviewList'
 import { InquiryEntry } from '../components/InquiryEntry'
@@ -32,14 +33,7 @@ export function DetailPage({ id }: { id: string }) {
           <h1>{productName(product)}</h1>
           <p className="price">{formatPrice(product.price)}</p>
           {product.summary && <p>{product.summary}</p>}
-          <label className="quantity">
-            수량 <input type="number" value={1} readOnly disabled />
-          </label>
-          <div className="actions">
-            <button type="button" disabled aria-describedby="purchase-note">장바구니 담기</button>
-            <button type="button" disabled aria-describedby="purchase-note">바로 구매</button>
-          </div>
-          <p className="sub" id="purchase-note">현재 주문 접수가 닫혀 있습니다.</p>
+          <AddToCart key={product.id} productId={product.id} />
         </div>
       </div>
 
