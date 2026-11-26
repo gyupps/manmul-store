@@ -11,6 +11,12 @@ const escapeHtml = (value: string) => value
 
 // https://vite.dev/config/
 export default defineConfig({
+  server: {
+    fs: {
+      // Preserve Vite's default deny patterns alongside the private writing notes.
+      deny: ['.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**', '**/WORLD_BIBLE.md'],
+    },
+  },
   plugins: [
     react(),
     {
@@ -18,7 +24,7 @@ export default defineConfig({
       transformIndexHtml(html) {
         return html
           .replace('__BRAND_TITLE__', () => escapeHtml(`${brand.nameKo} | ${brand.nameEn}`))
-          .replace('__BRAND_DESCRIPTION__', () => escapeHtml(`${brand.nameKo} (${brand.nameEn}) — 인터랙티브 호러 웹사이트`))
+          .replace('__BRAND_DESCRIPTION__', () => escapeHtml(`${brand.nameKo} (${brand.nameEn}) — 음식, 도구, 코스모스 상품을 만나보세요.`))
       },
     },
   ],

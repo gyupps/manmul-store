@@ -142,3 +142,4 @@ summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
   .grid-best { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .reviews { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+.manuscript { white-space: pre-line; }

@@ -11,10 +11,10 @@ export const notices: Notice[] = noticeData
 export const products: Product[] = productData
 export const reviews: Review[] = reviewData
 
-export const productName = (product?: Product) => product?.name || '상품명 TBD'
+export const productName = (product?: Product) => product?.name || '상품명 미등록'
 
 export const formatPrice = (price?: number | null) =>
-  typeof price === 'number' ? `${price.toLocaleString('ko-KR')}원` : '가격 TBD'
+  typeof price === 'number' ? `${price.toLocaleString('ko-KR')}원` : '가격 미정'
 
 type RankKey = 'recommendRank' | 'popularRank' | 'bestRank'
 

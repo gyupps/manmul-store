@@ -1,16 +1,22 @@
 import { inquiries, notices } from '../data'
+import { InquiryEntry } from '../components/InquiryEntry'
 
 export function SupportPage() {
   return (
     <section className="section">
       <h1>고객센터</h1>
-      <p>자주 묻는 질문입니다. 문의 접수 기능은 제공하지 않습니다.</p>
-      {inquiries.map((item) => (
-        <details key={item.id}>
-          <summary>{item.question}</summary>
-          <p>{item.answer}</p>
-        </details>
-      ))}
+      <section className="section">
+        <h2>상점 이용 FAQ</h2>
+        {inquiries.filter((item) => !item.productId).map((item) => (
+          <InquiryEntry key={item.id} item={item} />
+        ))}
+      </section>
+      <section className="section">
+        <h2>대표 상품 문의</h2>
+        {inquiries.filter((item) => item.productId && item.featured).slice(0, 3).map((item) => (
+          <InquiryEntry key={item.id} item={item} />
+        ))}
+      </section>
     </section>
   )
 }
@@ -35,7 +41,7 @@ export function CartPage() {
   return (
     <section className="section empty">
       <h1>장바구니</h1>
-      <p>장바구니는 준비 중입니다. 담긴 상품이 없습니다.</p>
+      <p>장바구니에 담긴 상품이 없습니다.</p>
       <a className="button" href="#/products">상품 둘러보기</a>
     </section>
   )

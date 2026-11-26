@@ -36,3 +36,12 @@
 - Paseo UI/UX Designer가 DESIGN_SYSTEM.md를 작성한 뒤 Frontend Developer가 src와 public의 구현을 담당했다. create_agent가 profileId를 거부해 조회한 각 프로필의 공급자·모델·모드·추론 설정과 역할 지시를 적용했다. 독립 Reviewer는 호출하지 않았다.
 - 사용자는 홈과 상품 탐색 화면을 검토하고 색상·배너·카드·상품 설정을 승인하거나 수정한다. Designer와 Coordinator가 승인 결과를 반영한다. 최종 상품 이미지, 순위 기준과 세계관은 TBD.
 - 상품을 바꾸려면 src/data/products.json을 편집한다. public/images/products에 교체 이미지를 넣고 JSON의 이미지 경로를 맞춘다. 검증 범위는 QA_REPORT.md에 기록한다.
+
+## 미니 야광 별 스티커
+- feat/glow-star-stickers에서 Codex 단독 수행. 독립 리뷰 미실시. 상품·분류·후기·문의 JSON, types.ts, DetailPage, InfoPages, ReviewList, InquiryEntry, global.css에 반영. 작가 메모는 WORLD_BIBLE.md에 한정하고 vite.config.ts에서 해당 문서의 개발 서버 접근을 제한했다.
+- 원고에 없는 후기 날짜는 생략했다. 이미지 수령 후 콘텐츠 담당자가 products.json의 imagePath를 교체한다. 세계관 충돌 없음. 기존 푸터와 초기 공지에는 상품과 후기를 개발 예시로 통칭하는 문구가 남아 있다.
+- 로컬 주소 http://127.0.0.1:5173/#/product/mini-glow-star-stickers . 검증은 QA_REPORT.md 참조.
+- 분류 변경은 Codex 단독 수행. categories.json, products.json과 DESIGN_SYSTEM.md를 갱신했다. 기존 가상 상품 6종은 코스모스에 임시 배정했다. 음식·도구 상품은 추후 콘텐츠 담당자가 추가한다. 독립 리뷰 미실시.
+- 상품 정리 후 코스모스는 4종이다. products.json과 reviews.json에서 요청 대상과 전용 후기만 제거했다. Codex 단독 수행, 독립 리뷰 미실시.
+- 고객센터는 inquiries.json에서 일반 FAQ와 featured 표시한 상품 문의(앞에서 최대 3개)를 표시한다. 상품 상세는 해당 상품의 모든 문의를 계속 표시한다. 대표 문의는 기존 상품 안내를 바탕으로 편집 선정했다. Codex 단독 작업, 독립 리뷰 미실시.
+- 푸터·상품·FAQ·공지·메타데이터의 개발 안내를 정리했다. 제공받은 스티커 원고는 보존하고 기존 임시 후기의 예시 닉네임 3개를 교체했다. Codex 단독, 독립 리뷰 미실시.

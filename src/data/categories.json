@@ -1,14 +1,14 @@
 [
   {
-    "id": "space",
-    "name": "우주·행성"
+    "id": "food",
+    "name": "음식"
   },
   {
-    "id": "memory",
-    "name": "기억·시간"
+    "id": "tools",
+    "name": "도구"
   },
   {
-    "id": "etc",
-    "name": "법칙·기타"
+    "id": "cosmos",
+    "name": "코스모스"
   }
 ]

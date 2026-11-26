@@ -64,3 +64,20 @@ node -e "const fs=require('node:fs'); for(const name of ['products','reviews','n
 - Coordinator가 `npm.cmd run build` 실행. tsc -b와 Vite 프로덕션 빌드 성공(33개 모듈). `npm.cmd run lint` 종료 코드 0.
 - 기존 개발 서버 http://127.0.0.1:5173/ 응답 200. Edge 헤드리스에서 1440·390·320px 홈의 문서 가로 넘침 없음. 한글 검색 ‘관측’ 1건 → 상세 진입, 결과 없는 검색과 잘못된 상품 주소의 안내 확인. 첫 검색은 PowerShell 파이프 인코딩으로 물음표가 전달되어 UTF-8로 고쳐 재검증했다.
 - 실제 모바일 기기, 200% 확대, 키보드 전체 탐색, 스크린리더, 타 브라우저 및 독립 리뷰는 미검증.
+
+## 미니 야광 별 스티커
+- npm.cmd run build 및 npm.cmd run lint 성공. PowerShell Measure-Object로 해당 상품의 후기 3건, 별점 평균 4.0 확인. 화면은 개별 별점을 표시한다.
+- Edge 헤드리스에서 홈 → 코스모스 → 상품 카드 → 문의 제목을 클릭했다. 상품명·6,900원·이미지 준비 중·작성자, 상품 설명과 후기 3건의 본문, 문의와 답변의 표시 문자열을 원고와 대조했다. 빈 줄 포함 일치. 고객센터에서도 같은 답변을 펼쳐 확인했다.
+- curl.exe로 개발 서버의 /docs/WORLD_BIBLE.md 요청 시 403 확인. rg로 dist에서 내부 메모의 식별 문구 2개 미검출. 실제 모바일 기기와 독립 리뷰 미실시.
+
+## 분류 변경
+- npm.cmd run build 성공. Invoke-RestMethod로 로컬 서버의 카테고리와 상품 JSON을 조회해 음식 0개, 도구 0개, 코스모스 7개 확인. 화면 클릭 검증과 독립 리뷰 미실시.
+
+## 상품 3종 제거
+- npm.cmd run build 성공. 로컬 서버의 상품·후기·문의 JSON에서 잔여 상품 4종과 상품 참조 무결성 확인. 브라우저 화면 확인 및 독립 리뷰 미실시.
+
+## 고객센터 FAQ 구성
+- npm.cmd run build 및 npm.cmd run lint 성공. Edge에서 홈 헤더 → 고객센터로 이동해 FAQ 7개·대표 상품 문의 2개를 확인했다. 대표 문의를 펼쳐 스티커 상세로 이동한 뒤 부분 반품 문의 제목도 확인했다.
+
+## 상점 문구
+- npm.cmd run build, npm.cmd run lint 통과. dist에서 가상 쇼핑몰·가상 상품·예시 상품·프로토타입·예시고객·호러 소개·TBD 문구 미검출. 로컬 서버 HTML의 메타 설명 변경 확인. 브라우저 시각 검토 미실시.

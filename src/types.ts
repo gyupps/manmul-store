@@ -24,7 +24,7 @@ export interface Review {
   productId: string
   displayName: string
   rating: number
-  date: string
+  date?: string
   body: string
 }
 
@@ -37,6 +37,12 @@ export interface Notice {
 
 export interface Inquiry {
   id: string
+  featured?: boolean
+  productId?: string
+  title?: string
+  type?: string
+  displayName?: string
+  answerBy?: string
   question: string
   answer: string
 }
