@@ -9,6 +9,7 @@ import { auth, db } from '../firebase'
 
 export const MAX_QUANTITY = 99
 const GUEST_KEY = 'manmul-store:cart:v1'
+const PENDING_KEY = 'manmul-store:cart-merge:v1'
 
 export type CartItems = Record<string, number>
 
@@ -81,22 +82,62 @@ async function ensureProfile(uid: string, email: string) {
   if (!(await getDoc(ref)).exists()) await setDoc(ref, { email, createdAt: serverTimestamp() })
 }
 
-// 비회원 때 담은 상품을 회원 장바구니에 더한다. 실패하면 브라우저에 남긴다.
+// 저장을 시도한 병합 기록. 서버에는 반영됐는데 응답 전에 화면이 닫힌 경우를 가려낸다.
+interface PendingMerge {
+  uid: string
+  guest: CartItems
+  targets: CartItems
+}
+
+function readPending(): PendingMerge | null {
+  try {
+    return JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null')
+  } catch {
+    return null
+  }
+}
+
+// 서버에 반영이 확인된 수량만 비회원 장바구니에서 뺀다.
+function settleMerge(merged: CartItems) {
+  const rest = Object.entries(readGuest())
+    .map(([id, quantity]) => [id, quantity - (merged[id] ?? 0)] as const)
+    .filter(([, quantity]) => quantity > 0)
+  writeGuest(Object.fromEntries(rest))
+  localStorage.removeItem(PENDING_KEY)
+}
+
+// 비회원 때 담은 상품을 회원 장바구니에 더한다.
+// 서버 저장이 확인되기 전에는 브라우저에서 지우지 않는다.
 async function mergeGuest(uid: string) {
+  if (Object.keys(readGuest()).length === 0) return
+  const saved = await fetchItems(uid)
+
+  const pending = readPending()
+  // batch는 전부 반영되거나 전부 실패하므로, 목표 수량이 모두 같으면 이미 저장된 것이다.
+  if (pending?.uid === uid && Object.entries(pending.targets).every(([id, quantity]) => saved[id] === quantity)) {
+    settleMerge(pending.guest)
+  }
+
   const guest = readGuest()
   if (Object.keys(guest).length === 0) return
-  writeGuest({})
-  try {
-    const saved = await fetchItems(uid)
-    const batch = writeBatch(db!)
-    for (const [id, quantity] of Object.entries(guest)) {
-      batch.set(itemRef(uid, id), entry((saved[id] ?? 0) + quantity))
-    }
-    await batch.commit()
-  } catch (error) {
-    writeGuest(guest)
-    throw error
+  const targets = Object.fromEntries(
+    Object.entries(guest).map(([id, quantity]) => [id, clamp((saved[id] ?? 0) + quantity)]),
+  )
+  localStorage.setItem(PENDING_KEY, JSON.stringify({ uid, guest, targets } satisfies PendingMerge))
+  const batch = writeBatch(db!)
+  for (const [id, quantity] of Object.entries(targets)) batch.set(itemRef(uid, id), entry(quantity))
+  await batch.commit()
+  settleMerge(guest)
+}
+
+// 여러 탭이 동시에 로그인 상태가 되므로 한 탭씩 프로필을 만들고 병합한다.
+// (동시에 만들면 뒤의 쓰기가 createdAt 수정이 되어 규칙에서 거부된다.)
+async function prepareAccount(uid: string, email: string) {
+  const prepare = async () => {
+    await ensureProfile(uid, email)
+    await mergeGuest(uid)
   }
+  await (navigator.locks ? navigator.locks.request(PENDING_KEY, prepare) : prepare())
 }
 
 const isCurrent = (uid: string) => state.user?.uid === uid
@@ -112,8 +153,7 @@ if (auth) {
     update({ ready: false, user: { uid, email }, items: {}, error: '' })
     enqueue(async () => {
       if (!isCurrent(uid)) return
-      await ensureProfile(uid, email)
-      await mergeGuest(uid)
+      await prepareAccount(uid, email)
       const items = await fetchItems(uid)
       if (isCurrent(uid)) update({ ready: true, items })
     }).catch((error) => {
