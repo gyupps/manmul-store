@@ -1,11 +1,13 @@
 # 시스템 설계
 
 ## 현재 구성
-React + TypeScript + Vite 단일 프런트엔드. 백엔드·외부 API·인증·결제는 없다. 현재 App은 초기 준비 화면만 렌더링한다.
+React + TypeScript + Vite 단일 프런트엔드. 백엔드·외부 API·인증·결제는 없다. App은 해시 주소로 홈페이지와 상품 탐색 화면을 연결한다.
+
+공통 브랜드 설정은 `src/brand.ts`에 둔다. App과 Vite의 HTML 변환이 같은 설정을 읽어 화면·제목·설명 메타데이터를 생성한다. 프로젝트 식별자는 package.json과 package-lock.json에도 동일하게 유지한다.
 
 ## 디렉터리 경계
 - components: 재사용 UI. pages: 화면 단위 UI.
-- data: 상품·리뷰·공지·문답 JSON. 현재 전부 빈 배열이며 공식 콘텐츠 없음.
+- data: 상품·리뷰·공지·문답 JSON. 상품·카테고리·리뷰·공지는 교체 가능한 프로토타입 데이터다.
 - story/events.ts: 이벤트 정의. triggers.ts: 조건 정의. endings.ts: 엔딩 정의. 현재 빈 레지스트리만 제공한다.
 - store: 장바구니·주문 및 스토리 진행 상태를 별도 영역으로 구현할 위치. 현재 저장 기능 미구현.
 - styles: 공통 스타일. public/images/products 및 banners: 사용자가 추가할 정적 이미지.

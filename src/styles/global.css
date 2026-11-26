@@ -1,13 +1,144 @@
-/* 실행 확인용 임시 스타일. 최종 디자인은 TBD. */
+/* 개발용 임시 디자인(docs/DESIGN_SYSTEM.md). 사용자 승인 전. */
 :root {
+  --bg: #faf9f6;
+  --surface: #efede7;
+  --line: #dedbd3;
+  --text: #232220;
+  --sub: #66635c;
+  --accent: #6e3b32;
+  --gutter: 16px;
+  --section: 40px;
   font-family: system-ui, sans-serif;
   line-height: 1.6;
-  color: #202020;
-  background: #fafafa;
+  color: var(--text);
+  background: var(--bg);
   font-synthesis: none;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 280px; }
-main { width: min(100%, 64rem); margin: 0 auto; padding: 3rem 1.5rem; }
-h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.2; }
-p { font-size: 1rem; }
+body { margin: 0; font-size: 0.9375rem; word-break: keep-all; overflow-wrap: anywhere; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: 3px; }
+h1 { margin: 8px 0 16px; font-size: 1.5rem; line-height: 1.35; }
+h2 { margin: 0 0 16px; font-size: 1.125rem; }
+ul.grid, ol.grid, .reviews { margin: 0; padding: 0; list-style: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main:focus { outline: none; }
+
+button, input, select { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 2px; }
+button, select, input, .button { min-height: 44px; }
+button, select, input { background: var(--bg); padding: 0 12px; }
+button { cursor: pointer; white-space: nowrap; }
+button:disabled, input:disabled { cursor: not-allowed; color: var(--sub); background: var(--surface); }
+.button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 24px;
+  border-radius: 2px;
+  color: var(--bg);
+  background: var(--text);
+  text-decoration: none;
+}
+
+.container { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: var(--gutter); }
+main.container { min-height: 60vh; padding-bottom: 64px; }
+.section { margin-top: var(--section); }
+.sub { color: var(--sub); font-size: 0.8125rem; }
+.empty { padding-block: 40px; text-align: center; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip-link { position: absolute; left: 8px; top: -100px; z-index: 10; }
+.skip-link:focus { top: 8px; }
+
+/* 헤더 */
+.header { border-bottom: 1px solid var(--line); }
+.header-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: 'menu logo utility' 'search search search';
+  align-items: center;
+  gap: 8px;
+  padding-block: 8px;
+}
+.menu-button { grid-area: menu; justify-self: start; }
+.logo { grid-area: logo; font-size: 1.125rem; font-weight: 700; text-align: center; text-decoration: none; line-height: 1.3; }
+.logo small { display: block; color: var(--sub); font-size: 0.625rem; font-weight: 400; letter-spacing: 0.08em; }
+.search { grid-area: search; display: flex; gap: 4px; min-width: 0; }
+.search input { flex: 1; min-width: 0; font-size: 1rem; }
+.utility { grid-area: utility; display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 8px; }
+.utility a, .site-menu a, .categories a, .footer a, .notice-line a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.utility a { font-size: 0.8125rem; text-decoration: none; white-space: nowrap; }
+.site-menu { display: none; border-top: 1px solid var(--line); }
+.site-menu.open { display: grid; }
+.categories { display: flex; gap: 24px; overflow-x: auto; }
+.categories a { flex: none; padding-inline: 4px; border-bottom: 2px solid transparent; text-decoration: none; }
+.categories a:focus-visible { outline-offset: -2px; }
+.categories a[aria-current], .utility a[aria-current] { color: var(--accent); border-bottom: 2px solid var(--accent); }
+
+/* 배너·공지 */
+.banner { position: relative; margin-top: 16px; background: var(--surface); }
+.banner img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.banner-text { position: absolute; inset: auto 0 0; padding: 24px; }
+.banner-text h1 { font-size: 1.5rem; }
+.banner-text p { margin: 0; color: var(--sub); }
+.notice-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; border-bottom: 1px solid var(--line); }
+.notice-title { flex: 1; min-width: 10rem; }
+
+/* 상품 카드 */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+.card { display: flex; flex-direction: column; gap: 4px; text-decoration: none; }
+.card:hover .card-name { text-decoration: underline; }
+.card-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.rank { color: var(--accent); font-weight: 700; }
+.product-image { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: var(--surface); }
+.placeholder { position: relative; display: grid; place-items: end center; padding: 16px; color: var(--sub); font-size: 0.8125rem; }
+.placeholder::before { content: ''; position: absolute; top: 30%; left: 30%; width: 40%; aspect-ratio: 1; border: 1px solid var(--sub); border-radius: 50%; }
+
+/* 리뷰 */
+.reviews { display: grid; gap: 12px; }
+.reviews li { padding: 16px; border: 1px solid var(--line); border-radius: 2px; }
+.reviews p { margin: 8px 0 0; }
+.review-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+/* 목록·상세·안내 */
+.list-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 16px; }
+.detail { display: grid; gap: 24px; }
+.price { font-size: 1.25rem; font-weight: 700; }
+.quantity { display: flex; align-items: center; gap: 12px; }
+.quantity input { width: 5rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.actions button { flex: 1; }
+.specs { border-top: 1px solid var(--line); }
+.specs div { display: flex; gap: 16px; padding-block: 8px; border-bottom: 1px solid var(--line); }
+.specs dt { flex: none; width: 5rem; color: var(--sub); }
+.specs dd { margin: 0; }
+details { border-bottom: 1px solid var(--line); }
+summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
+
+/* 푸터 */
+.footer { padding-block: 40px; border-top: 1px solid var(--line); background: var(--surface); }
+.footer-columns { display: grid; gap: 24px; }
+.footer h2 { margin-bottom: 8px; font-size: 0.9375rem; }
+.footer p { margin: 0; }
+.footer a { display: flex; }
+
+@media (min-width: 768px) {
+  :root { --gutter: 24px; --section: 64px; }
+  h2 { font-size: 1.25rem; }
+  .header-top { grid-template-columns: auto minmax(0, 480px) auto; grid-template-areas: 'logo search utility'; justify-content: space-between; gap: 24px; padding-block: 16px; }
+  .search { justify-self: center; width: 100%; }
+  .menu-button, .site-menu.open { display: none; }
+  .banner img { aspect-ratio: 16 / 6; }
+  .banner-text { inset: 0 auto 0 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 40px; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; }
+  .footer-columns { grid-template-columns: repeat(3, 1fr); }
+  .detail { grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 40px; align-items: start; }
+}
+
+@media (min-width: 1024px) {
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid-best { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .reviews { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

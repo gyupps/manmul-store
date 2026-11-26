@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <rect width="400" height="500" fill="#EFEDE7"/>
+  <circle cx="200" cy="240" r="100" fill="none" stroke="#66635C" stroke-width="2"/><line x1="100" y1="240" x2="300" y2="240" fill="none" stroke="#66635C" stroke-width="2"/>
+  <text x="200" y="460" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#66635C">이미지 준비 중</text>
+</svg>

@@ -1,5 +1,12 @@
 # 인수인계
 
+## 브랜드 변경 취소 — 2026-11-27
+- 사용자 지시에 따라 브랜드를 만물상점 / MANMUL STORE / manmul-store로 유지했다.
+- 변경 내역 확인 후 브랜드 값과 패키지 이름을 복원하고 초기화 기록의 변경도 되돌렸다.
+- 이미 생성된 src/brand.ts 및 화면·HTML 메타데이터의 공통 설정 참조 구조는 유지한다.
+- 기존 폴더, 작업 브랜치, 초기화 결과와 커밋 이력은 보존했다. 새 커밋·병합·push·배포 없음.
+- Codex 단독 수행. `npm.cmd run build` 1회로 TypeScript 검사와 Vite 빌드 각각 1회 성공.
+
 ## 초기화 기록 — 2026-11-27
 - 요청: 개발 기반과 문서만 구성하고 검증 후 로컬 Git에 기록. 배포·push 금지.
 - 수행: Codex 단독. 다른 AI에 위임하지 않았으며 Claude Code 참여 및 독립 Reviewer 검토는 미실시.
@@ -23,3 +30,9 @@
 
 ## 후속 기록 양식
 날짜 / 역할·담당 / 작업 ID / 브랜치 / 변경 파일 / 실제 검증 / 남은 문제 / 다음 작업 / 커밋: TBD
+
+## 홈페이지 프로토타입 — 2026-11-27
+- 브랜치 `feat/homepage-prototype`. 이전 작업의 미커밋 브랜드 설정과 기록을 보존했다.
+- Paseo UI/UX Designer가 DESIGN_SYSTEM.md를 작성한 뒤 Frontend Developer가 src와 public의 구현을 담당했다. create_agent가 profileId를 거부해 조회한 각 프로필의 공급자·모델·모드·추론 설정과 역할 지시를 적용했다. 독립 Reviewer는 호출하지 않았다.
+- 사용자는 홈과 상품 탐색 화면을 검토하고 색상·배너·카드·상품 설정을 승인하거나 수정한다. Designer와 Coordinator가 승인 결과를 반영한다. 최종 상품 이미지, 순위 기준과 세계관은 TBD.
+- 상품을 바꾸려면 src/data/products.json을 편집한다. public/images/products에 교체 이미지를 넣고 JSON의 이미지 경로를 맞춘다. 검증 범위는 QA_REPORT.md에 기록한다.

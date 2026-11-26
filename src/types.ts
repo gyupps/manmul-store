@@ -1,0 +1,42 @@
+// 개발용 임시 데이터 계약. 최종 스키마는 TBD.
+export interface Product {
+  id: string
+  name?: string
+  categoryId: string
+  price?: number | null
+  summary?: string
+  description?: string
+  imagePath?: string | null
+  status?: string
+  specs?: { label: string; value: string }[]
+  recommendRank?: number
+  popularRank?: number
+  bestRank?: number
+}
+
+export interface Category {
+  id: string
+  name: string
+}
+
+export interface Review {
+  id: string
+  productId: string
+  displayName: string
+  rating: number
+  date: string
+  body: string
+}
+
+export interface Notice {
+  id: string
+  title: string
+  date: string
+  body: string
+}
+
+export interface Inquiry {
+  id: string
+  question: string
+  answer: string
+}

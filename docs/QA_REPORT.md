@@ -1,5 +1,11 @@
 # QA 기록
 
+## 브랜드 변경 취소 검증 — 2026-11-27
+- 작업 전 `git status --short --branch` 및 `git diff`로 변경 범위를 확인했다.
+- 기존 공통 브랜드 설정을 유지하고 만물상점 / MANMUL STORE / manmul-store로 복원했다.
+- `npm.cmd run build` 1회 실행: 내부 `tsc -b` 타입 검사와 `vite build` 각각 1회 성공. 17개 모듈 변환.
+- 이번 작업에서 브라우저 테스트와 개발 서버 검사는 실행하지 않았다. 초기화 당시의 아래 검증 기록은 보존한다.
+
 ## 초기화 검증 — 2026-11-27 (Asia/Seoul)
 수행자: Codex 단독. 독립 Reviewer 및 Claude Code 참여 없음.
 환경: Windows PowerShell, Node.js v26.13.1, npm 11.20.0.
@@ -53,3 +59,8 @@ node -e "const fs=require('node:fs'); for(const name of ['products','reviews','n
 
 ## 후속 QA 양식
 날짜 / 담당 / 작업 ID·브랜치·커밋 / 환경 / 명령 / 기대 결과 / 실제 결과 / 결함·심각도 / 재검증 / 미실시 항목: TBD
+
+## 홈페이지 프로토타입 — 2026-11-27
+- Coordinator가 `npm.cmd run build` 실행. tsc -b와 Vite 프로덕션 빌드 성공(33개 모듈). `npm.cmd run lint` 종료 코드 0.
+- 기존 개발 서버 http://127.0.0.1:5173/ 응답 200. Edge 헤드리스에서 1440·390·320px 홈의 문서 가로 넘침 없음. 한글 검색 ‘관측’ 1건 → 상세 진입, 결과 없는 검색과 잘못된 상품 주소의 안내 확인. 첫 검색은 PowerShell 파이프 인코딩으로 물음표가 전달되어 UTF-8로 고쳐 재검증했다.
+- 실제 모바일 기기, 200% 확대, 키보드 전체 탐색, 스크린리더, 타 브라우저 및 독립 리뷰는 미검증.

@@ -1,0 +1,56 @@
+import { ProductGrid } from '../components/ProductGrid'
+import { categories, productName, products } from '../data'
+import { listHref } from '../router'
+import type { Product } from '../types'
+
+const sorters: Record<string, (a: Product, b: Product) => number> = {
+  'price-asc': (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity),
+  'price-desc': (a, b) => (b.price ?? -1) - (a.price ?? -1),
+  name: (a, b) => productName(a).localeCompare(productName(b), 'ko'),
+}
+
+// 띄어쓰기와 대소문자를 무시하고 비교한다.
+const normalize = (text: string) => text.toLowerCase().replace(/\s/g, '')
+
+export function ListPage({ params }: { params: URLSearchParams }) {
+  const category = params.get('category') ?? ''
+  const q = (params.get('q') ?? '').trim()
+  const sort = params.get('sort') ?? ''
+  const categoryName = categories.find((item) => item.id === category)?.name
+
+  const items = products.filter(
+    (product) =>
+      (!category || product.categoryId === category) &&
+      normalize(`${productName(product)} ${product.summary ?? ''}`).includes(normalize(q)),
+  )
+  if (Object.hasOwn(sorters, sort)) items.sort(sorters[sort])
+
+  const title = q ? `‘${q}’ 검색 결과` : category ? (categoryName ?? '알 수 없는 카테고리') : '전체 상품'
+
+  return (
+    <section className="section">
+      <p className="sub"><a href="#/">홈</a> / 상품</p>
+      <h1>{title}</h1>
+      <div className="list-toolbar">
+        <p role="status">상품 {items.length}개</p>
+        <label>
+          정렬{' '}
+          <select value={sort} onChange={(event) => { window.location.hash = listHref({ category, q, sort: event.target.value }) }}>
+            <option value="">기본순</option>
+            <option value="price-asc">낮은 가격순</option>
+            <option value="price-desc">높은 가격순</option>
+            <option value="name">이름순</option>
+          </select>
+        </label>
+      </div>
+      {items.length ? (
+        <ProductGrid items={items} />
+      ) : (
+        <div className="empty">
+          <p>조건에 맞는 상품이 없습니다.</p>
+          <a className="button" href={listHref()}>전체 상품 보기</a>
+        </div>
+      )}
+    </section>
+  )
+}

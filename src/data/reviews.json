@@ -1,1 +1,50 @@
-[]
+[
+  {
+    "id": "r1",
+    "productId": "intact-earth",
+    "displayName": "예시고객 가",
+    "rating": 5,
+    "date": "2026-11-20",
+    "body": "포장이 꼼꼼했고 바다도 새지 않았어요. 거실에 두니 잘 어울립니다."
+  },
+  {
+    "id": "r2",
+    "productId": "tomorrows-memory",
+    "displayName": "예시고객 나",
+    "rating": 4,
+    "date": "2026-11-18",
+    "body": "생각보다 병이 작지만 만족합니다. 내용은 아직 아껴 두고 있어요."
+  },
+  {
+    "id": "r3",
+    "productId": "unobserved-universe",
+    "displayName": "예시고객 다",
+    "rating": 5,
+    "date": "2026-11-15",
+    "body": "열어 보지 않고 두었습니다. 상자만으로도 분위기가 있네요."
+  },
+  {
+    "id": "r4",
+    "productId": "never-planet",
+    "displayName": "예시고객 라",
+    "rating": 4,
+    "date": "2026-11-11",
+    "body": "고리 색이 은은해요. 책장에 두기 좋습니다."
+  },
+  {
+    "id": "r5",
+    "productId": "gods-discard",
+    "displayName": "예시고객 마",
+    "rating": 3,
+    "date": "2026-11-07",
+    "body": "뭔지는 모르겠지만 가격을 생각하면 괜찮습니다."
+  },
+  {
+    "id": "r6",
+    "productId": "undiscovered-law",
+    "displayName": "예시고객 바",
+    "rating": 4,
+    "date": "2026-11-02",
+    "body": "설명서가 없어 조금 헤맸어요. 포장은 깔끔했습니다."
+  }
+]
