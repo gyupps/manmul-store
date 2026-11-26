@@ -1,6 +1,7 @@
+import { useEffect } from 'react'
 import { ProductGrid } from '../components/ProductGrid'
 import { categories, productName, products } from '../data'
-import { listHref } from '../router'
+import { listHref, rememberList } from '../router'
 import type { Product } from '../types'
 
 const sorters: Record<string, (a: Product, b: Product) => number> = {
@@ -18,6 +19,8 @@ export function ListPage({ params }: { params: URLSearchParams }) {
   const sort = params.get('sort') ?? ''
   const categoryName = categories.find((item) => item.id === category)?.name
 
+  useEffect(() => rememberList(listHref({ category, q, sort })), [category, q, sort])
+
   const items = products.filter(
     (product) =>
       (!category || product.categoryId === category) &&
@@ -25,7 +28,8 @@ export function ListPage({ params }: { params: URLSearchParams }) {
   )
   if (Object.hasOwn(sorters, sort)) items.sort(sorters[sort])
 
-  const title = q ? `‘${q}’ 검색 결과` : category ? (categoryName ?? '알 수 없는 카테고리') : '전체 상품'
+  const scope = category ? (categoryName ?? '알 수 없는 카테고리') : '전체 상품'
+  const title = q ? `${category ? `${scope} · ` : ''}‘${q}’ 검색 결과` : scope
 
   return (
     <section className="section">

@@ -1,11 +1,12 @@
 import { ProductGrid } from '../components/ProductGrid'
 import { ReviewList } from '../components/ReviewList'
-import { notices, rankedProducts, reviews } from '../data'
+import { notices, products, rankedProducts, reviews } from '../data'
 import { listHref } from '../router'
 
 export function HomePage() {
   const notice = notices[0]
   const sections = [
+    { title: '전체 상품', items: products, ranked: false },
     { title: '추천 상품', items: rankedProducts('recommendRank', 4), ranked: false },
     { title: '인기 상품', items: rankedProducts('popularRank', 4), ranked: false },
     { title: 'BEST', items: rankedProducts('bestRank', 10), ranked: true },

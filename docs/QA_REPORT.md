@@ -81,3 +81,8 @@ node -e "const fs=require('node:fs'); for(const name of ['products','reviews','n
 
 ## 상점 문구
 - npm.cmd run build, npm.cmd run lint 통과. dist에서 가상 쇼핑몰·가상 상품·예시 상품·프로토타입·예시고객·호러 소개·TBD 문구 미검출. 로컬 서버 HTML의 메타 설명 변경 확인. 브라우저 시각 검토 미실시.
+
+## 첫 쇼핑몰 화면 — feat/first-storefront
+- `npm.cmd run build`(tsc -b, Vite) 및 `npm.cmd run lint` 성공.
+- Edge 헤드리스(DevTools 프로토콜, 마우스 클릭) 1440·390·320px: 검색 → 코스모스 선택 → 상세 → 후기 3건·문의 답변 열람 → 목록 복귀(검색·분류 유지) 확인. 결과 없음, 문의 없는 상품, 없는 상품 주소, 제거한 #/cart 안내 확인. 가로 넘침과 콘솔 오류 없음. 1440·390px 화면은 스크린샷으로 확인.
+- 미실시: 실제 모바일 기기, 타 브라우저, 키보드 전체 탐색, 스크린리더, 200% 확대, 독립 리뷰.

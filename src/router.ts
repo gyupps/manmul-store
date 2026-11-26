@@ -12,6 +12,11 @@ export function useRoute() {
   return { path: path || '/', params: new URLSearchParams(query) }
 }
 
+// 상세 화면의 '목록으로'가 마지막에 본 검색·카테고리·정렬 상태로 돌아가게 한다.
+let lastList = ''
+export const rememberList = (href: string) => { lastList = href }
+export const backToListHref = () => lastList || listHref()
+
 export function listHref({ category = '', q = '', sort = '' } = {}) {
   const params = new URLSearchParams()
   if (category) params.set('category', category)

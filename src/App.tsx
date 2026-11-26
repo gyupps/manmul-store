@@ -5,7 +5,7 @@ import { Header } from './components/Header'
 import { productName, products } from './data'
 import { DetailPage } from './pages/DetailPage'
 import { HomePage } from './pages/HomePage'
-import { CartPage, NoticePage, NotFoundPage, SupportPage } from './pages/InfoPages'
+import { NoticePage, NotFoundPage, SupportPage } from './pages/InfoPages'
 import { ListPage } from './pages/ListPage'
 import { useRoute } from './router'
 
@@ -13,7 +13,6 @@ const pageTitles: Record<string, string> = {
   '/products': '상품 목록',
   '/support': '고객센터',
   '/notices': '공지사항',
-  '/cart': '장바구니',
 }
 
 function App() {
@@ -43,7 +42,6 @@ function App() {
       case '/products': return <ListPage params={params} />
       case '/support': return <SupportPage />
       case '/notices': return <NoticePage />
-      case '/cart': return <CartPage />
       default: return <NotFoundPage />
     }
   }
@@ -54,7 +52,7 @@ function App() {
       <button type="button" className="skip-link" onClick={() => mainRef.current?.focus()}>
         본문 바로가기
       </button>
-      <Header path={path} category={params.get('category') ?? ''} query={params.get('q') ?? ''} />
+      <Header path={path} category={params.get('category') ?? ''} query={params.get('q') ?? ''} sort={params.get('sort') ?? ''} />
       <main className="container" ref={mainRef} tabIndex={-1}>{page()}</main>
       <Footer />
     </>

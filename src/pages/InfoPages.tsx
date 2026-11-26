@@ -37,16 +37,6 @@ export function NoticePage() {
   )
 }
 
-export function CartPage() {
-  return (
-    <section className="section empty">
-      <h1>장바구니</h1>
-      <p>장바구니에 담긴 상품이 없습니다.</p>
-      <a className="button" href="#/products">상품 둘러보기</a>
-    </section>
-  )
-}
-
 export function NotFoundPage() {
   return (
     <section className="section empty">

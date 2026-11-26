@@ -2,7 +2,7 @@ import { ProductImage } from '../components/ProductImage'
 import { ReviewList } from '../components/ReviewList'
 import { InquiryEntry } from '../components/InquiryEntry'
 import { categories, formatPrice, inquiries, productName, products, reviews } from '../data'
-import { listHref } from '../router'
+import { backToListHref, listHref } from '../router'
 
 export function DetailPage({ id }: { id: string }) {
   const product = products.find((item) => item.id === id)
@@ -22,6 +22,7 @@ export function DetailPage({ id }: { id: string }) {
 
   return (
     <article className="section">
+      <a className="back-link" href={backToListHref()}>← 목록으로 돌아가기</a>
       <p className="sub">
         <a href="#/">홈</a> / <a href={listHref({ category: category?.id })}>{category?.name ?? '전체 상품'}</a>
       </p>
@@ -60,10 +61,12 @@ export function DetailPage({ id }: { id: string }) {
         <h2>상품 리뷰</h2>
         <ReviewList fullText items={reviews.filter((review) => review.productId === product.id)} />
       </section>
-      {relatedInquiries.length > 0 && <section className="section">
+      <section className="section">
         <h2>관련 고객센터 문의</h2>
-        {relatedInquiries.map((item) => <InquiryEntry key={item.id} item={item} />)}
-      </section>}
+        {relatedInquiries.length > 0
+          ? relatedInquiries.map((item) => <InquiryEntry key={item.id} item={item} showProduct={false} />)
+          : <p className="empty">등록된 문의가 없습니다.</p>}
+      </section>
     </article>
   )
 }

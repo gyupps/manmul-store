@@ -104,6 +104,7 @@ main.container { min-height: 60vh; padding-bottom: 64px; }
 
 /* 목록·상세·안내 */
 .list-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 16px; }
+.back-link { display: inline-flex; align-items: center; min-height: 44px; }
 .detail { display: grid; gap: 24px; }
 .price { font-size: 1.25rem; font-weight: 700; }
 .quantity { display: flex; align-items: center; gap: 12px; }

@@ -7,6 +7,7 @@ interface HeaderProps {
   path: string
   category: string
   query: string
+  sort: string
 }
 
 const menu = [
@@ -14,21 +15,21 @@ const menu = [
   ['#/products', '전체 상품'],
   ['#/notices', '공지사항'],
   ['#/support', '고객센터'],
-  ['#/cart', '장바구니'],
 ]
 
-export function Header({ path, category, query }: HeaderProps) {
+export function Header({ path, category, query, sort }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const isList = path === '/products'
 
   const search = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const q = String(new FormData(event.currentTarget).get('q') ?? '').trim()
     setMenuOpen(false)
-    window.location.hash = listHref({ q })
+    // 목록에서 검색하면 선택한 카테고리와 정렬을 유지한다.
+    window.location.hash = listHref(isList ? { category, q, sort } : { q })
   }
 
   const current = (active: boolean) => (active ? 'page' : undefined)
-  const isList = path === '/products'
 
   return (
     <header className="header" onKeyDown={(event) => event.key === 'Escape' && setMenuOpen(false)}>
@@ -54,7 +55,6 @@ export function Header({ path, category, query }: HeaderProps) {
         </form>
         <nav className="utility" aria-label="보조 메뉴">
           <a href="#/support" aria-current={current(path === '/support')}>고객센터</a>
-          <a href="#/cart" aria-current={current(path === '/cart')}>장바구니</a>
         </nav>
       </div>
       <nav id="site-menu" className={menuOpen ? 'container site-menu open' : 'container site-menu'} aria-label="전체 메뉴">
@@ -63,9 +63,9 @@ export function Header({ path, category, query }: HeaderProps) {
         ))}
       </nav>
       <nav className="container categories" aria-label="카테고리">
-        <a href={listHref()} aria-current={current(isList && !category)}>전체</a>
+        <a href={listHref({ q: query, sort })} aria-current={current(isList && !category)}>전체</a>
         {categories.map((item) => (
-          <a key={item.id} href={listHref({ category: item.id })} aria-current={current(isList && category === item.id)}>
+          <a key={item.id} href={listHref({ category: item.id, q: query, sort })} aria-current={current(isList && category === item.id)}>
             {item.name}
           </a>
         ))}
