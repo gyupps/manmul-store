@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
 import { build } from 'vite'
 import { closeAll, launch, pageErrors, sleep } from './browser.mjs'
+import { dejaVuScenarios } from './dejaVu.mjs'
 import { orderScenarios } from './orders.mjs'
 
 const firestore = process.env.FIRESTORE_EMULATOR_HOST
@@ -45,7 +46,10 @@ const expect = (label, actual, wanted) => {
   else failed++
   console.log(`${ok ? 'PASS' : 'FAIL'} ${label}${ok ? '' : `: ${JSON.stringify(actual)} (기대 ${JSON.stringify(wanted)})`}`)
 }
+// E2E_ONLY(정규식)를 주면 이름이 맞는 시나리오만 실행한다. 준비 시나리오도 함께 지정해야 한다.
+const only = process.env.E2E_ONLY && new RegExp(process.env.E2E_ONLY)
 const scenario = async (name, run) => {
+  if (only && !only.test(name)) return
   console.log(`-- ${name}`)
   try { await run() } catch (error) { failed++; console.log(`FAIL ${name}: ${error.message}`) }
 }
@@ -64,7 +68,7 @@ const mails = async (email) =>
 const openMailLink = async (email) => fetch((await mails(email)).at(-1).oobLink)
 
 const main = await launch(join(work, 'profile-main'), BASE)
-const p = main.page // 회원·관리자 브라우저
+let p = main.page // 회원·관리자 브라우저
 const visitor = (await launch(join(work, 'profile-visitor'), BASE)).page // 로그인하지 않는 방문자
 
 const account = async (page, kind, email) => {
@@ -336,11 +340,7 @@ await scenario('병합 저장 중 탭 강제 종료', async () => {
   await account(p, 'signup', newEmail())
   await p.waitHit()
   p.fault = null
-  p.send('Page.crash')
-  await sleep(1500)
-  await p.open()
-  await p.intercept(null)
-  await p.reload()
+  p = await main.recoverCrashedTab()
   expect('상품이 남고 중복 없음', await cart(), 'star:2')
 })
 
@@ -383,6 +383,8 @@ await orderScenarios({
   p, visitor, main, STAR, MEMORY, expect, scenario, account, logout, add, cart, freshGuest, openMailLink,
   documents, asConsole,
 })
+
+await dejaVuScenarios({ p, MEMORY, STAR, expect, scenario, logout, account, adminEmail })
 
 await closeAll()
 server.close()

@@ -1,9 +1,9 @@
 import { AddToCart } from '../components/AddToCart'
 import { CatalogStatus } from '../components/CatalogStatus'
 import { ProductView } from '../components/ProductView'
-import { ReviewList } from '../components/ReviewList'
+import { ProductReviews } from '../components/ProductReviews'
 import { InquiryEntry } from '../components/InquiryEntry'
-import { categories, inquiries, reviews } from '../data'
+import { categories, inquiries } from '../data'
 import { backToListHref, listHref } from '../router'
 import { useCatalog } from '../store/catalog'
 
@@ -36,10 +36,7 @@ export function DetailPage({ id }: { id: string }) {
       <ProductView product={product}>
         <AddToCart key={product.id} productId={product.id} />
       </ProductView>
-      <section className="section">
-        <h2>상품 리뷰</h2>
-        <ReviewList fullText items={reviews.filter((review) => review.productId === product.id)} />
-      </section>
+      <ProductReviews key={product.id} productId={product.id} />
       <section className="section">
         <h2>관련 고객센터 문의</h2>
         {relatedInquiries.length > 0

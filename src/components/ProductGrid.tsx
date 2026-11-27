@@ -3,27 +3,36 @@ import { formatPrice, productName } from '../data'
 import type { Product } from '../types'
 import { ProductImage } from './ProductImage'
 
-function ProductCard({ product, rank }: { product: Product; rank?: number }) {
+function ProductCard({ product, rank, note }: { product: Product; rank?: number; note?: string }) {
   const nameId = useId()
   const rankId = useId()
+  const noteId = useId()
   return (
-    <a className="card" href={`#/product/${product.id}`} aria-labelledby={rank ? `${rankId} ${nameId}` : nameId}>
+    <a className="card" href={`#/product/${product.id}`} aria-labelledby={rank ? `${rankId} ${nameId}` : nameId} aria-describedby={note ? noteId : undefined}>
       {rank && <span className="rank" id={rankId}>{rank}위</span>}
       <ProductImage src={product.imagePath} />
       <span className="card-name" id={nameId}>{productName(product)}</span>
       <strong>{formatPrice(product.price)}</strong>
       {product.status && <span className="sub">{product.status}</span>}
+      {note && <span className="sub" id={noteId}>{note}</span>}
     </a>
   )
 }
 
-export function ProductGrid({ items, ranked = false }: { items: Product[]; ranked?: boolean }) {
+interface Props {
+  items: Product[]
+  ranked?: boolean
+  /** 상품 id별 보조 문구 */
+  notes?: Record<string, string>
+}
+
+export function ProductGrid({ items, ranked = false, notes }: Props) {
   const List = ranked ? 'ol' : 'ul'
   return (
     <List className={ranked ? 'grid grid-best' : 'grid'}>
       {items.map((product, index) => (
         <li key={product.id}>
-          <ProductCard product={product} rank={ranked ? index + 1 : undefined} />
+          <ProductCard product={product} rank={ranked ? index + 1 : undefined} note={notes?.[product.id]} />
         </li>
       ))}
     </List>

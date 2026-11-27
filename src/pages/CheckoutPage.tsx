@@ -126,7 +126,6 @@ function Checkout({ owner, buy, quantity }: { owner: Owner; buy: string | null; 
       <>
         {excluded > 0 && <p>지금은 볼 수 없는 상품 {excluded}종은 주문에서 제외하며 장바구니에 남습니다.</p>}
         <OrderLines lines={lines} />
-        <p className="sub">가상 체험용 주문입니다. 실제 결제와 배송은 없으며 카드·주소·전화번호를 받지 않습니다.</p>
         {!owner && <p className="sub">비회원 주문 내역은 이 브라우저에만 저장됩니다.</p>}
         {lines.length > MAX_LINES && <p role="alert">한 번에 {MAX_LINES}종까지 주문할 수 있습니다. 장바구니를 나눠 주세요.</p>}
         {error && <p role="alert">{error}</p>}

@@ -4,6 +4,8 @@ import { ProductGrid } from '../components/ProductGrid'
 import { categories, productName } from '../data'
 import { listHref, rememberList } from '../router'
 import { useCatalog } from '../store/catalog'
+import { noteCardShown, useDejaVu } from '../store/dejaVu'
+import { dejaVu } from '../story/dejaVu'
 import type { Product } from '../types'
 
 const sorters: Record<string, (a: Product, b: Product) => number> = {
@@ -33,6 +35,10 @@ export function ListPage({ params }: { params: URLSearchParams }) {
   if (Object.hasOwn(sorters, sort)) items.sort(sorters[sort])
 
   const scope = category ? (categoryName ?? '알 수 없는 카테고리') : '전체 상품'
+  const marked = useDejaVu().phase === 'marked'
+  const showsNote = marked && status === 'ready' && items.some((product) => product.id === dejaVu.productId)
+  useEffect(() => { if (showsNote) noteCardShown() }, [showsNote])
+
   const title = q ? `${category ? `${scope} · ` : ''}‘${q}’ 검색 결과` : scope
 
   return (
@@ -53,7 +59,7 @@ export function ListPage({ params }: { params: URLSearchParams }) {
         </label>
       </div>
       {items.length ? (
-        <ProductGrid items={items} />
+        <ProductGrid items={items} notes={showsNote ? { [dejaVu.productId]: dejaVu.cardNote } : undefined} />
       ) : (
         <div className="empty">
           <p>조건에 맞는 상품이 없습니다.</p>

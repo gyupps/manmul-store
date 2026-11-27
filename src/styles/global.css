@@ -100,6 +100,7 @@ main.container { min-height: 60vh; padding-bottom: 64px; }
 .reviews { display: grid; gap: 12px; }
 .reviews li { padding: 16px; border: 1px solid var(--line); border-radius: 2px; }
 .reviews p { margin: 8px 0 0; }
+.reviews .review-reply { margin-top: 12px; padding: 8px 12px; background: var(--surface); }
 .review-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
 /* 목록·상세·안내 */

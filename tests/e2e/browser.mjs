@@ -17,17 +17,41 @@ const executable = () => {
 
 async function connect(wsUrl, base) {
   const ws = new WebSocket(wsUrl)
-  await new Promise((resolve) => (ws.onopen = resolve))
+  await new Promise((resolve, reject) => {
+    ws.onopen = resolve
+    ws.onerror = () => reject(new Error('DevTools 연결 실패'))
+  })
   let id = 0
   const pending = new Map()
   const page = { fault: null, match: '/cart/', hits: 0, held: [] }
-  const send = (method, params = {}) => new Promise((resolve) => {
-    pending.set(++id, resolve)
-    ws.send(JSON.stringify({ id, method, params }))
+  const send = (method, params = {}) => new Promise((resolve, reject) => {
+    const requestId = ++id
+    const timer = setTimeout(() => {
+      pending.delete(requestId)
+      reject(new Error(`DevTools 응답 시간 초과: ${method}`))
+    }, 30000)
+    pending.set(requestId, { resolve, reject, timer })
+    ws.send(JSON.stringify({ id: requestId, method, params }))
   })
+  ws.onclose = () => {
+    for (const request of pending.values()) {
+      clearTimeout(request.timer)
+      request.reject(new Error('DevTools 탭 연결 종료'))
+    }
+    pending.clear()
+  }
+  let crashed
   ws.onmessage = (event) => {
     const message = JSON.parse(event.data)
-    if (message.id) return pending.get(message.id)(message)
+    if (message.id) {
+      const request = pending.get(message.id)
+      if (!request) return
+      clearTimeout(request.timer)
+      pending.delete(message.id)
+      request.resolve(message)
+      return
+    }
+    if (message.method === 'Inspector.targetCrashed') crashed?.()
     if (message.method === 'Runtime.exceptionThrown') {
       pageErrors.push(message.params.exceptionDetails.exception?.description?.slice(0, 200))
     }
@@ -78,6 +102,16 @@ async function connect(wsUrl, base) {
 
   Object.assign(page, {
     send, js, wait, has, click, type, choose, mainText,
+    async crash() {
+      await send('Inspector.enable')
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('탭 충돌 알림 시간 초과')), 15000)
+        crashed = () => { clearTimeout(timer); resolve() }
+        // Page.crash has no successful command response. Wait for the crash event.
+        send('Page.crash').catch(() => {})
+      })
+      ws.close()
+    },
     async go(hash) { await js(`location.hash = ${JSON.stringify(hash)}`); await sleep(500) },
     async open(hash = '') { await send('Page.navigate', { url: base + hash }); await sleep(2000) },
     async reload() { await send('Page.reload'); await sleep(2500) },
@@ -122,7 +156,8 @@ export async function launch(profileDir, base) {
     try { target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((item) => item.type === 'page') } catch { /* 아직 준비 중 */ }
   }
   const page = await connect(target.webSocketDebuggerUrl, base)
-  running.push({ child, page })
+  const browser = { child, page }
+  running.push(browser)
   await page.open()
   const newTab = async () => {
     const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?${base}`, { method: 'PUT' })).json()
@@ -130,12 +165,18 @@ export async function launch(profileDir, base) {
     await sleep(2000)
     return other
   }
-  return { page, newTab }
+  async function recoverCrashedTab() {
+    await browser.page.crash()
+    browser.page = await newTab()
+    await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`)
+    return browser.page
+  }
+  return { page, newTab, recoverCrashedTab }
 }
 
 export async function closeAll() {
   for (const { child, page } of running) {
-    page.send('Browser.close')
+    page.send('Browser.close').catch(() => {})
     await sleep(1000)
     child.kill()
   }

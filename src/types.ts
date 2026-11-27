@@ -31,6 +31,8 @@ export interface Review {
   rating: number
   date?: string
   body: string
+  /** 만물상점이 단 답글 */
+  reply?: string
 }
 
 export interface Notice {

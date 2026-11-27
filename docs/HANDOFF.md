@@ -89,3 +89,19 @@
 - Claude Code 단독, 독립 리뷰는 사용자 제공 검토를 사용했고 수정 후 재검토 미실시.
 - 비회원 저장 값에 $merges·$orders 기록 추가. 병합 서버 기록 users/{uid}/merges 추가(규칙 게시 필요). 주문 번호 보관은 IndexedDB(src/store/reservations.ts)로 이동했고 이전 localStorage 예약은 읽지 않는다.
 - 남은 한계: localStorage는 탭 간 전파가 늦을 수 있어, 두 탭이 수 밀리초 안에 비회원 장바구니·주문을 동시에 쓰면 한쪽이 유실될 수 있다. 근본 해결은 비회원 데이터의 IndexedDB 이전.
+- 이후 사용자가 규칙을 게시했고 동작을 확인했다. 위의 ‘게시하지 않았다’ 기록을 대체한다. 임시 검증의 병합 기록 1건은 규칙상 삭제할 수 없어 콘솔에 남아 있다.
+
+## 주문 문구
+- 사용자 요청으로 고객 화면의 가상·실제 결제 안내를 제거했다. 앞의 ‘짧은 안내 제공’ 요구를 대체한다. Claude Code 단독, 독립 리뷰 미실시.
+
+## 내일의 기억 재방문 연출
+
+- 브랜치 `feat/catalog-deja-vu`. 기존 Frontend Developer 워크스페이스의 주문 문구 작업을 확인하고 같은 에이전트에 구현을 위임했다. 기존 미커밋 주문 변경도 작업 트리에 있다. Coordinator가 설계·통합 검증을 담당했고 별도 Reviewer 검토는 미실시.
+- 연출 문구는 src/story/dejaVu.ts, 상태 전이는 src/store/dejaVuState.ts, 탭 내 진행은 src/store/dejaVu.ts에 있다. 화면 연결은 ListPage, DetailPage, ProductGrid, ProductReviews, ReviewList, 검증 코드는 tests/dejaVu.test.mjs 및 tests/e2e에 있다.
+- 사용자가 확인할 경로는 /#/products → 내일의 기억 → 첫 후기 절반 이상 표시 → 목록으로 돌아가기 → 같은 카드 → 후기. 이후 탐색은 정상화되며 새로고침으로 다시 체험할 수 있다. 적용 여부와 문구는 사용자가 결정한다.
+- 집중 화면 검사 40/40 통과. 전체 회귀의 기존 탭 강제 종료 단계 정체는 후속 테스트 담당자가 확인한다(상세는 QA_REPORT).
+
+## 장바구니 병합 중 탭 충돌 회귀 검사
+- Coordinator가 tests/e2e/browser.mjs 및 tests/e2e/run.mjs 수정, 기존 Frontend Developer가 데모 Auth·Firestore 에뮬레이터 준비와 전체 화면 검사 실행을 담당했다. 별도 Reviewer 검토는 미실시.
+- 병합 요청을 중단한 뒤 Inspector.targetCrashed를 기다리고 같은 브라우저 프로필의 새 탭에서 복구한다. 이전에는 충돌시킨 탭의 DevTools 세션을 그대로 사용했고 응답 대기에 제한이 없었다. CDP 명령은 이제 30초 이내 응답이 없거나 연결이 닫히면 대기를 끝낸다. 장바구니 수량과 중복 검사는 유지했다.
+- 필터 없는 전체 회귀 154/154 성공. 지난번 중단에 따른 후속 검사 완료. 재현은 Firebase CLI와 Java가 있는 환경에서 npm.cmd run test:e2e로 실행한다.

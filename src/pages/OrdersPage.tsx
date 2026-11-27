@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { OrderLines } from '../components/OrderLines'
 import { formatPrice } from '../data'
 import { getOrder, listOrders, type Order, type Owner } from '../store/orders'
+import { paymentMessage } from '../story/payment'
 import { useSession } from '../store/session'
 
 const when = (time: number) => new Date(time).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })
@@ -95,7 +96,7 @@ function Detail({ owner, id, done }: { owner: Owner; id: string; done: boolean }
   }
   return (
     <>
-      {done && <p className="done" role="status">주문이 접수되었습니다. 실제 결제와 배송은 없습니다.</p>}
+      {done && <p className="done" role="status">주문이 접수되었습니다.<br />{paymentMessage}</p>}
       <dl className="specs">
         <div><dt>주문번호</dt><dd>{order.id}</dd></div>
         <div><dt>주문 시각</dt><dd>{when(order.createdAt)}</dd></div>

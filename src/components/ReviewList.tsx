@@ -1,8 +1,16 @@
+import { brand } from '../brand'
 import { productName } from '../data'
 import { useCatalog } from '../store/catalog'
 import type { Review } from '../types'
 
-export function ReviewList({ items, fullText = false }: { items: Review[]; fullText?: boolean }) {
+interface Props {
+  items: Review[]
+  fullText?: boolean
+  /** 한 후기의 작성 정보 뒤에 덧붙이는 보조 문구 */
+  note?: { reviewId: string; text: string }
+}
+
+export function ReviewList({ items, fullText = false, note }: Props) {
   const { products } = useCatalog()
   if (items.length === 0) return <p className="empty">등록된 리뷰가 없습니다.</p>
   return (
@@ -17,7 +25,12 @@ export function ReviewList({ items, fullText = false }: { items: Review[]; fullT
             <span className="visually-hidden">별점 5점 만점에 {review.rating}점</span>
           </p>
           <p className={fullText ? 'manuscript' : 'review-body'}>{review.body}</p>
-          <p className="sub">{review.displayName}{review.date && <> · <time dateTime={review.date}>{review.date}</time></>}</p>
+          <p className="sub">{review.displayName}{review.date && <> · <time dateTime={review.date}>{review.date}</time></>}{note?.reviewId === review.id && <> · {note.text}</>}</p>
+          {review.reply && (
+            <p className="review-reply">
+              <span aria-hidden="true">ㄴ </span><strong>{brand.nameKo}</strong>: {review.reply}
+            </p>
+          )}
         </li>
       ))}
     </ul>

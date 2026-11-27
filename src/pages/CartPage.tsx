@@ -70,7 +70,6 @@ export function CartPage() {
             {lines.length > 0 && <a className="button" href="#/checkout">주문하기</a>}
             <a href="#/orders">주문 내역</a>
           </div>
-          <p className="sub">가상 체험용 주문이며 실제 결제와 배송은 없습니다.</p>
         </>
       )}
     </section>
