@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ProductView } from '../components/ProductView'
 import { categories, formatPrice, productName } from '../data'
 import {
-  getProduct, importSeedProducts, inputToFields, listAllProducts, newProductId, saveProduct,
+  getProduct, importSeedProducts, inputToFields, linkProductImages, listAllProducts, newProductId, saveProduct,
   validateProduct, type ProductInput,
 } from '../store/adminProducts'
 import { reloadCatalog } from '../store/catalog'
@@ -86,12 +86,30 @@ function AdminList() {
     }
   }
 
+  const runLink = async () => {
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const { linked, kept } = await linkProductImages()
+      setNotice(`이미지 ${linked}개를 연결했습니다. 이미 지정된 ${kept}개는 그대로 두었습니다.`)
+      await reloadCatalog()
+    } catch (caught) {
+      console.warn('이미지 연결 실패', caught)
+      setError('이미지를 연결하지 못했습니다. 다시 눌러도 안전합니다.')
+    } finally {
+      setVersion((value) => value + 1)
+      setBusy(false)
+    }
+  }
+
   return (
     <section className="section">
       <h1>상품 관리</h1>
       <div className="actions admin-toolbar">
         <a className="button" href="#/admin/new">새 상품 등록</a>
         <button type="button" disabled={busy} onClick={runImport}>기존 상품 가져오기</button>
+        <button type="button" disabled={busy} onClick={runLink}>상품 이미지 연결</button>
       </div>
       <p role="status">{notice}</p>
       {error && <p role="alert">{error}</p>}

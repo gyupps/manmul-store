@@ -105,3 +105,23 @@
 - Coordinator가 tests/e2e/browser.mjs 및 tests/e2e/run.mjs 수정, 기존 Frontend Developer가 데모 Auth·Firestore 에뮬레이터 준비와 전체 화면 검사 실행을 담당했다. 별도 Reviewer 검토는 미실시.
 - 병합 요청을 중단한 뒤 Inspector.targetCrashed를 기다리고 같은 브라우저 프로필의 새 탭에서 복구한다. 이전에는 충돌시킨 탭의 DevTools 세션을 그대로 사용했고 응답 대기에 제한이 없었다. CDP 명령은 이제 30초 이내 응답이 없거나 연결이 닫히면 대기를 끝낸다. 장바구니 수량과 중복 검사는 유지했다.
 - 필터 없는 전체 회귀 154/154 성공. 지난번 중단에 따른 후속 검사 완료. 재현은 Firebase CLI와 Java가 있는 환경에서 npm.cmd run test:e2e로 실행한다.
+
+
+## 공개 상품 이미지 시안
+- `feat/catalog-deja-vu`에서 Codex 단독 작업. 독립 리뷰 미실시. Firestore 공개 목록 7개를 읽기 전용으로 확인했다.
+- 아래 PNG 7개는 `public/images/products/`에 저장했다. Firestore 이미지 경로는 시안 승인 대기 중이다. 승인 후 Writer가 관리자 상품 편집에서 `/images/products/<파일명>`을 연결한다. ‘가장 황홀한 식사’의 문서 ID는 `p-331c90a0`이다.
+- 내장 이미지 생성 도구 사용. 공통 프롬프트는 가상 한국 호러 쇼핑몰의 4:5 실사 카탈로그 이미지, 절제된 색과 실제 소재 질감, 가운데 배치, 글자·로고·테두리·워터마크 제외. 상품별 프롬프트는 아래와 같다.
+- `tomorrows-memory-draft.png` — One tiny upright stoppered glass vial. Inside the glass, a faint believable memory of an empty apartment window at dawn, impossible perspective revealed only on close inspection. No separate props.
+- `undiscovered-law-draft.png` — A single unmarked pale envelope with one crisp unfolded blank sheet partly emerging. Subtle impossible buckling of light and shadow directly above the paper, the paper itself pristine. No formula or writing.
+- `gods-discard-draft.png` — A single nameless small artifact inside a plain open corrugated cardboard box. The artifact has a slightly chipped matte mineral surface and a quiet, subtly impossible loop. No sacred symbols.
+- `mini-glow-star-stickers-draft.png` — Exactly 24 tiny five-point pale phosphorescent star stickers neatly arranged in four rows of six on a plain release sheet, viewed from directly overhead. Only a faint glow at the edges, recognizable everyday bedroom decoration.
+- `ballerina-music-box-draft.png` — An open vintage ballerina music box and its plain fitted storage case. The porcelain ballerina above the box is in a recognizable Swan Lake pose with swan-like curved arms and a white tutu. The miniature figurine’s porcelain face is visibly cracked and chipped. One image of the music box as a real product, moody soft low light.
+- `laughter-supplement-draft.png` — A retro shopping catalog ad photograph with one single opaque supplement jar in sharp focus in the foreground, and a happily laughing family behind it, genuine happy faces with a slightly uncanny advertising cheer. Plain packaging without text. No loose pills.
+- `most-ecstatic-meal-draft.png` — A home dining table with a single plated meal brought to the table by a visiting cook, seen only as hands and the edge of a simple apron. The warm, softly backlit steam and shallow depth of field evoke the most delicious meal in a personal memory. Keep the cuisine indistinct by selective focus and steam, with no visually identifiable signature dish.
+
+- 후속 수정은 Codex 단독 수행. 나머지 5종은 사용자가 승인했다. 시안 2종을 내장 이미지 생성 도구로 편집해 `public/images/products/`에 v2로 저장했다. Firestore 연결은 적용 요청 대기 중이다.
+- `laughter-supplement-draft-v2.png` 프롬프트 — Use case: precise-object-edit. Edit the input photo. Replace the entire photographed human family with a family of four clearly nonhuman, handcrafted smiling plush bear characters (two larger, two smaller), dressed in miniature knit vests and collars inspired by the original. Felt muzzles, stitched laughing crescents, fabric seams, rounded ears and plush paws. No human faces, human skin or human hands anywhere. Keep the single blank white supplement jar sharp in the foreground, and preserve group placement, neutral backdrop, warm muted vintage catalogue palette, table and 4:5 crop. No text, no watermark.
+- `most-ecstatic-meal-draft-v2.png` 프롬프트 — Use case: precise-object-edit. Edit the input photo. Replace only the two exposed hands and forearms with articulated wooden marionette hands and forearms. Both hands unmistakably manufactured doll parts with visible rounded knuckle joints, small dark joints, pale honey-brown carved wood grain, no skin or fingernails. Keep each hand grasping its side of the bowl naturally, preserve the apron, faceless crop, composition, ceramic bowl, steam, food blur, table and golden backlight. 4:5 portrait, no text or watermark.
+
+## 상품 이미지 연결
+- Claude Code 단독, 독립 리뷰 미실시. src/data/productImages.json이 연결 목록이다. 원본 PNG는 수정·삭제하지 않았고 커밋에서 제외했다.

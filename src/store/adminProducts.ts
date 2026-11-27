@@ -63,6 +63,29 @@ export async function saveProduct(id: string, input: ProductInput, visibility: V
   })
 }
 
+// 저장해 둔 상품 이미지(data/productImages.json)를 상품에 연결한다.
+// 이미지가 없거나 임시 SVG인 상품만 바꾸고, 따로 지정한 이미지는 덮어쓰지 않는다.
+export async function linkProductImages() {
+  const images = (await import('../data/productImages.json')).default
+  let linked = 0
+  let kept = 0
+  for (const [id, imagePath] of Object.entries(images)) {
+    const ref = doc(db!, 'products', id)
+    const result = await runTransaction(db!, async (transaction) => {
+      const snapshot = await transaction.get(ref)
+      if (!snapshot.exists()) return 'missing'
+      const current: string | null = snapshot.data().imagePath
+      if (current && current !== imagePath && !current.endsWith('.svg')) return 'kept'
+      if (current === imagePath) return 'kept'
+      transaction.update(ref, { imagePath, updatedAt: serverTimestamp() })
+      return 'linked'
+    })
+    if (result === 'linked') linked++
+    if (result === 'kept') kept++
+  }
+  return { linked, kept }
+}
+
 // 기존 JSON 상품을 같은 ID의 공개 상품으로 옮긴다.
 // 이미 있는 문서는 덮어쓰지 않으므로 여러 번 실행해도 중복·되돌림이 없다.
 export async function importSeedProducts() {

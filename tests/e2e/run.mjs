@@ -163,6 +163,29 @@ await scenario('기존 상품 가져오기', async () => {
   expect('문의 연결 유지', await visitor.js(`document.querySelectorAll('main details').length`), 2)
 })
 
+await scenario('상품 이미지 연결', async () => {
+  const setImage = (id, value) => fetch(`${documents}/products/${id}?updateMask.fieldPaths=imagePath`, {
+    method: 'PATCH', headers: asConsole, body: JSON.stringify({ fields: { imagePath: value } }),
+  })
+  const image = async (id) => (await (await fetch(`${documents}/products/${id}`, { headers: asConsole })).json()).fields.imagePath.stringValue
+  await setImage(STAR, { nullValue: null })
+  await setImage('gods-discard', { stringValue: '/images/products/gods-discard.svg' })
+  await setImage(MEMORY, { stringValue: '/images/products/custom.jpg' })
+  await p.go('#/products')
+  await p.go('#/admin')
+  await p.click('main button', '상품 이미지 연결')
+  await p.has('이미지 2개를 연결했습니다')
+  expect('비어 있던 상품에 연결', await image(STAR), `/images/products/${STAR}.webp`)
+  expect('임시 SVG는 교체', await image('gods-discard'), '/images/products/gods-discard.webp')
+  expect('직접 지정한 이미지는 유지', await image(MEMORY), '/images/products/custom.jpg')
+  await p.click('main button', '상품 이미지 연결')
+  await p.has('이미지 0개를 연결했습니다')
+  await visitorDetail(STAR)
+  await visitor.wait(`document.querySelector('img.product-image')?.naturalWidth === 800`, '이미지 표시')
+  expect('방문자 화면에 이미지 표시', true, true)
+  await setImage(MEMORY, { stringValue: `/images/products/${MEMORY}.webp` })
+})
+
 await scenario('상품 등록: 초안 → 미리보기 → 공개 → 수정 → 숨김', async () => {
   await p.go('#/admin/new')
   await p.click('.admin-form button', '초안 저장')
