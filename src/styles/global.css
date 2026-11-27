@@ -78,11 +78,33 @@ main.container { min-height: 60vh; padding-bottom: 64px; }
 .categories a[aria-current], .utility a[aria-current] { color: var(--accent); border-bottom: 2px solid var(--accent); }
 
 /* 배너·공지 */
-.banner { position: relative; margin-top: 16px; background: var(--surface); }
-.banner img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-.banner-text { position: absolute; inset: auto 0 0; padding: 24px; }
-.banner-text h1 { font-size: 1.5rem; }
+.banner { position: relative; margin-top: 16px; }
+.banner-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.banner-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; background: var(--surface); }
+/* 그림과 문구를 겹쳐 두되, 문구가 커지면 배너가 함께 늘어난다. */
+.banner-cosmos { display: grid; grid-template-columns: minmax(0, 1fr); color: #faf9f6; background: #17161c; }
+.banner-cosmos > * { grid-area: 1 / 1; }
+.banner-cosmos img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.banner-cosmos .banner-text { align-self: end; z-index: 1; }
+.banner-cosmos .banner-text p { color: #b9b5ad; }
+.banner-cosmos .button { color: #232220; background: #faf9f6; }
+.banner-cosmos :focus-visible { outline-color: #faf9f6; }
+/* 상품 사진은 자르지 않는다. 높이는 첫 번째 배너를 따른다. */
+.banner-photo { display: flex; flex-direction: column; }
+.banner-picture { position: relative; flex: 1; min-height: 160px; }
+.banner-picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.banner-text { padding: 24px; }
+.banner-text h2 { margin: 8px 0 16px; font-size: 1.5rem; line-height: 1.35; }
 .banner-text p { margin: 0; color: var(--sub); }
+/* 넘기기 버튼은 배너 양옆에 겹친다. 좁은 화면에서는 문구를 피해 그림 높이에 둔다. */
+.banner-controls button { position: absolute; top: 35%; width: 44px; padding: 0; border: 0; font-size: 2.25rem; line-height: 1; color: var(--text); background: none; transform: translateY(-50%); }
+/* 어두운 첫 번째 배너에서는 밝은 화살표를 쓴다. */
+.banner-controls[data-slide='0'] button { color: #faf9f6; }
+.banner-controls button:first-child { left: 8px; }
+.banner-controls button:last-child { right: 8px; }
+.banner-controls button:focus-visible { outline-color: currentColor; outline-offset: -2px; }
+.banner-controls button[aria-disabled='true'] { cursor: default; opacity: 0.35; }
+.banner-controls span { position: absolute; right: 8px; bottom: 8px; padding: 0 8px; border-radius: 2px; font-size: 0.8125rem; color: #232220; background: rgb(250 249 246 / 85%); }
 .notice-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; border-bottom: 1px solid var(--line); }
 .notice-title { flex: 1; min-width: 10rem; }
 
@@ -176,8 +198,11 @@ code { overflow-wrap: anywhere; }
   .header-top { grid-template-columns: auto minmax(0, 480px) auto; grid-template-areas: 'logo search utility'; justify-content: space-between; gap: 24px; padding-block: 16px; }
   .search { justify-self: center; width: 100%; }
   .menu-button, .site-menu.open { display: none; }
-  .banner img { aspect-ratio: 16 / 6; }
-  .banner-text { inset: 0 auto 0 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 40px; }
+  .banner-cosmos img { aspect-ratio: 16 / 6; }
+  .banner-text { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 40px 72px; }
+  .banner-controls button { top: 50%; }
+  .banner-cosmos .banner-text { align-self: stretch; justify-self: start; }
+  .banner-photo { flex-direction: row-reverse; }
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; }
   .footer-columns { grid-template-columns: repeat(3, 1fr); }
   .detail { grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 40px; align-items: start; }

@@ -86,6 +86,26 @@ export async function linkProductImages() {
   return { linked, kept }
 }
 
+// 원본(data/products.json)의 BEST 순위를 저장된 상품에 반영한다. 순위 외의 상품 내용은 바꾸지 않는다.
+export async function applyBestRanks() {
+  const seed = (await import('../data/products.json')).default
+  const ranked = seed.flatMap(({ id, bestRank }) => (bestRank ? [{ ref: doc(db!, 'products', id), bestRank }] : []))
+  // 일부만 바뀌어 순위가 겹치지 않도록 한 트랜잭션으로 저장한다.
+  return runTransaction(db!, async (transaction) => {
+    let changed = 0
+    let missing = 0
+    const snapshots = await Promise.all(ranked.map(({ ref }) => transaction.get(ref)))
+    ranked.forEach(({ ref, bestRank }, index) => {
+      if (!snapshots[index].exists()) missing++
+      else if (snapshots[index].data().bestRank !== bestRank) {
+        transaction.update(ref, { bestRank, updatedAt: serverTimestamp() })
+        changed++
+      }
+    })
+    return { changed, missing }
+  })
+}
+
 // 기존 JSON 상품을 같은 ID의 공개 상품으로 옮긴다.
 // 이미 있는 문서는 덮어쓰지 않으므로 여러 번 실행해도 중복·되돌림이 없다.
 export async function importSeedProducts() {

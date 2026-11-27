@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ProductView } from '../components/ProductView'
 import { categories, formatPrice, productName } from '../data'
 import {
-  getProduct, importSeedProducts, inputToFields, linkProductImages, listAllProducts, newProductId, saveProduct,
+  applyBestRanks, getProduct, importSeedProducts, inputToFields, linkProductImages, listAllProducts, newProductId, saveProduct,
   validateProduct, type ProductInput,
 } from '../store/adminProducts'
 import { reloadCatalog } from '../store/catalog'
@@ -103,6 +103,23 @@ function AdminList() {
     }
   }
 
+  const runRank = async () => {
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const { changed, missing } = await applyBestRanks()
+      setNotice(`BEST 순위 ${changed}개를 바꿨습니다.${missing ? ` 저장되지 않은 상품 ${missing}개는 건너뛰었습니다.` : ''}`)
+      await reloadCatalog()
+    } catch (caught) {
+      console.warn('BEST 순위 적용 실패', caught)
+      setError('순위를 적용하지 못했습니다. 다시 눌러도 안전합니다.')
+    } finally {
+      setVersion((value) => value + 1)
+      setBusy(false)
+    }
+  }
+
   return (
     <section className="section">
       <h1>상품 관리</h1>
@@ -110,6 +127,7 @@ function AdminList() {
         <a className="button" href="#/admin/new">새 상품 등록</a>
         <button type="button" disabled={busy} onClick={runImport}>기존 상품 가져오기</button>
         <button type="button" disabled={busy} onClick={runLink}>상품 이미지 연결</button>
+        <button type="button" disabled={busy} onClick={runRank}>BEST 순위 적용</button>
       </div>
       <p role="status">{notice}</p>
       {error && <p role="alert">{error}</p>}

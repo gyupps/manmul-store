@@ -125,3 +125,24 @@
 
 ## 상품 이미지 연결
 - Claude Code 단독, 독립 리뷰 미실시. src/data/productImages.json이 연결 목록이다. 원본 PNG는 수정·삭제하지 않았고 커밋에서 제외했다.
+
+## 메인 2장 배너 설계
+- UI/UX Designer 역할(Claude Code) 단독, 다른 에이전트 위임·독립 리뷰 없음. 브랜치 `feat/catalog-deja-vu`.
+- 수정: docs/DESIGN_SYSTEM.md, TASKS.md, HANDOFF.md. 코드·이미지 변경과 빌드·화면 검증은 하지 않았다.
+- 사용자 결정: 2번 배너는 영양제 상품 사진, 1번 배너는 약한 코스믹 호러. 설계에 반영(이미지 파일은 미제작).
+- 미확정: 1번 배너 눈 형태 시안, 2번 배너 문구, 조작 세부.
+- 다음: 사용자 승인 후 Frontend Developer 구현. 영양제 BEST 2위는 products.json 수정만으로 반영되지 않는다(Firestore 원본, 가져오기는 덮어쓰지 않음, 관리 화면에 순위 입력 없음).
+
+## 메인 2장 배너 구현
+- Frontend Developer 역할(Claude Code) 단독, 위임·독립 리뷰 없음. 브랜치 `feat/catalog-deja-vu`, 커밋하지 않음.
+- 수정: src/components/BannerCarousel.tsx(신규), src/pages/HomePage.tsx·AdminPage.tsx, src/store/adminProducts.ts, src/styles/global.css, src/data/products.json, public/images/banners/main*.svg, tests/e2e/run.mjs, docs.
+- Firestore 구조·규칙 변경 없음. 실제 프로젝트의 BEST 순위는 관리자가 ‘BEST 순위 적용’을 눌러야 바뀐다. 이 버튼은 products.json의 bestRank를 덮어쓴다.
+- 2번 배너의 사진 경로와 링크는 고정값이다. 영양제를 숨기면 배너도 바꿔야 한다.
+- 다음: (사용자) 순위 적용과 화면 확인, 커밋 여부 결정.
+
+## 배너 버튼 위치·문구 수정
+- Claude Code 단독, 독립 리뷰 미실시. 2번 배너의 작은 문구 제거, ‹ › 버튼을 배너 좌우에 겹침(BannerCarousel.tsx, global.css, e2e 검사 추가). 커밋하지 않음.
+- 다음: 에뮬레이터 도구를 다시 준비해 전체 화면 검사 실행. (사용자) 관리 화면 ‘BEST 순위 적용’(실제 프로젝트에는 아직 미반영).
+
+## 배너 화살표 모양
+- Claude Code 단독. 버튼의 네모칸을 없애고 화살표만 표시. build·lint 성공, 로컬 헤드리스 브라우저 320/390/768/1280px 겹침·넘침 없음, 페이지 예외 0. 에뮬레이터 화면 검사는 미실시.

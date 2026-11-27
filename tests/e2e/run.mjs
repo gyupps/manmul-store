@@ -1,6 +1,6 @@
 // 화면 흐름 테스트. Auth·Firestore 에뮬레이터에서만 실행한다. 실행: npm.cmd run test:e2e
 // 에뮬레이터 설정으로 임시 폴더에 빌드해 5199 포트에서 제공하므로 개발 서버와 겹치지 않는다.
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
@@ -29,7 +29,7 @@ Object.assign(process.env, {
 })
 await build({ logLevel: 'error', build: { outDir: dist, emptyOutDir: true } })
 
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp' }
 const server = createServer((request, response) => {
   let file = join(dist, new URL(request.url, BASE).pathname)
   if (!existsSync(file) || statSync(file).isDirectory()) file = join(dist, 'index.html')
@@ -184,6 +184,87 @@ await scenario('상품 이미지 연결', async () => {
   await visitor.wait(`document.querySelector('img.product-image')?.naturalWidth === 800`, '이미지 표시')
   expect('방문자 화면에 이미지 표시', true, true)
   await setImage(MEMORY, { stringValue: `/images/products/${MEMORY}.webp` })
+})
+
+await scenario('BEST 순위 적용과 메인 배너', async () => {
+  const setRank = (id, rank) => fetch(`${documents}/products/${id}?updateMask.fieldPaths=bestRank`, {
+    method: 'PATCH', headers: asConsole, body: JSON.stringify({ fields: rank ? { bestRank: { integerValue: String(rank) } } : {} }),
+  })
+  // 이미 저장돼 있던 예전 순위를 재현한다.
+  await setRank(MEMORY, 3)
+  await setRank('undiscovered-law', 4)
+  await setRank('gods-discard', 6)
+  await setRank('laughter-supplement', null)
+  await p.go('#/products')
+  await p.go('#/admin')
+  await p.click('main button', 'BEST 순위 적용')
+  await p.has('BEST 순위 4개를 바꿨습니다')
+  await p.click('main button', 'BEST 순위 적용')
+  await p.has('BEST 순위 0개를 바꿨습니다')
+
+  await visitor.open('#/')
+  await visitor.reload()
+  await visitor.wait(`!!document.querySelector('.grid-best')`, 'BEST')
+  expect('BEST 순서(영양제 2위)', await visitor.js(`[...document.querySelectorAll('.grid-best a')].map((a) => a.getAttribute('href').split('/').pop()).join()`), `${MEMORY},laughter-supplement,undiscovered-law,gods-discard`)
+  expect('배너 → BEST → 공지 순서', await visitor.js(`[...document.querySelectorAll('main > .banner, main > section:has(.grid-best), main > .notice-line')].map((e) => e.classList.contains('banner') ? 'banner' : e.classList.contains('notice-line') ? 'notice' : 'best').join()`), 'banner,best,notice')
+
+  const state = () => visitor.js(`(() => { const t = document.querySelector('.banner-track')
+    return [document.querySelector('.banner-controls span').textContent, Math.round(t.scrollLeft / t.clientWidth),
+      [...t.children].map((s) => s.inert ? 'x' : 'o').join('')].join('|') })()`)
+  const settle = () => sleep(1200)
+  const key = async (name, code) => {
+    for (const type of ['keyDown', 'keyUp']) await visitor.send('Input.dispatchKeyEvent', { type, key: name, code: name, windowsVirtualKeyCode: code })
+    await settle()
+  }
+  expect('처음은 1번 배너', await state(), '1 / 2|0|ox')
+  await sleep(6000)
+  expect('자동으로 넘어가지 않음', await state(), '1 / 2|0|ox')
+  await visitor.click('.banner-controls button[aria-label="다음 배너"]')
+  await settle()
+  expect('다음 버튼', await state(), '2 / 2|1|xo')
+  await visitor.click('.banner-controls button[aria-label="다음 배너"]')
+  await settle()
+  expect('끝에서 순환하지 않음', await state(), '2 / 2|1|xo')
+  await visitor.js(`document.querySelector('.banner-photo a').focus({ preventScroll: true })`)
+  await key('ArrowLeft', 37)
+  expect('← 키', await state(), '1 / 2|0|ox')
+  expect('새 배너 버튼으로 포커스 이동', await visitor.js(`document.activeElement.textContent`), '전체 상품 보기')
+  await key('ArrowRight', 39)
+  expect('→ 키', await state(), '2 / 2|1|xo')
+  await visitor.js(`document.querySelector('.banner-track').scrollTo({ left: 0 })`)
+  await settle()
+  expect('직접 스크롤해도 위치 표시 갱신', await state(), '1 / 2|0|ox')
+  await visitor.wait(`document.querySelector('.banner-picture img').naturalWidth === 800`, '배너 사진')
+
+  for (const width of [320, 390, 768, 1280]) {
+    await visitor.send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: false })
+    await sleep(500)
+    expect(`${width}px 가로 넘침 없음`, await visitor.js(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`), true)
+    expect(`${width}px 배너 잘림 없음`, await visitor.js(`(() => { const t = document.querySelector('.banner-track')
+      return t.scrollHeight <= t.clientHeight && [...t.querySelectorAll('.banner-text')].every((e) => e.scrollWidth <= e.clientWidth) })()`), true)
+    expect(`${width}px 버튼이 배너 안 양옆, 문구와 겹치지 않음`, await visitor.js(`(() => {
+      const box = (e) => e.getBoundingClientRect()
+      const track = box(document.querySelector('.banner-track'))
+      const buttons = [...document.querySelectorAll('.banner-controls button')].map(box)
+      const texts = [...document.querySelectorAll('.banner-slide:not([inert]) .banner-text > *')].map((e) => {
+        const range = document.createRange(); range.selectNodeContents(e)
+        return e.tagName === 'A' ? box(e) : range.getBoundingClientRect()
+      })
+      return buttons.every((b) => b.top >= track.top && b.bottom <= track.bottom && b.left >= track.left && b.right <= track.right
+        && texts.every((t) => t.right <= b.left || t.left >= b.right || t.bottom <= b.top || t.top >= b.bottom))
+    })()`), true)
+    if (process.env.SHOT_DIR) {
+      for (const slide of [0, 1]) {
+        await visitor.js(`(() => { const t = document.querySelector('.banner-track'); t.scrollTo({ left: ${slide} * t.clientWidth }) })()`)
+        await settle()
+        const shot = await visitor.send('Page.captureScreenshot', { format: 'png' })
+        writeFileSync(join(process.env.SHOT_DIR, `home-${width}-${slide + 1}.png`), Buffer.from(shot.result.data, 'base64'))
+      }
+      await visitor.js(`document.querySelector('.banner-track').scrollTo({ left: 0 })`)
+      await settle()
+    }
+  }
+  await visitor.send('Emulation.clearDeviceMetricsOverride')
 })
 
 await scenario('상품 등록: 초안 → 미리보기 → 공개 → 수정 → 숨김', async () => {
@@ -411,6 +492,7 @@ await orderScenarios({
 })
 
 await dejaVuScenarios({ p, MEMORY, STAR, expect, scenario, logout, account, adminEmail })
+
 
 await closeAll()
 server.close()

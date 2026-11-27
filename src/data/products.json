@@ -19,7 +19,7 @@
     ],
     "recommendRank": 3,
     "popularRank": 3,
-    "bestRank": 3
+    "bestRank": 1
   },
   {
     "id": "undiscovered-law",
@@ -40,7 +40,7 @@
       }
     ],
     "popularRank": 4,
-    "bestRank": 4
+    "bestRank": 3
   },
   {
     "id": "gods-discard",
@@ -60,7 +60,7 @@
         "value": "상자째 보관"
       }
     ],
-    "bestRank": 6
+    "bestRank": 4
   },
   {
     "id": "mini-glow-star-stickers",
@@ -119,6 +119,7 @@
         "value": "포장 개봉 전 환불 가능"
       }
     ],
-    "imagePath": "/images/products/laughter-supplement.webp"
+    "imagePath": "/images/products/laughter-supplement.webp",
+    "bestRank": 2
   }
 ]
