@@ -4,6 +4,8 @@ export interface Product {
   name?: string
   categoryId: string
   price?: number | null
+  /** 할인 전 가격(취소선으로 표시) */
+  originalPrice?: number
   summary?: string
   description?: string
   imagePath?: string | null
@@ -31,8 +33,8 @@ export interface Review {
   rating: number
   date?: string
   body: string
-  /** 만물상점이 단 답글 */
-  reply?: string
+  /** 후기에 달린 답글. by가 없으면 만물상점 */
+  replies?: { by?: string; body: string }[]
 }
 
 export interface Notice {

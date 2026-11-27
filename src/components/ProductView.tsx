@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import { formatPrice, productName } from '../data'
+import { productName } from '../data'
 import type { Product } from '../types'
+import { Price } from './Price'
 import { ProductImage } from './ProductImage'
 
 // 상세 화면과 관리자 미리보기가 같이 쓴다. 본문은 글자 그대로 표시하며 HTML로 해석하지 않는다.
@@ -11,7 +12,7 @@ export function ProductView({ product, children }: { product: Product; children?
         <ProductImage key={product.imagePath} src={product.imagePath} alt={`${productName(product)} 상품 이미지`} />
         <div>
           <h1>{productName(product)}</h1>
-          <p className="price">{formatPrice(product.price)}</p>
+          <p className="price"><Price product={product} /></p>
           {product.summary && <p>{product.summary}</p>}
           {children}
         </div>

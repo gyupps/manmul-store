@@ -153,3 +153,7 @@ node -e "const fs=require('node:fs'); for(const name of ['products','reviews','n
 - 데모 Firebase Auth·Firestore 에뮬레이터, Edge에서 E2E_ONLY 필터 없이 전체 tests/e2e/run.mjs 실행. passed: 154, failed: 0, 종료 코드 0. 이전에 정체됐던 장바구니 병합 중 탭 충돌·수량 복구, 후반 회원·비회원 주문, 두 탭 중복 방지, 주문 완료 문구, 시간 착오 시나리오까지 포함한다.
 - Coordinator가 npm.cmd run build, npm.cmd run lint, node --test tests/dejaVu.test.mjs(7/7), git diff --check 실행, 모두 성공. 실제 Firebase 프로젝트 주문·독립 리뷰는 이번 검증 범위 밖이다.
 - 최종 실행 시간 802초(13분 22초), 48개 시나리오, 페이지 예외 0건. 수정 후 전체 실행 1회에서 탭 충돌 복구를 통과했다. 간헐적 정체의 장기 재발 여부는 미검증이며 이번 실행에서 별도 보안 규칙 테스트(test:rules)는 생략했다.
+
+## 발레리나 오르골·영양제
+- `npm.cmd run build`, `npm.cmd run lint` 성공. `test:rules` 29/29, 필터 없는 전체 `test:e2e` 156/156(814초), 페이지 예외 없음(에뮬레이터). 가져오기 6개, 취소선 정가, 답글 4개 순서 포함.
+- 미검증: 새 규칙의 실제 게시, 실제 프로젝트 가져오기와 새 상품 화면, 실제 휴대폰.

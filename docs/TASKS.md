@@ -75,3 +75,7 @@
 
 ## 가장 황홀한 식사 후기
 - DONE · p-331c90a0에 사용자 제공 후기 4건과 만물상점 답글 2건 추가(reviews.json, Review.reply). 원문 그대로, 날짜 없음. Claude Code 단독, 빌드·린트·개발 서버 1280/390px 확인.
+
+## 발레리나 오르골·영양제
+- DONE · 상품 2종 원본(products.json)과 후기 8건, 답글 여러 개, 할인 전 가격(originalPrice) 표시.
+- TODO · (사용자) 새 firestore.rules 게시 후 관리 화면의 ‘기존 상품 가져오기’. 상품 이미지 2건 제공 대기.

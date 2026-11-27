@@ -1,6 +1,7 @@
 import { useId } from 'react'
-import { formatPrice, productName } from '../data'
+import { productName } from '../data'
 import type { Product } from '../types'
+import { Price } from './Price'
 import { ProductImage } from './ProductImage'
 
 function ProductCard({ product, rank, note }: { product: Product; rank?: number; note?: string }) {
@@ -12,7 +13,7 @@ function ProductCard({ product, rank, note }: { product: Product; rank?: number;
       {rank && <span className="rank" id={rankId}>{rank}위</span>}
       <ProductImage src={product.imagePath} />
       <span className="card-name" id={nameId}>{productName(product)}</span>
-      <strong>{formatPrice(product.price)}</strong>
+      <strong><Price product={product} /></strong>
       {product.status && <span className="sub">{product.status}</span>}
       {note && <span className="sub" id={noteId}>{note}</span>}
     </a>

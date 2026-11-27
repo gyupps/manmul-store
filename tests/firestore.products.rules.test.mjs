@@ -107,6 +107,7 @@ test('형식에 맞지 않거나 필수 항목이 없는 상품은 관리자도 
     { description: '' }, { description: 'a'.repeat(5001) },
     { imagePath: 'https://example.com/a.png' }, { imagePath: 'javascript:alert(1)' }, { imagePath: '' },
     { visibility: 'published' }, { extra: true }, { summary: 1 }, { specs: 'x' }, { bestRank: '1' },
+    { originalPrice: '1000' }, { originalPrice: -1 }, { originalPrice: 100000001 },
     { createdAt: Timestamp.fromMillis(0) }, { updatedAt: Timestamp.fromMillis(0) },
   ]
   for (const fields of bad) await denied(setDoc(doc(admin, 'products', 'bad'), product(fields)))
@@ -118,7 +119,7 @@ test('형식에 맞지 않거나 필수 항목이 없는 상품은 관리자도 
   await denied(setDoc(doc(admin, 'products', 'Upper_Case'), product()))
   await denied(updateDoc(doc(admin, 'products', 'pub'), { createdAt: serverTimestamp(), updatedAt: serverTimestamp() }))
   await setDoc(doc(admin, 'products', 'full'), product({
-    imagePath: '/images/products/a-1.jpg', summary: '요약', specs: [{ label: '구성', value: '1' }], bestRank: 1,
+    imagePath: '/images/products/a-1.jpg', summary: '요약', specs: [{ label: '구성', value: '1' }], bestRank: 1, originalPrice: 30139211,
   }))
 })
 

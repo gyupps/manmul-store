@@ -57,7 +57,7 @@
     "displayName": "92세지구인",
     "rating": 2,
     "body": "돌아가신 어머니가 직접 배달 오셨습니다. 처음엔 너무 좋았는데 저를 보더니 자기가 아는 자식이 아니라고 하네요?",
-    "reply": "해당 메뉴는 고객님과 가장 유사한 평행세계의 가족을 파견하는 서비스입니다. 기억이 일부 다를 수 있습니다."
+    "replies": [{ "body": "해당 메뉴는 고객님과 가장 유사한 평행세계의 가족을 파견하는 서비스입니다. 기억이 일부 다를 수 있습니다." }]
   },
   {
     "id": "r12",
@@ -65,7 +65,7 @@
     "displayName": "eventHorizon32281",
     "rating": 1,
     "body": "저희 집에 오신 분이 자기 세계로 돌아가기를 거부하고 있어요;; 저쪽 세계에서는 제가 사라졌다고 하시는데 어떡하죠?",
-    "reply": "가족 구성원의 개인적인 사정은 매장에서 해결해 드리기 어렵습니다."
+    "replies": [{ "body": "가족 구성원의 개인적인 사정은 매장에서 해결해 드리기 어렵습니다." }]
   },
   {
     "id": "r13",
@@ -73,5 +73,86 @@
     "displayName": "이영호",
     "rating": 1,
     "body": "동생이 저를 볼 때마다 미안하다고 합니다. 저를 다시 살리려면 이쪽 세계의 제가 없어져야 한답니다. 제발 환불해 주세요 부탁드립니다."
+  },
+  {
+    "id": "r14",
+    "productId": "ballerina-music-box",
+    "displayName": "6시퇴근",
+    "rating": 5,
+    "body": "나의 가장 소중한 이들과 재회할 수 있었습니다."
+  },
+  {
+    "id": "r15",
+    "productId": "ballerina-music-box",
+    "displayName": "만물의영장",
+    "rating": 1,
+    "body": "오르골을 산 뒤로 악몽을 꿔요 환불해주세요",
+    "replies": [
+      {
+        "body": "환불이 불가합니다."
+      }
+    ]
+  },
+  {
+    "id": "r16",
+    "productId": "ballerina-music-box",
+    "displayName": "J15046252",
+    "rating": 4,
+    "body": "가격 대비 성능 좋은"
+  },
+  {
+    "id": "r17",
+    "productId": "ballerina-music-box",
+    "displayName": "똑똑한부엉이",
+    "rating": 1,
+    "body": "밤마다 자꾸 발레리나가 춤을 춰요 불량아닌가요?",
+    "replies": [
+      {
+        "body": "정상 작동중인 제품입니다."
+      }
+    ]
+  },
+  {
+    "id": "r18",
+    "productId": "laughter-supplement",
+    "displayName": "리어왕",
+    "rating": 5,
+    "body": "딸의 심심한 모습을 보니 웃음이 나오는군요"
+  },
+  {
+    "id": "r19",
+    "productId": "laughter-supplement",
+    "displayName": "볼프강폰요한",
+    "rating": 2,
+    "body": "웃고 싶지 않습니다. 환불 부탁합니다.",
+    "replies": [
+      {
+        "body": "개봉 전 환불 가능합니다."
+      },
+      {
+        "by": "볼프강폰요한",
+        "body": "고객의 요청에 의해 비공개 되었습니다."
+      },
+      {
+        "body": "고객의 요청에 의해 비공개 되었습니다."
+      },
+      {
+        "body": "환불되었습니다. 감사합니다."
+      }
+    ]
+  },
+  {
+    "id": "r20",
+    "productId": "laughter-supplement",
+    "displayName": "서릿발발자국",
+    "rating": 2,
+    "body": "입이 찢어진거 같음"
+  },
+  {
+    "id": "r21",
+    "productId": "laughter-supplement",
+    "displayName": "화이트페이스",
+    "rating": 5,
+    "body": "알바중인데 큰 도움이 됐습니다! 이젠 마음놓고 웃을 수 있겠어요 그런데 입이 아파요 언제까지 효과가 지속되는건가요?이제그만 아파요이제그만이제그만이제그만이제그만이제그만"
   }
 ]

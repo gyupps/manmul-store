@@ -22,7 +22,7 @@ service cloud.firestore {
         let data = request.resource.data;
         return productId.matches('^[a-z0-9-]{1,100}$')
           && data.keys().hasOnly(['name', 'price', 'categoryId', 'description', 'imagePath', 'visibility',
-            'summary', 'specs', 'recommendRank', 'popularRank', 'bestRank', 'createdAt', 'updatedAt'])
+            'summary', 'specs', 'recommendRank', 'popularRank', 'bestRank', 'originalPrice', 'createdAt', 'updatedAt'])
           && data.keys().hasAll(['name', 'price', 'categoryId', 'description', 'imagePath', 'visibility',
             'createdAt', 'updatedAt'])
           && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
@@ -37,6 +37,8 @@ service cloud.firestore {
           && (!('recommendRank' in data) || data.recommendRank is int)
           && (!('popularRank' in data) || data.popularRank is int)
           && (!('bestRank' in data) || data.bestRank is int)
+          && (!('originalPrice' in data)
+            || (data.originalPrice is int && data.originalPrice >= 0 && data.originalPrice <= 100000000))
           && data.updatedAt == request.time;
       }
 

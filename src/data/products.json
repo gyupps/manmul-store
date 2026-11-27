@@ -75,5 +75,50 @@
       }
     ],
     "imagePath": null
+  },
+  {
+    "id": "ballerina-music-box",
+    "name": "[파격세일!!!] 발레리나 오르골",
+    "categoryId": "tools",
+    "price": 9999,
+    "originalPrice": 30139211,
+    "description": "발레리나와 함께 추억에 젖어보세요. 가장 오래된 추억으로 고객님을 안내합니다.",
+    "specs": [
+      {
+        "label": "구성",
+        "value": "오르골 및 보관함"
+      },
+      {
+        "label": "보관",
+        "value": "반드시 빛을 피해 보관"
+      },
+      {
+        "label": "구매 안내",
+        "value": "환불이 불가합니다"
+      }
+    ],
+    "imagePath": null
+  },
+  {
+    "id": "laughter-supplement",
+    "name": "웃음이 나와요 영양제",
+    "categoryId": "food",
+    "price": 421299,
+    "description": "오늘도 즐겁게 하루를 시작! 한 알만 먹어도 웃음이 튀어나온다!",
+    "specs": [
+      {
+        "label": "구성",
+        "value": "8000 MG / 1정 (총 3600정)"
+      },
+      {
+        "label": "보관",
+        "value": "서늘한 곳에 보관"
+      },
+      {
+        "label": "구매 안내",
+        "value": "포장 개봉 전 환불 가능"
+      }
+    ],
+    "imagePath": null
   }
 ]

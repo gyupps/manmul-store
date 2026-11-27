@@ -26,11 +26,11 @@ export function ReviewList({ items, fullText = false, note }: Props) {
           </p>
           <p className={fullText ? 'manuscript' : 'review-body'}>{review.body}</p>
           <p className="sub">{review.displayName}{review.date && <> · <time dateTime={review.date}>{review.date}</time></>}{note?.reviewId === review.id && <> · {note.text}</>}</p>
-          {review.reply && (
-            <p className="review-reply">
-              <span aria-hidden="true">ㄴ </span><strong>{brand.nameKo}</strong>: {review.reply}
+          {review.replies?.map((reply, index) => (
+            <p className="review-reply" key={index}>
+              <span aria-hidden="true">ㄴ </span><strong>{reply.by ?? brand.nameKo}</strong>: {reply.body}
             </p>
-          )}
+          ))}
         </li>
       ))}
     </ul>
