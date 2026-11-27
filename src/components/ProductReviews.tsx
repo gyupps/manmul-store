@@ -1,4 +1,7 @@
+import '../styles/balletReviews.css'
 import { useEffect, useRef } from 'react'
+import { balletFilms } from '../story/reviewFilms'
+import { ReviewAttachment } from './ReviewAttachment'
 import { reviews } from '../data'
 import { noteReviewSeen, useDejaVu } from '../store/dejaVu'
 import { dejaVu } from '../story/dejaVu'
@@ -7,6 +10,7 @@ import { ReviewList } from './ReviewList'
 // 공개 상품 상세의 후기 영역. 관리자 미리보기에는 쓰지 않는다.
 export function ProductReviews({ productId }: { productId: string }) {
   const section = useRef<HTMLElement>(null)
+  const ballet = productId === balletFilms.productId
   const state = useDejaVu()
   const items = reviews.filter((review) => review.productId === productId)
   const watched = productId === dejaVu.productId ? items[0]?.id : undefined
@@ -30,9 +34,13 @@ export function ProductReviews({ productId }: { productId: string }) {
     : undefined
 
   return (
-    <section className="section" ref={section}>
+    <section className={ballet ? 'section ballet-reviews' : 'section'} ref={section}>
       <h2>상품 리뷰</h2>
-      <ReviewList fullText items={items} note={note} />
+      {ballet && <p className="review-warning">{balletFilms.warning}</p>}
+      <ReviewList fullText items={items} note={note} attachment={ballet ? review => {
+        const film = balletFilms.recordings.find(item => item.reviewId === review.id)
+        return film && <ReviewAttachment item={film} />
+      } : undefined} />
     </section>
   )
 }

@@ -1,5 +1,11 @@
 # 인수인계
 
+## 발레리나 오르골 후기 재생
+
+상품 상세의 똑똑한부엉이 후기가 처음 보이면 재생한다. 춤만 되풀이하고 머리는 한 번 떨어진다. 등잔을 기준으로 도자기 표면과 접촉 그림자를 조정했다. `night-dance-end.png`는 최종 GIF에서 추출한 정지 화면이다. GIF를 교체할 때 이 PNG도 함께 갱신한다.
+
+후기 연결은 `ProductReviews.tsx`, `ReviewList.tsx`, `ReviewAttachment.tsx`, `reviewFilms.ts`, `balletReviews.css`에서 관리한다. 공개 경로는 `/#/product/ballerina-music-box`다. 단독 작업이며 독립 리뷰는 미실시했다.
+
 ## 브랜드 변경 취소 — 2026-11-27
 - 사용자 지시에 따라 브랜드를 만물상점 / MANMUL STORE / manmul-store로 유지했다.
 - 변경 내역 확인 후 브랜드 값과 패키지 이름을 복원하고 초기화 기록의 변경도 되돌렸다.

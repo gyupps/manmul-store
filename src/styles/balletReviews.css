@@ -1,0 +1,5 @@
+.review-warning { color: #ff7373; font-size: .85rem; border-left: 2px solid currentColor; padding-left: .7rem; }
+.review-film { margin: 16px 0 12px; }
+.review-film video, .review-film img { display: block; width: 100%; height: auto; background: #100f0f; }
+.review-film figcaption { margin-top: 6px; color: var(--sub); font-size: .8125rem; }
+@media (min-width: 768px) { .ballet-reviews .reviews { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
