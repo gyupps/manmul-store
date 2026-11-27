@@ -18,16 +18,22 @@ React + TypeScript + Vite 단일 프런트엔드. 자체 백엔드와 결제는 
 | 경로 | 필드 | 접근 |
 | --- | --- | --- |
 | users/{uid}, cart | 기존과 동일 | 본인만 |
+| users/{uid}/merges/{병합 id} | createdAt | 본인 생성·조회. 수정·삭제 불가 |
 | users/{uid}/orders/{MM-날짜-8자리} | items[{productId, name, unitPrice, quantity}](1~7줄), totalQuantity, total, status(received), source(cart·buy), createdAt | 본인 조회, 이메일 인증한 본인 생성. 수정·삭제 불가 |
 | products/{id} | name, price, categoryId, description, imagePath, visibility(draft·public·hidden), createdAt, updatedAt, 선택: summary, specs, recommendRank, popularRank, bestRank | 공개 상품은 누구나 읽기. 전체 읽기·쓰기는 관리자. 삭제 불가 |
 | config/admin | uid | 해당 본인만 읽기. 콘솔에서만 작성 |
 
 관리자는 config/admin의 uid와 같고 토큰의 email_verified가 true인 계정이다. 방문자 목록 조회는 visibility == 'public' 조건이 필요하다. 상품 id는 영문 소문자·숫자·-이며 후기·문의·장바구니가 이 id로 연결된다.
 
+## 장바구니 일관성 (src/store/cart.ts)
+- 로그인 병합: 대상 UID와 병합 ID를 먼저 고정하고, 서버의 수량 변경과 merges/{id} 기록을 한 트랜잭션에 저장한다. 현재 수량으로 성공 여부를 추측하지 않는다.
+- 비회원 저장 값 `manmul-store:cart:v1`은 `{상품id: 수량, $merges?, $orders?}`다. 대기 중인 병합과 처리한 주문 ID를 수량과 같은 쓰기에 기록한다. 대기 중인 병합은 지정된 계정만 이어서 처리한다.
+- 비회원 장바구니 변경·병합·주문은 같은 Web Lock으로 직렬화한다. 회원의 담기는 서버 increment를 쓴다.
+
 ## 가상 주문 (src/store/orders.ts)
 - 비회원: localStorage `manmul-store:orders:v1`. 주문을 먼저 저장한 뒤 장바구니에서 뺀다. 중단되면 다음 실행 때 이어서 뺀다.
 - 회원: 주문 생성과 장바구니 차감을 한 트랜잭션으로 처리한다.
-- 주문 번호는 요청 전에 만들어 `manmul-store:checkout:v1`에 보관하고 저장이 확인될 때까지 재사용한다.
+- 주문 번호는 요청 전에 만들어 `manmul-store:checkout:v1`에 보관하고 저장이 확인될 때까지 재사용한다. 보관할 수 없으면 전송하지 않는다. 예약과 완료는 탭 간 잠금 안에서 하며, 완료 알림은 현재 계정이 주문 계정일 때만 보낸다.
 - 후속 이야기 연결: 저장이 처음 확인되면 window에 `manmul:order-placed`(orderId, productIds) 이벤트를 한 번 보낸다(src/story/orderPlaced.ts). 지금은 듣는 쪽이 없다.
 - 주문 기록은 가상 체험용이며 결제나 유료 권한의 증명이 아니다. 규칙은 가격을 상품 문서와 대조하지 않는다.
 

@@ -77,6 +77,15 @@ service cloud.firestore {
           && request.resource.data.updatedAt == request.time;
       }
 
+      // 처리한 장바구니 병합. 같은 병합을 다시 더하지 않기 위한 기록이며 고치거나 지울 수 없다.
+      match /merges/{mergeId} {
+        allow read: if isOwner();
+        allow create: if isOwner()
+          && mergeId.matches('^[0-9a-f-]{36}$')
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time;
+      }
+
       // 가상 주문 기록. 실제 결제의 증명이 아니며 가격은 상품 문서와 대조하지 않는다.
       // 만들기와 읽기만 허용하고, 만든 뒤에는 고치거나 지울 수 없다.
       match /orders/{orderId} {

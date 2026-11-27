@@ -40,6 +40,12 @@ export async function orderScenarios(context) {
   }
   const orderCount = async (page = p) => (await orderIds(page)).length
   const text = (page = p) => page.mainText()
+  // 보관 중인 주문 번호(IndexedDB)
+  const reservedIds = () => p.js(`new Promise((ok) => { const open = indexedDB.open('manmul-store'); open.onsuccess = () => {
+    const all = open.result.transaction('checkout').objectStore('checkout').getAll()
+    all.onsuccess = () => { open.result.close(); ok(all.result) } } })`)
+  // 이전 시나리오의 미완료 예약이 남아 있을 수 있어 새로 생긴 번호만 비교한다.
+  const newReservations = async (before) => (await reservedIds()).filter((id) => !before.includes(id)).join()
 
   let members = 0
   const verifiedMember = async () => {
@@ -99,10 +105,11 @@ export async function orderScenarios(context) {
     await freshGuest()
     await openCheckout()
     await p.js(`window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function (key, v) { if (key === 'manmul-store:orders:v1') throw new Error('quota'); return __set.call(this, key, v) }; true`)
+    const before = await reservedIds().catch(() => [])
     await confirm()
     await p.has('주문을 저장하지 못했습니다')
     expect('장바구니 보존', await p.js(`localStorage.getItem('manmul-store:cart:v1')`), `{"${STAR}":2}`)
-    const reserved = await p.js(`Object.values(JSON.parse(localStorage.getItem('manmul-store:checkout:v1')))[0]`)
+    const reserved = await newReservations(before)
     await p.js('Storage.prototype.setItem = __set; true')
     await confirm()
     await done()
@@ -291,9 +298,10 @@ export async function orderScenarios(context) {
     await freshMember()
     await openCheckout()
     await p.intercept('fail', '/orders/')
+    const before = await reservedIds()
     await confirm()
     await p.has('주문을 저장하지 못했습니다')
-    const reserved = await p.js(`Object.values(JSON.parse(localStorage.getItem('manmul-store:checkout:v1')))[0]`)
+    const reserved = await newReservations(before)
     expect('비회원 주문으로 바뀌지 않음', await p.js(`localStorage.getItem('manmul-store:orders:v1')`), null)
     await p.intercept(null)
     expect('장바구니 보존', await cart(), 'star:2')
@@ -360,5 +368,186 @@ export async function orderScenarios(context) {
     expect('8종은 확정 불가', await p.js(`[...document.querySelectorAll('main button')].find((b) => b.textContent === '주문 확정').disabled`), true)
     await logout()
     for (const id of extra) await patchProduct(id, { visibility: 'hidden' })
+  })
+
+  // ── 데이터 일관성 회귀 ─────────────────────────────
+  const CART_KEY = 'manmul-store:cart:v1'
+  const stored = () => p.js(`localStorage.getItem('${CART_KEY}')`)
+  const failWrites = (condition) => p.js(`window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function (key, v) { if (${condition}) throw new Error('quota'); return __set.call(this, key, v) }; true`)
+  const serverCart = async (uid, id, quantity) => fetch(`${documents}/users/${uid}/cart/${id}?updateMask.fieldPaths=quantity`, {
+    method: 'PATCH', headers: asConsole, body: JSON.stringify({ fields: { quantity: { integerValue: String(quantity) } } }),
+  })
+  let mergers = 0
+  const mergerEmail = () => `merger${++mergers}@example.com`
+
+  await scenario('병합 응답 유실 뒤 다른 기기에서 수량 변경', async () => {
+    await freshGuest()
+    await p.intercept('lose-response')
+    await account(p, 'signup', mergerEmail())
+    await p.waitHit()
+    await sleep(1000)
+    const uid = JSON.parse(await stored()).$merges[0].uid
+    await serverCart(uid, STAR, 3)
+    p.fault = null
+    await p.reload()
+    await p.intercept(null)
+    expect('다시 더하지 않음', await cart(), 'star:3')
+    expect('기록 정리', await stored(), '{}')
+    await logout()
+  })
+
+  await scenario('병합 저장 뒤 브라우저 정리 실패', async () => {
+    await freshGuest()
+    await failWrites(`key === '${CART_KEY}' && !v.includes('$merges')`)
+    const email = mergerEmail()
+    await account(p, 'signup', email)
+    await p.go('#/cart')
+    await p.has('옮기는 일을 마치지 못했습니다')
+    expect('기록을 지우지 않음', (await stored()).includes('$merges'), true)
+    await p.reload()
+    expect('다시 시도해도 한 번만', await cart(), 'star:2')
+    expect('기록 정리', await stored(), '{}')
+    await logout()
+  })
+
+  await scenario('끝나지 않은 병합을 다른 계정이 가져가지 않음', async () => {
+    await freshGuest()
+    await p.intercept('fail')
+    const first = mergerEmail()
+    await account(p, 'signup', first)
+    await p.go('#/cart')
+    await p.has('옮기는 일을 마치지 못했습니다')
+    await p.intercept(null)
+    await logout()
+    await account(p, 'signup', mergerEmail())
+    expect('다른 계정에는 안 들어감', await cart(), '')
+    await logout()
+    await p.go('#/cart')
+    await p.has('보관하고 있습니다')
+    await account(p, 'login', first)
+    expect('원래 계정에서 한 번만 완료', await cart(), 'star:2')
+    await logout()
+  })
+
+  await scenario('회원: 담는 중에 주문해도 차감이 되돌아가지 않음', async () => {
+    await freshMember()
+    const tab = await main.newTab()
+    await tab.go(`#/product/${STAR}`)
+    await tab.type('input[name=quantity]', '1')
+    await tab.intercept('hang')
+    await tab.click('main button', '장바구니 담기')
+    await tab.waitHit()
+    await openCheckout()
+    await confirm()
+    await done()
+    await tab.release()
+    await tab.has('장바구니에 담았습니다')
+    await p.reload()
+    expect('주문 뒤 추가한 1개만 남음', await cart(), 'star:1')
+    await add(STAR, 99)
+    await p.has('장바구니에 담았습니다')
+    expect('합이 99를 넘으면 99', await cart(), 'star:99')
+    await tab.send('Page.close')
+    await logout()
+  })
+
+  await scenario('비회원: 담기는 주문·병합과 같은 잠금을 기다림', async () => {
+    await freshGuest()
+    const tab = await main.newTab()
+    await tab.go(`#/product/${STAR}`)
+    await p.js(`navigator.locks.request('manmul-store:cart', () => new Promise((r) => { window.__unlock = r })); true`)
+    await tab.click('main button', '장바구니 담기')
+    await sleep(1000)
+    expect('잠금 동안 쓰지 않음', await stored(), `{"${STAR}":2}`)
+    await p.js('__unlock(); true')
+    await tab.has('장바구니에 담았습니다')
+    expect('잠금이 풀리면 반영', await stored(), `{"${STAR}":3}`)
+    await tab.send('Page.close')
+  })
+
+  await scenario('비회원: 차감 표시를 못 지운 뒤 다시 담은 상품 보존', async () => {
+    await freshGuest()
+    await openCheckout()
+    await failWrites(`key === 'manmul-store:orders:v1' && !v.includes('cartBefore')`)
+    await confirm()
+    await done()
+    await add(STAR, 2)
+    await p.has('장바구니에 담았습니다')
+    const [id] = await orderIds()
+    await p.go(`#/orders/${id}`)
+    await p.has('접수 완료')
+    expect('실패 중에도 새 상품 유지', await cart(), 'star:2')
+    await p.reload()
+    expect('다시 열어도 새 상품 유지', await cart(), 'star:2')
+    expect('표시 정리', await stored(), `{"${STAR}":2}`)
+  })
+
+  const noReservation = async (label) => {
+    await openCheckout(p, `#/checkout?buy=${STAR}&quantity=1`)
+    await p.js(`window.__tx = IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = () => { throw new Error('quota') }; true`)
+    await confirm()
+    await p.has('주문을 보내지 않았습니다')
+    await p.js('IDBDatabase.prototype.transaction = __tx; true')
+    expect(`${label}: 번호를 저장 못 하면 주문 없음`, await orderCount(), 0)
+  }
+  await scenario('주문 번호를 저장할 수 없으면 전송하지 않음', async () => {
+    await freshMember()
+    await noReservation('회원')
+    await logout()
+    await freshGuest()
+    await noReservation('비회원')
+  })
+
+  const concurrentBuy = async (label) => {
+    const hash = `#/checkout?buy=${STAR}&quantity=1`
+    const tab = await main.newTab()
+    await openCheckout(p, hash)
+    await openCheckout(tab, hash)
+    await watchEvents()
+    await watchEvents(tab)
+    // 두 탭을 기다림 없이 함께 누른다.
+    const press = `[...document.querySelectorAll('main button')].find((b) => b.textContent === '주문 확정').click()`
+    await Promise.all([p.js(press), tab.js(press)])
+    await done()
+    await done(tab)
+    await sleep(1000)
+    expect(`${label}: 주문 1건`, await orderCount(), 1)
+    expect(`${label}: 완료 사건은 두 탭을 합쳐 1번`, (await placed()) + (await placed(tab)), 1)
+    await tab.send('Page.close')
+  }
+  await scenario('두 탭에서 동시에 바로 구매', async () => {
+    await freshMember()
+    await concurrentBuy('회원')
+    await logout()
+    // 시점에 따라 달라지는 문제라 비회원은 여러 번 반복한다.
+    for (let round = 1; round <= 5; round++) {
+      await freshGuest()
+      await p.js('localStorage.clear()')
+      await p.reload()
+      await concurrentBuy(`비회원 ${round}회`)
+    }
+  })
+
+  await scenario('이전 계정의 주문 복구는 계정이 바뀌면 알리지 않음', async () => {
+    const email = await freshMember()
+    await openCheckout()
+    await p.intercept('lose-response', '/orders/')
+    await confirm()
+    await p.waitHit()
+    await sleep(1000)
+    await p.intercept('read-hang', '/orders/')
+    await p.reload()
+    await p.waitHit()
+    p.fault = null
+    await watchEvents()
+    await logout()
+    await p.release()
+    await sleep(2000)
+    expect('계정이 바뀐 뒤에는 사건 없음', await placed(), 0)
+    await account(p, 'login', email)
+    await p.go('#/checkout')
+    await done()
+    expect('원래 계정이 돌아오면 1번', await placed(), 1)
+    await logout()
   })
 }

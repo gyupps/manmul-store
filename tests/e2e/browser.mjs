@@ -89,7 +89,7 @@ async function connect(wsUrl, base) {
       if (!fault) return send('Fetch.disable')
       return send('Fetch.enable', {
         patterns: [{
-          urlPattern: fault.startsWith('query') ? '*:runQuery*' : '*:commit*',
+          urlPattern: fault.startsWith('query') ? '*:runQuery*' : fault.startsWith('read') ? '*:batchGet*' : '*:commit*',
           // 'lose-…'는 서버가 처리한 뒤의 응답 단계에서 가로챈다.
           requestStage: fault.startsWith('lose') ? 'Response' : 'Request',
         }],

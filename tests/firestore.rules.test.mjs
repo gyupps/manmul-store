@@ -5,7 +5,7 @@ import { after, test } from 'node:test'
 import { deleteApp, initializeApp } from 'firebase/app'
 import {
   Timestamp, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs,
-  getFirestore, serverTimestamp, setDoc, updateDoc,
+  getFirestore, increment, serverTimestamp, setDoc, updateDoc,
 } from 'firebase/firestore/lite'
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Firestore 에뮬레이터 안에서 실행해야 합니다.')
@@ -86,6 +86,33 @@ test('본인이라도 형식에 맞지 않는 장바구니 항목은 거부한�
     await denied(setDoc(ref, bad))
   }
   await denied(setDoc(doc(alice, 'users', 'alice', 'cart', 'x'.repeat(101)), item()))
+})
+
+test('병합 처리 기록은 본인만 만들고 읽으며 고치거나 지울 수 없다', async () => {
+  const id = '11111111-2222-3333-4444-555555555555'
+  const ref = (db) => doc(db, 'users', 'alice', 'merges', id)
+  await setDoc(ref(alice), { createdAt: serverTimestamp() })
+  assert.ok((await getDoc(ref(alice))).exists())
+  await denied(setDoc(ref(alice), { createdAt: serverTimestamp() }))
+  await denied(deleteDoc(ref(alice)))
+  for (const other of [bob, guest]) {
+    await denied(getDoc(ref(other)))
+    await denied(setDoc(doc(other, 'users', 'alice', 'merges', id.replace('1', '9')), { createdAt: serverTimestamp() }))
+  }
+  const bad = doc(alice, 'users', 'alice', 'merges', id.replace('1', '8'))
+  await denied(setDoc(bad, { createdAt: Timestamp.fromMillis(0) }))
+  await denied(setDoc(bad, { createdAt: serverTimestamp(), extra: 1 }))
+  await denied(setDoc(doc(alice, 'users', 'alice', 'merges', 'short'), { createdAt: serverTimestamp() }))
+})
+
+test('장바구니 수량은 서버에서 더할 수 있고 99를 넘기면 거부한다', async () => {
+  const ref = doc(alice, 'users', 'alice', 'cart', 'plus')
+  const add = (n) => setDoc(ref, { quantity: increment(n), updatedAt: serverTimestamp() }, { merge: true })
+  await add(2)
+  await add(3)
+  assert.equal((await getDoc(ref)).data().quantity, 5)
+  await denied(add(95))
+  await deleteDoc(ref)
 })
 
 test('정해 두지 않은 경로는 로그인해도 거부한다', async () => {

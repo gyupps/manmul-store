@@ -84,3 +84,8 @@
 - 새 firestore.rules는 실제 프로젝트에 게시하지 않았다(CLI 인증 없음).
 - 주문 확인 화면의 내용이 바뀌면 ‘바뀐 내용 확인’ 뒤에만 확정한다.
 - 주문 안내를 위해 FAQ q1과 공지 n2의 ‘접수가 닫혀 있다’ 문구를 바꿨다.
+
+## 일관성 결함 수정
+- Claude Code 단독, 독립 리뷰는 사용자 제공 검토를 사용했고 수정 후 재검토 미실시.
+- 비회원 저장 값에 $merges·$orders 기록 추가. 병합 서버 기록 users/{uid}/merges 추가(규칙 게시 필요). 주문 번호 보관은 IndexedDB(src/store/reservations.ts)로 이동했고 이전 localStorage 예약은 읽지 않는다.
+- 남은 한계: localStorage는 탭 간 전파가 늦을 수 있어, 두 탭이 수 밀리초 안에 비회원 장바구니·주문을 동시에 쓰면 한쪽이 유실될 수 있다. 근본 해결은 비회원 데이터의 IndexedDB 이전.

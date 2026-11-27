@@ -6,12 +6,15 @@ import {
 } from 'firebase/firestore/lite'
 import { auth, db } from '../firebase'
 import { notifyOrderPlaced } from '../story/orderPlaced'
-import { enqueue, entry, GUEST_LOCK, itemRef, MAX_QUANTITY, readGuest, writeGuest, type CartItems } from './cart'
+import {
+  applyGuestOrder, beforeGuestChange, enqueue, entry, forgetGuestOrder, isGuestOrderApplied, itemRef, MAX_QUANTITY,
+  readGuest, withGuestLock, type CartItems,
+} from './cart'
+import { reserve, reservedId, takeReservation } from './reservations'
 
 // 보안 규칙의 평가 한도에 맞춘 값이다.
 export const MAX_LINES = 7
 const GUEST_ORDERS_KEY = 'manmul-store:orders:v1'
-const PENDING_KEY = 'manmul-store:checkout:v1'
 
 export interface OrderLine {
   productId: string
@@ -51,46 +54,41 @@ const CHANGED_CART = '장바구니의 수량이 바뀌었습니다. 내용을 �
 
 // ── 진행 중인 주문 번호 ─────────────────────────────
 // 저장이 확인될 때까지 같은 번호를 다시 써서 재시도·새로고침·응답 유실에도 한 건만 만든다.
-const memory: Record<string, string> = {}
-
-function readPending(): Record<string, string> {
-  try {
-    return { ...memory, ...JSON.parse(localStorage.getItem(PENDING_KEY) ?? '{}') }
-  } catch {
-    return { ...memory }
-  }
-}
-
-function writePending(pending: Record<string, string>) {
-  try {
-    localStorage.setItem(PENDING_KEY, JSON.stringify(pending))
-  } catch { /* 저장할 수 없으면 이 화면에서만 기억한다. */ }
-}
-
+// 판단 기준은 탭이 함께 쓰는 보관소(reservations.ts)뿐이며 탭별 메모리에 두지 않는다.
 const slot = (owner: Owner, key: string) => `${owner ?? 'guest'}|${key}`
+
+const currentOwner = (): Owner => auth?.currentUser?.uid ?? null
 
 function newOrderId() {
   const date = new Date().toISOString().slice(0, 10).replaceAll('-', '')
   return `MM-${date}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
 }
 
-function reserveId(owner: Owner, key: string) {
-  const pending = readPending()
-  const name = slot(owner, key)
-  pending[name] ??= newOrderId()
-  memory[name] = pending[name]
-  writePending(pending)
-  return pending[name]
+// 번호를 남길 수 없으면 새로고침 뒤 복구할 수 없으므로 주문을 보내지 않는다.
+async function reserveId(owner: Owner, key: string) {
+  try {
+    return await reserve(slot(owner, key), newOrderId())
+  } catch (error) {
+    console.warn('주문 번호 저장 실패', error)
+    throw new OrderChanged('이 브라우저에 주문 번호를 저장할 수 없어 주문을 보내지 않았습니다. 저장 공간과 설정을 확인해 주세요.')
+  }
 }
 
 // 대기 중이던 번호의 저장이 처음 확인된 때에만 한 번 알린다.
-function finish(owner: Owner, key: string, order: Order) {
-  const pending = readPending()
+// 그사이 계정이 바뀌었다면 번호를 남겨 두고, 그 계정이 돌아왔을 때 처리한다.
+async function finish(owner: Owner, key: string, order: Order) {
   const name = slot(owner, key)
-  if (pending[name] !== order.id) return
-  delete pending[name]
-  delete memory[name]
-  writePending(pending)
+  try {
+    if (currentOwner() !== owner || !(await takeReservation(name, order.id))) return
+    if (currentOwner() !== owner) {
+      await reserve(name, order.id)
+      return
+    }
+  } catch (error) {
+    // 주문은 이미 저장됐다. 번호가 남으면 다음 확인 때 다시 처리한다.
+    console.warn('주문 완료 처리 실패', error)
+    return
+  }
   notifyOrderPlaced({ orderId: order.id, productIds: order.items.map((line) => line.productId) })
 }
 
@@ -111,29 +109,35 @@ const writeGuestOrders = (orders: GuestOrder[]) => localStorage.setItem(GUEST_OR
 
 /**
  * 저장된 비회원 주문의 수량을 장바구니에서 뺀다. 중간에 멈춰도 다시 실행할 수 있다.
- * 장바구니가 주문 당시와 달라졌다면(이미 뺐거나 사용자가 바꿈) 건드리지 않는다.
+ * 뺐는지는 수량으로 추측하지 않고, 수량과 함께 저장한 주문 ID로 판단한다.
+ * 아직 빼지 않았는데 장바구니가 주문 당시와 달라졌다면 사용자가 바꾼 것이므로 건드리지 않는다.
  */
 function settleGuestCart() {
   try {
     const orders = readGuestOrders()
     for (const order of orders) {
       if (!order.cartBefore) continue
-      const cart = readGuest()
-      for (const line of order.items) {
-        if (cart[line.productId] !== order.cartBefore[line.productId]) continue
-        const rest = cart[line.productId] - line.quantity
-        if (rest > 0) cart[line.productId] = rest
-        else delete cart[line.productId]
+      if (!isGuestOrderApplied(order.id)) {
+        const cart = readGuest()
+        for (const line of order.items) {
+          if (cart[line.productId] !== order.cartBefore[line.productId]) continue
+          const rest = cart[line.productId] - line.quantity
+          if (rest > 0) cart[line.productId] = rest
+          else delete cart[line.productId]
+        }
+        if (!applyGuestOrder(order.id, cart)) return
       }
-      if (!writeGuest(cart)) return
       delete order.cartBefore
       writeGuestOrders(orders)
+      forgetGuestOrder(order.id)
     }
   } catch (error) {
     console.warn('주문 후 장바구니 정리 실패', error)
   }
 }
 
+// 담기나 병합이 장바구니를 바꾸기 전에도 먼저 정리한다.
+beforeGuestChange(settleGuestCart)
 settleGuestCart()
 
 // ── 상품 재확인 ─────────────────────────────
@@ -186,10 +190,12 @@ export async function listOrders(owner: Owner): Promise<Order[]> {
 
 /** 이전 시도가 이미 저장됐는지 확인한다(새로고침·응답 유실 뒤). 확인에 실패하면 예외 */
 export async function recoverOrder(owner: Owner, key: string) {
-  const id = readPending()[slot(owner, key)]
+  const id = await reservedId(slot(owner, key))
   if (!id) return null
   const order = await getOrder(owner, id)
-  if (order) finish(owner, key, order)
+  // 조회하는 동안 계정이 바뀌었다면 아무것도 처리하지 않는다.
+  if (!order || currentOwner() !== owner) return null
+  await finish(owner, key, order)
   return order
 }
 
@@ -243,7 +249,7 @@ async function placeGuestOrder(id: string, { source, lines }: Request) {
   for (const line of lines) {
     confirmLine(line, await readProduct(() => getDoc(doc(db!, 'products', line.productId))))
   }
-  const write = async () => {
+  return withGuestLock(() => {
     // 확인하는 사이에 로그인했다면 비회원 주문을 만들지 않는다.
     if (auth?.currentUser) throw new OrderChanged('로그인 상태가 바뀌었습니다. 내용을 다시 확인해 주세요.')
     const orders = readGuestOrders()
@@ -259,17 +265,15 @@ async function placeGuestOrder(id: string, { source, lines }: Request) {
     writeGuestOrders([...orders, order])
     settleGuestCart()
     return order
-  }
-  return navigator.locks ? navigator.locks.request(GUEST_LOCK, write) : write()
+  })
 }
 
 export async function placeOrder(request: Request): Promise<Order> {
   const { owner, key, lines } = request
   checkLines(lines)
-  if ((auth?.currentUser?.uid ?? null) !== owner) throw new OrderChanged('로그인 상태가 바뀌었습니다. 내용을 다시 확인해 주세요.')
-  const id = reserveId(owner, key)
+  if (currentOwner() !== owner) throw new OrderChanged('로그인 상태가 바뀌었습니다. 내용을 다시 확인해 주세요.')
+  const id = await reserveId(owner, key)
   const order = owner ? await placeMemberOrder(owner, id, request) : await placeGuestOrder(id, request)
-  // 그사이 계정이 바뀌었다면 번호를 남겨 두고, 그 계정이 돌아왔을 때 확인한다.
-  if ((auth?.currentUser?.uid ?? null) === owner) finish(owner, key, order)
+  await finish(owner, key, order)
   return order
 }
