@@ -7,6 +7,7 @@ import { extname, join } from 'node:path'
 import { build } from 'vite'
 import { closeAll, launch, pageErrors, sleep } from './browser.mjs'
 import { dejaVuScenarios } from './dejaVu.mjs'
+import { lawOrderScenarios } from './lawOrder.mjs'
 import { orderScenarios } from './orders.mjs'
 
 const firestore = process.env.FIRESTORE_EMULATOR_HOST
@@ -493,6 +494,7 @@ await orderScenarios({
 
 await dejaVuScenarios({ p, MEMORY, STAR, expect, scenario, logout, account, adminEmail })
 
+await lawOrderScenarios({ p, main, MEMORY, expect, scenario, logout, account, openMailLink, add })
 
 await closeAll()
 server.close()

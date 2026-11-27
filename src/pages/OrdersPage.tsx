@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
+import { LawOrderPanel } from '../components/LawOrderPanel'
 import { OrderLines } from '../components/OrderLines'
 import { formatPrice } from '../data'
+import { lawRecord } from '../store/lawOrderMarks'
 import { getOrder, listOrders, type Order, type Owner } from '../store/orders'
+import { lawOrder } from '../story/lawOrder'
 import { paymentMessage } from '../story/payment'
 import { useSession } from '../store/session'
 
@@ -94,15 +97,29 @@ function Detail({ owner, id, done }: { owner: Owner; id: string; done: boolean }
       </div>
     )
   }
-  return (
+  const details = (
     <>
-      {done && <p className="done" role="status">주문이 접수되었습니다.<br />{paymentMessage}</p>}
       <dl className="specs">
         <div><dt>주문번호</dt><dd>{order.id}</dd></div>
         <div><dt>주문 시각</dt><dd>{when(order.createdAt)}</dd></div>
         <div><dt>상태</dt><dd>{STATUS[order.status]}</dd></div>
       </dl>
       <OrderLines lines={order.items} />
+    </>
+  )
+  const custom = order.items.find((line) => line.productId === lawOrder.productId)
+
+  const record = custom ? lawRecord(owner, order.id) : null
+
+  return (
+    <>
+      {done && <p className="done" role="status">주문이 접수되었습니다.<br />{paymentMessage}</p>}
+      {custom && record ? (
+        <LawOrderPanel key={String(done)} owner={owner} orderId={order.id} quantity={custom.quantity}
+          values={record.values} mark={record.mark} play={!done}>
+          {details}
+        </LawOrderPanel>
+      ) : details}
       <p><a href="#/orders">주문 내역으로</a></p>
     </>
   )

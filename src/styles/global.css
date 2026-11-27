@@ -185,6 +185,45 @@ code { overflow-wrap: anywhere; }
 .actions > a:not(.button) { display: inline-flex; align-items: center; min-height: 44px; }
 .done { padding: 16px; background: var(--surface); }
 
+/* 커스텀 주문 사양서와 연출 */
+.law-sheet { margin: 16px 0; padding: 16px; border: 1px solid var(--line); }
+.law-sheet h2 { margin-bottom: 8px; font-size: 1rem; }
+.law-sheet .specs dt { width: 6rem; }
+/* 낯선 문자는 글자 하나와 같은 폭이라 바뀌어도 자리가 움직이지 않는다. */
+.alien svg { display: inline-block; width: 1em; height: 1em; vertical-align: -0.15em; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.law-summary { padding: 12px 16px; background: var(--surface); }
+.law-summary p { margin: 4px 0; }
+fieldset.law-sheet { min-width: 0; }
+.law-sheet legend { padding: 0 4px; font-size: 1rem; font-weight: 700; }
+.law-field { display: grid; grid-template-columns: 6rem minmax(0, 8rem) auto; gap: 4px 8px; align-items: center; padding-block: 4px; }
+.law-field input { width: 100%; font-size: 1rem; }
+.law-field input[aria-invalid='true'] { border-color: var(--accent); }
+.law-field p { grid-column: 2 / -1; margin: 0; color: var(--accent); font-size: 0.8125rem; }
+.law-stage { position: relative; }
+.law-covered { opacity: 0; pointer-events: none; }
+.law-message { position: absolute; inset: 0 0 auto; text-align: center; }
+.law-message p { margin: 0; padding: 40px 16px; }
+.law-toast { position: fixed; inset: 8px 16px auto; z-index: 40; display: flex; justify-content: center; pointer-events: none; }
+.law-toast p { margin: 0; padding: 8px 16px; font-size: 0.8125rem; color: var(--bg); background: var(--text); border-radius: 2px; }
+
+/* 붉은 글자: 먹색 타일을 마스크로 써서 색을 입힌다. */
+.law-panel { --law-red: #a1161c; scroll-margin-top: 8px; }
+.law-panel .alien { color: var(--law-red); }
+.law-paper { position: relative; }
+.law-grow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.law-line { position: absolute; inset-inline: 0; background: var(--law-red); mask-repeat: repeat; animation: law-write 900ms steps(18) both; }
+/* 헤더·푸터까지 화면 전체를 덮는다. 누르는 동작은 막지 않는다. */
+.law-overflow { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+.law-overflow i { position: absolute; inset: 0; }
+.law-veil { background: var(--bg); animation: law-veil 4000ms ease-in both; }
+.law-layer { background: var(--law-red); mask-repeat: repeat; animation-duration: 2400ms; animation-timing-function: steps(24); animation-fill-mode: both; }
+@keyframes law-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes law-veil { from { opacity: 0; } to { opacity: 0.96; } }
+@keyframes law-spread { from { clip-path: inset(var(--from-top) var(--from-right) var(--from-bottom) var(--from-left)); } to { clip-path: inset(0); } }
+@keyframes law-from-top { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes law-from-left { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes law-from-bottom { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+
 /* 푸터 */
 .footer { padding-block: 40px; border-top: 1px solid var(--line); background: var(--surface); }
 .footer-columns { display: grid; gap: 24px; }

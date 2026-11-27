@@ -44,6 +44,15 @@ export type Owner = string | null
 /** 주문을 만들지 않았고 사용자가 다시 확인해야 한다. */
 export class OrderChanged extends Error {}
 
+/** 같은 주문 번호를 다른 내용으로 이미 시도했다. 새 주문으로 보낼지 사용자가 정한다. */
+export class OrderConflict extends OrderChanged {
+  readonly orderId: string
+  constructor(orderId: string) {
+    super('같은 주문 번호로 다른 사양이나 수량의 접수를 이미 시도했습니다. 지금 입력한 내용은 보내지 않았습니다. 이전과 같은 값으로 다시 확정하거나 새 주문으로 보낼 수 있습니다.')
+    this.orderId = orderId
+  }
+}
+
 export const totals = (lines: OrderLine[]) => ({
   totalQuantity: lines.reduce((sum, line) => sum + line.quantity, 0),
   total: lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0),
@@ -65,13 +74,16 @@ function newOrderId() {
 }
 
 // 번호를 남길 수 없으면 새로고침 뒤 복구할 수 없으므로 주문을 보내지 않는다.
-async function reserveId(owner: Owner, key: string) {
+async function reserveId(owner: Owner, key: string, signature?: string) {
+  let reserved
   try {
-    return await reserve(slot(owner, key), newOrderId())
+    reserved = await reserve(slot(owner, key), newOrderId(), signature)
   } catch (error) {
     console.warn('주문 번호 저장 실패', error)
     throw new OrderChanged('이 브라우저에 주문 번호를 저장할 수 없어 주문을 보내지 않았습니다. 저장 공간과 설정을 확인해 주세요.')
   }
+  if (reserved.conflict) throw new OrderConflict(reserved.id)
+  return reserved.id
 }
 
 // 대기 중이던 번호의 저장이 처음 확인된 때에만 한 번 알린다.
@@ -206,6 +218,10 @@ interface Request {
   key: string
   source: OrderSource
   lines: OrderLine[]
+  /** 입력에 따라 주문 내용이 달라질 때, 같은 번호를 다시 쓸 수 있는 내용을 구분한다. */
+  signature?: string
+  /** 주문 번호가 정해진 직후, 전송 전에 한 번 이상 불린다. 예외를 던지면 주문을 보내지 않는다. */
+  onReserved?: (orderId: string) => void | Promise<void>
 }
 
 async function placeMemberOrder(uid: string, id: string, { source, lines }: Request) {
@@ -268,11 +284,26 @@ async function placeGuestOrder(id: string, { source, lines }: Request) {
   })
 }
 
+/**
+ * 충돌한 예약을 버리고 다음 확정이 새 번호를 받게 한다.
+ * 이전 번호의 주문이 이미 접수됐다면 버리지 않고 그 주문을 돌려준다.
+ */
+export async function abandonReservation(owner: Owner, key: string, id: string) {
+  const order = await getOrder(owner, id)
+  if (order) {
+    await finish(owner, key, order)
+    return order
+  }
+  await takeReservation(slot(owner, key), id)
+  return null
+}
+
 export async function placeOrder(request: Request): Promise<Order> {
   const { owner, key, lines } = request
   checkLines(lines)
   if (currentOwner() !== owner) throw new OrderChanged('로그인 상태가 바뀌었습니다. 내용을 다시 확인해 주세요.')
-  const id = await reserveId(owner, key)
+  const id = await reserveId(owner, key, request.signature)
+  await request.onReserved?.(id)
   const order = owner ? await placeMemberOrder(owner, id, request) : await placeGuestOrder(id, request)
   await finish(owner, key, order)
   return order

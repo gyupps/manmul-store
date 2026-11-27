@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="140" viewBox="0 0 384 140"
+     fill="none" stroke="#302c27" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="g0" d="M0 3 5 1 9 4 8 9 3 11 0 8Z M3 5l3 2m6-6v3"/>
+    <path id="g1" d="M0 2h5l5 5-4 4H2 M3 0v5m-2 2 4 2m7-6v5"/>
+    <path id="g2" d="M1 0v9l3 3 5-3V4L6 1 M3 5h3m5 5h2"/>
+    <path id="g3" d="M0 5 4 1h5l3 3-4 3H3l-3 3h8m3-1v3"/>
+    <path id="g4" d="M2 1h7v8H2Z M0 4h5m2 2 4 4m1-9v2"/>
+    <path id="g5" d="M0 2h10L6 6l4 4H0l4-4Z M12 4v4"/>
+    <path id="g6" d="M1 1h5l4 4v5H5L1 6Z M4 2v4m2 2h2m4 1v2"/>
+    <path id="g7" d="M0 4 4 0l4 4-4 4Z M4 8v4m5-7h3m-2 3h2"/>
+    <path id="g8" d="M0 2h6l4 3v6H5L1 8V5h5v3m6-7v3"/>
+    <path id="g9" d="M2 0v11m0-8h7l2 2-2 2H5m1 2 3 3m2-3h2"/>
+    <path id="g10" d="M0 2 5 0l5 2v7l-5 3-5-3Z M2 5h6m-3 0v4"/>
+    <path id="g11" d="M1 0h8v3H5v4h6v4H3 M1 5v4m11-8v2"/>
+    <path id="g12" d="M0 2h11m-8 0v8l2 2 4-3V5m3 1v3"/>
+    <path id="g13" d="M0 0h5l3 3v6l-5 3-3-3m0-5 4 2v3m6-5h3"/>
+    <path id="g14" d="M1 1h3l6 6-3 4H2V7h4m4-6v3m2 5v3"/>
+    <path id="g15" d="M0 4h4l3-3 4 3v5l-4 3-3-4H0m7-4v3"/>
+  </defs>
+  <g transform="translate(0 9)">
+    <g>
+      <use href="#g4" x="13"/>
+      <use href="#g11" x="31"/>
+      <use href="#g8" x="49"/>
+      <use href="#g3" x="67"/>
+      <path d="M87 5v2"/>
+    </g>
+    <g>
+      <use href="#g12" x="96"/>
+      <use href="#g6" x="114"/>
+      <use href="#g1" x="132"/>
+      <path d="M152 5v2"/>
+    </g>
+    <g>
+      <use href="#g9" x="161"/>
+      <use href="#g15" x="179"/>
+      <use href="#g5" x="197"/>
+      <use href="#g2" x="215"/>
+      <path d="M235 5v2"/>
+    </g>
+    <g>
+      <use href="#g13" x="244"/>
+      <use href="#g7" x="262"/>
+      <use href="#g0" x="280"/>
+      <path d="M300 5v2"/>
+    </g>
+    <g>
+      <use href="#g10" x="309"/>
+      <use href="#g4" x="327"/>
+      <use href="#g14" x="345"/>
+    </g>
+  </g>
+  <g transform="translate(0 37)">
+    <g>
+      <use href="#g2" x="18"/>
+      <use href="#g7" x="36"/>
+      <use href="#g12" x="54"/>
+      <path d="M74 5v2"/>
+    </g>
+    <g>
+      <use href="#g5" x="83"/>
+      <use href="#g0" x="101"/>
+      <use href="#g10" x="119"/>
+      <use href="#g6" x="137"/>
+      <path d="M157 5v2"/>
+    </g>
+    <g>
+      <use href="#g15" x="166"/>
+      <use href="#g4" x="184"/>
+      <use href="#g8" x="202"/>
+      <path d="M222 5v2"/>
+    </g>
+    <g>
+      <use href="#g1" x="231"/>
+      <use href="#g13" x="249"/>
+      <use href="#g11" x="267"/>
+      <use href="#g9" x="285"/>
+      <path d="M305 5v2"/>
+    </g>
+    <g>
+      <use href="#g3" x="314"/>
+      <use href="#g14" x="332"/>
+      <use href="#g7" x="350"/>
+    </g>
+  </g>
+  <g transform="translate(0 65)">
+    <g>
+      <use href="#g10" x="13"/>
+      <use href="#g3" x="31"/>
+      <use href="#g5" x="49"/>
+      <use href="#g13" x="67"/>
+      <path d="M87 5v2"/>
+    </g>
+    <g>
+      <use href="#g1" x="96"/>
+      <use href="#g11" x="114"/>
+      <use href="#g15" x="132"/>
+      <path d="M152 5v2"/>
+    </g>
+    <g>
+      <use href="#g4" x="161"/>
+      <use href="#g7" x="179"/>
+      <use href="#g0" x="197"/>
+      <use href="#g12" x="215"/>
+      <path d="M235 5v2"/>
+    </g>
+    <g>
+      <use href="#g8" x="244"/>
+      <use href="#g2" x="262"/>
+      <use href="#g14" x="280"/>
+      <path d="M300 5v2"/>
+    </g>
+    <g>
+      <use href="#g9" x="309"/>
+      <use href="#g6" x="327"/>
+      <use href="#g10" x="345"/>
+    </g>
+  </g>
+  <g transform="translate(0 93)">
+    <g>
+      <use href="#g14" x="18"/>
+      <use href="#g9" x="36"/>
+      <use href="#g1" x="54"/>
+      <path d="M74 5v2"/>
+    </g>
+    <g>
+      <use href="#g7" x="83"/>
+      <use href="#g6" x="101"/>
+      <use href="#g11" x="119"/>
+      <use href="#g4" x="137"/>
+      <path d="M157 5v2"/>
+    </g>
+    <g>
+      <use href="#g2" x="166"/>
+      <use href="#g0" x="184"/>
+      <use href="#g13" x="202"/>
+      <path d="M222 5v2"/>
+    </g>
+    <g>
+      <use href="#g5" x="231"/>
+      <use href="#g10" x="249"/>
+      <use href="#g3" x="267"/>
+      <use href="#g8" x="285"/>
+      <path d="M305 5v2"/>
+    </g>
+    <g>
+      <use href="#g12" x="314"/>
+      <use href="#g15" x="332"/>
+      <use href="#g14" x="350"/>
+    </g>
+  </g>
+  <g transform="translate(0 121)">
+    <g>
+      <use href="#g8" x="13"/>
+      <use href="#g5" x="31"/>
+      <use href="#g0" x="49"/>
+      <use href="#g15" x="67"/>
+      <path d="M87 5v2"/>
+    </g>
+    <g>
+      <use href="#g3" x="96"/>
+      <use href="#g12" x="114"/>
+      <use href="#g9" x="132"/>
+      <path d="M152 5v2"/>
+    </g>
+    <g>
+      <use href="#g14" x="161"/>
+      <use href="#g10" x="179"/>
+      <use href="#g2" x="197"/>
+      <use href="#g6" x="215"/>
+      <path d="M235 5v2"/>
+    </g>
+    <g>
+      <use href="#g4" x="244"/>
+      <use href="#g11" x="262"/>
+      <use href="#g7" x="280"/>
+      <path d="M300 5v2"/>
+    </g>
+    <g>
+      <use href="#g13" x="309"/>
+      <use href="#g1" x="327"/>
+      <use href="#g5" x="345"/>
+    </g>
+  </g>
+</svg>
