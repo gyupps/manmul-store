@@ -4,6 +4,8 @@
 
 상품 상세의 똑똑한부엉이 후기가 처음 보이면 재생한다. 춤만 되풀이하고 머리는 한 번 떨어진다. 등잔을 기준으로 도자기 표면과 접촉 그림자를 조정했다. `night-dance-end.png`는 최종 GIF에서 추출한 정지 화면이다. GIF를 교체할 때 이 PNG도 함께 갱신한다.
 
+`59f2f7c`에 후기 기능과 미디어를 커밋했다. 이전 공개 JS·CSS와 동일한 기준 빌드에 오르골 후기만 더해 `firebase deploy --only hosting --project manmul-store`로 배포했다. 공개 상품 상세에서 검증했다.
+
 후기 연결은 `ProductReviews.tsx`, `ReviewList.tsx`, `ReviewAttachment.tsx`, `reviewFilms.ts`, `balletReviews.css`에서 관리한다. 공개 경로는 `/#/product/ballerina-music-box`다. 단독 작업이며 독립 리뷰는 미실시했다.
 
 ## 브랜드 변경 취소 — 2026-11-27
