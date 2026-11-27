@@ -146,6 +146,20 @@ textarea { font: inherit; color: inherit; background: var(--bg); border: 1px sol
 .preview { border-top: 1px solid var(--line); }
 code { overflow-wrap: anywhere; }
 
+/* 주문 */
+.order { max-width: 720px; margin-inline: auto; }
+.order-lines, .order-list { padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.order-lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; padding-block: 12px; border-bottom: 1px solid var(--line); }
+.order-lines .sub { grid-column: 1; }
+.order-lines strong { grid-column: 2; grid-row: 1 / span 2; }
+.order-list li { display: grid; padding-block: 12px; border-bottom: 1px solid var(--line); }
+.order-list a { display: inline-flex; align-items: center; min-height: 44px; }
+.actions .primary { color: var(--bg); background: var(--text); }
+.actions .primary:disabled { color: var(--sub); background: var(--surface); }
+.actions .button { justify-content: center; flex: 1; }
+.actions > a:not(.button) { display: inline-flex; align-items: center; min-height: 44px; }
+.done { padding: 16px; background: var(--surface); }
+
 /* 푸터 */
 .footer { padding-block: 40px; border-top: 1px solid var(--line); background: var(--surface); }
 .footer-columns { display: grid; gap: 24px; }

@@ -6,10 +6,12 @@ import { productName } from './data'
 import { AccountPage } from './pages/AccountPage'
 import { AdminPage } from './pages/AdminPage'
 import { CartPage } from './pages/CartPage'
+import { CheckoutPage } from './pages/CheckoutPage'
 import { DetailPage } from './pages/DetailPage'
 import { HomePage } from './pages/HomePage'
 import { NoticePage, NotFoundPage, SupportPage } from './pages/InfoPages'
 import { ListPage } from './pages/ListPage'
+import { OrdersPage } from './pages/OrdersPage'
 import { useRoute } from './router'
 import { useCatalog } from './store/catalog'
 
@@ -19,6 +21,8 @@ const pageTitles: Record<string, string> = {
   '/notices': '공지사항',
   '/cart': '장바구니',
   '/account': '계정',
+  '/checkout': '주문 확인',
+  '/orders': '주문 내역',
 }
 
 function App() {
@@ -29,7 +33,7 @@ function App() {
 
   const { products } = useCatalog()
   const product = products.find((item) => item.id === productId)
-  const title = product ? productName(product) : path.startsWith('/admin') ? '상품 관리' : pageTitles[path]
+  const title = product ? productName(product) : path.startsWith('/admin') ? '상품 관리' : path.startsWith('/orders/') ? '주문 상세' : pageTitles[path]
 
   useEffect(() => {
     document.title = `${title ? `${title} - ` : ''}${brand.nameKo} | ${brand.nameEn}`
@@ -45,6 +49,7 @@ function App() {
 
   const page = () => {
     if (productId !== null) return <DetailPage id={productId} />
+    if (path.startsWith('/orders/')) return <OrdersPage id={path.slice('/orders/'.length)} done={params.has('done')} />
     if (path === '/admin' || path.startsWith('/admin/')) return <AdminPage key={path} path={path} />
     switch (path) {
       case '/': return <HomePage />
@@ -53,6 +58,8 @@ function App() {
       case '/notices': return <NoticePage />
       case '/cart': return <CartPage />
       case '/account': return <AccountPage />
+      case '/checkout': return <CheckoutPage params={params} />
+      case '/orders': return <OrdersPage id={null} done={false} />
       default: return <NotFoundPage />
     }
   }

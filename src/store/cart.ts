@@ -10,6 +10,8 @@ import { auth, db } from '../firebase'
 export const MAX_QUANTITY = 99
 const GUEST_KEY = 'manmul-store:cart:v1'
 const PENDING_KEY = 'manmul-store:cart-merge:v1'
+// 비회원 장바구니를 바꾸는 병합과 주문은 같은 이름의 잠금을 쓴다.
+export const GUEST_LOCK = PENDING_KEY
 
 export type CartItems = Record<string, number>
 
@@ -23,7 +25,7 @@ interface CartState {
 
 const clamp = (quantity: number) => Math.min(MAX_QUANTITY, Math.max(1, Math.trunc(quantity) || 1))
 
-function readGuest(): CartItems {
+export function readGuest(): CartItems {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(GUEST_KEY) ?? '{}')
     return Object.fromEntries(
@@ -37,7 +39,7 @@ function readGuest(): CartItems {
 }
 
 /** 저장에 실패하면 false */
-function writeGuest(items: CartItems) {
+export function writeGuest(items: CartItems) {
   try {
     localStorage.setItem(GUEST_KEY, JSON.stringify(items))
     return true
@@ -63,14 +65,14 @@ export const useCart = () => useSyncExternalStore(subscribe, () => state)
 
 // Firestore 작업은 순서대로 실행해 서로 덮어쓰지 않게 한다.
 let queue: Promise<unknown> = Promise.resolve()
-function enqueue<T>(task: () => Promise<T>): Promise<T> {
+export function enqueue<T>(task: () => Promise<T>): Promise<T> {
   const result = queue.then(task)
   queue = result.catch(() => {})
   return result
 }
 
-const itemRef = (uid: string, productId: string) => doc(db!, 'users', uid, 'cart', productId)
-const entry = (quantity: number) => ({ quantity: clamp(quantity), updatedAt: serverTimestamp() })
+export const itemRef = (uid: string, productId: string) => doc(db!, 'users', uid, 'cart', productId)
+export const entry = (quantity: number) => ({ quantity: clamp(quantity), updatedAt: serverTimestamp() })
 
 async function fetchItems(uid: string): Promise<CartItems> {
   const snapshot = await getDocs(collection(db!, 'users', uid, 'cart'))
@@ -137,7 +139,7 @@ async function prepareAccount(uid: string, email: string) {
     await ensureProfile(uid, email)
     await mergeGuest(uid)
   }
-  await (navigator.locks ? navigator.locks.request(PENDING_KEY, prepare) : prepare())
+  await (navigator.locks ? navigator.locks.request(GUEST_LOCK, prepare) : prepare())
 }
 
 const isCurrent = (uid: string) => state.user?.uid === uid
@@ -164,6 +166,28 @@ if (auth) {
     })
   })
 }
+
+/** 주문처럼 장바구니 밖에서 바꾼 뒤 화면의 내용을 다시 맞춘다. */
+export async function refreshCart() {
+  const uid = state.user?.uid
+  if (!uid) {
+    if (state.ready) update({ items: readGuest() })
+    return
+  }
+  try {
+    await enqueue(async () => {
+      const items = await fetchItems(uid)
+      if (isCurrent(uid)) update({ items, error: '' })
+    })
+  } catch (error) {
+    console.warn('장바구니 새로고침 실패', error)
+  }
+}
+
+// 다른 탭에서 바꾼 비회원 장바구니를 반영한다.
+window.addEventListener('storage', (event) => {
+  if (event.key === GUEST_KEY && state.ready && !state.user) update({ items: readGuest() })
+})
 
 // change는 현재 장바구니를 받아 해당 상품의 새 수량을 돌려준다(0이면 삭제).
 async function setItem(productId: string, change: (items: CartItems) => number): Promise<boolean> {

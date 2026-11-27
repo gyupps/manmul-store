@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
 import { build } from 'vite'
 import { closeAll, launch, pageErrors, sleep } from './browser.mjs'
+import { orderScenarios } from './orders.mjs'
 
 const firestore = process.env.FIRESTORE_EMULATOR_HOST
 const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST
@@ -377,6 +378,11 @@ await scenario('탭 두 개를 연 상태에서 가입', async () => {
   await p.reload()
   expect('새로고침해도 한 번만 병합', await cart(), 'star:2')
   await tab.send('Page.close')
+})
+
+await orderScenarios({
+  p, visitor, main, STAR, MEMORY, expect, scenario, account, logout, add, cart, freshGuest, openMailLink,
+  documents, asConsole,
 })
 
 await closeAll()

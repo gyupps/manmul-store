@@ -56,14 +56,18 @@ export function CartPage() {
                 <ProductImage />
                 <div>
                   <p>지금은 볼 수 없는 상품 · 수량 {items[id]}</p>
-                  <p className="sub">합계에 포함하지 않습니다.</p>
+                  <p className="sub">합계와 주문에 포함하지 않습니다.</p>
                   <button type="button" onClick={() => removeFromCart(id)}>삭제</button>
                 </div>
               </li>
             ))}
           </ul>
           <p className="price">합계 {formatPrice(total)}</p>
-          <p className="sub">현재 주문 접수가 닫혀 있습니다.</p>
+          <div className="actions">
+            {lines.length > 0 && <a className="button" href="#/checkout">주문하기</a>}
+            <a href="#/orders">주문 내역</a>
+          </div>
+          <p className="sub">가상 체험용 주문이며 실제 결제와 배송은 없습니다.</p>
         </>
       )}
     </section>

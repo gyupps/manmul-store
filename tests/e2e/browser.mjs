@@ -20,7 +20,7 @@ async function connect(wsUrl, base) {
   await new Promise((resolve) => (ws.onopen = resolve))
   let id = 0
   const pending = new Map()
-  const page = { fault: null, hits: 0 }
+  const page = { fault: null, match: '/cart/', hits: 0, held: [] }
   const send = (method, params = {}) => new Promise((resolve) => {
     pending.set(++id, resolve)
     ws.send(JSON.stringify({ id, method, params }))
@@ -33,14 +33,15 @@ async function connect(wsUrl, base) {
     }
     if (message.method !== 'Fetch.requestPaused') return
     const { requestId, request } = message.params
-    // 장애는 지정한 종류의 요청에만 낸다: 장바구니 저장 또는 상품 목록 조회.
+    // 장애는 지정한 종류의 요청에만 낸다: 본문에 match가 있는 저장 요청 또는 상품 목록 조회.
     const target = request.method === 'POST' && (
-      page.fault?.startsWith('query') ? request.url.includes(':runQuery') : (request.postData ?? '').includes('/cart/')
+      page.fault?.startsWith('query') ? request.url.includes(':runQuery') : (request.postData ?? '').includes(page.match)
     )
     if (!page.fault || !target) return void send('Fetch.continueRequest', { requestId })
     page.hits++
     if (page.fault.endsWith('fail')) send('Fetch.failRequest', { requestId, errorReason: 'Failed' })
     // 'hang', 'lose-response', 'query-hang': 응답하지 않고 붙잡는다.
+    else page.held.push(requestId)
   }
   await send('Runtime.enable')
   await send('Page.enable')
@@ -49,7 +50,7 @@ async function connect(wsUrl, base) {
     (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.result.value
   const mainText = () => js(`document.querySelector('main')?.innerText.replace(/\\n+/g, ' / ')`)
   const wait = async (expression, label) => {
-    for (let i = 0; i < 75; i++) {
+    for (let i = 0; i < 150; i++) {
       if (await js(expression)) return
       await sleep(200)
     }
@@ -80,16 +81,25 @@ async function connect(wsUrl, base) {
     async go(hash) { await js(`location.hash = ${JSON.stringify(hash)}`); await sleep(500) },
     async open(hash = '') { await send('Page.navigate', { url: base + hash }); await sleep(2000) },
     async reload() { await send('Page.reload'); await sleep(2500) },
-    async intercept(fault) {
+    async intercept(fault, match = '/cart/') {
       page.fault = fault
+      page.match = match
       page.hits = 0
+      page.held = []
       if (!fault) return send('Fetch.disable')
       return send('Fetch.enable', {
         patterns: [{
           urlPattern: fault.startsWith('query') ? '*:runQuery*' : '*:commit*',
-          requestStage: fault === 'lose-response' ? 'Response' : 'Request',
+          // 'lose-…'는 서버가 처리한 뒤의 응답 단계에서 가로챈다.
+          requestStage: fault.startsWith('lose') ? 'Response' : 'Request',
         }],
       })
+    },
+    /** 붙잡은 요청을 그대로 보낸다. */
+    async release() {
+      page.fault = null
+      for (const requestId of page.held.splice(0)) await send('Fetch.continueRequest', { requestId })
+      await send('Fetch.disable')
     },
     async waitHit() {
       for (let i = 0; i < 75 && !page.hits; i++) await sleep(200)

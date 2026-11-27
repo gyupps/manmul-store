@@ -85,6 +85,7 @@ export function AccountPage() {
         {error && <p role="alert">{error}</p>}
         <div className="actions">
           <a className="button" href="#/cart">장바구니 보기</a>
+          <a className="button" href="#/orders">주문 내역</a>
           <button type="button" disabled={busy} onClick={() => run(() => signOut(firebaseAuth))}>로그아웃</button>
         </div>
       </section>
@@ -123,7 +124,8 @@ export function AccountPage() {
       <button type="button" className="link-button" onClick={() => { setSigningUp(!signingUp); setError('') }}>
         {signingUp ? '이미 계정이 있어요' : '처음이신가요? 회원가입'}
       </button>
-      <p className="sub">로그인하지 않아도 상품을 둘러보고 장바구니를 이용할 수 있습니다.</p>
+      <p className="sub">로그인하지 않아도 상품을 둘러보고 장바구니와 가상 주문을 이용할 수 있습니다.</p>
+      <p><a href="#/orders">비회원 주문 내역</a></p>
     </section>
   )
 }

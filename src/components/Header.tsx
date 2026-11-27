@@ -19,6 +19,7 @@ const menu = [
   ['#/notices', '공지사항'],
   ['#/support', '고객센터'],
   ['#/cart', '장바구니'],
+  ['#/orders', '주문 내역'],
   ['#/account', '계정'],
 ]
 

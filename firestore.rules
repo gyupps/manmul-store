@@ -77,10 +77,50 @@ service cloud.firestore {
           && request.resource.data.updatedAt == request.time;
       }
 
-      // 주문 내역: 주문 기능이 아직 없어 필드 형식은 검사하지 않는다.
-      // 주문 기능을 만들 때 형식 검사를 추가한다.
+      // 가상 주문 기록. 실제 결제의 증명이 아니며 가격은 상품 문서와 대조하지 않는다.
+      // 만들기와 읽기만 허용하고, 만든 뒤에는 고치거나 지울 수 없다.
       match /orders/{orderId} {
-        allow read, create, update, delete: if isOwner();
+        // { productId, name, unitPrice, quantity }
+        // 필드가 정확히 4개이고 아래에서 4개를 모두 읽으므로 다른 필드는 들어올 수 없다.
+        function validItem(item) {
+          return item.size() == 4
+            && item.productId.matches('^[a-z0-9-]{1,100}$')
+            && item.name is string && item.name.size() > 0 && item.name.size() <= 100
+            && item.unitPrice is int && item.unitPrice >= 0 && item.unitPrice <= 100000000
+            && item.quantity is int && item.quantity > 0 && item.quantity < 100;
+        }
+        function validLine(items, i) {
+          return items.size() <= i || validItem(items[i]);
+        }
+        function amount(items, i) {
+          return items.size() > i ? items[i].unitPrice * items[i].quantity : 0;
+        }
+        function count(items, i) {
+          return items.size() > i ? items[i].quantity : 0;
+        }
+        // 규칙에는 반복문이 없어 줄마다 검사한다.
+        // 한 번의 평가 한도(식 1000개) 안에서 확인된 최대가 7줄이다. 늘리면 정상 주문도 거부된다.
+        function validOrder() {
+          let data = request.resource.data;
+          let items = data.items;
+          return data.keys().hasOnly(['items', 'totalQuantity', 'total', 'status', 'source', 'createdAt'])
+            && data.keys().hasAll(['items', 'totalQuantity', 'total', 'status', 'source', 'createdAt'])
+            && items is list && items.size() >= 1 && items.size() <= 7
+            && validLine(items, 0) && validLine(items, 1) && validLine(items, 2) && validLine(items, 3) && validLine(items, 4) && validLine(items, 5) && validLine(items, 6)
+            && data.total is int && data.total ==
+              amount(items, 0) + amount(items, 1) + amount(items, 2) + amount(items, 3) + amount(items, 4) + amount(items, 5) + amount(items, 6)
+            && data.totalQuantity is int && data.totalQuantity ==
+              count(items, 0) + count(items, 1) + count(items, 2) + count(items, 3) + count(items, 4) + count(items, 5) + count(items, 6)
+            && data.status == 'received'
+            && data.source in ['cart', 'buy']
+            && data.createdAt == request.time;
+        }
+
+        allow read: if isOwner();
+        allow create: if isOwner()
+          && request.auth.token.email_verified == true
+          && orderId.matches('^MM-[0-9]{8}-[0-9A-F]{8}$')
+          && validOrder();
       }
     }
   }

@@ -29,7 +29,8 @@ after(() => Promise.all(apps.map(deleteApp)))
 const denied = (promise) => assert.rejects(promise, { code: 'permission-denied' })
 const profile = (email = 'alice@example.com') => ({ email, createdAt: serverTimestamp() })
 const item = (quantity = 2) => ({ quantity, updatedAt: serverTimestamp() })
-const paths = [['users', 'alice'], ['users', 'alice', 'cart', 'star'], ['users', 'alice', 'orders', 'o1']]
+// 주문 규칙은 firestore.orders.rules.test.mjs에서 검사한다.
+const paths = [['users', 'alice'], ['users', 'alice', 'cart', 'star']]
 
 test('본인은 프로필을 만들고 읽고 고치고 지운다', async () => {
   const ref = doc(alice, 'users', 'alice')
@@ -48,19 +49,10 @@ test('본인은 장바구니를 만들고 읽고 고치고 지운다', async () 
   await deleteDoc(ref)
 })
 
-test('본인은 주문 내역을 만들고 읽고 고치고 지운다', async () => {
-  const ref = doc(alice, 'users', 'alice', 'orders', 'o1')
-  await setDoc(ref, { memo: 'a' })
-  await updateDoc(ref, { memo: 'b' })
-  assert.equal((await getDocs(collection(alice, 'users', 'alice', 'orders'))).size, 1)
-  await deleteDoc(ref)
-})
-
 for (const [label, other] of [['다른 계정', bob], ['비로그인', guest]]) {
   test(`${label}은 남의 문서를 읽고 쓰고 지울 수 없다`, async () => {
     await setDoc(doc(alice, ...paths[0]), profile())
     await setDoc(doc(alice, ...paths[1]), item())
-    await setDoc(doc(alice, ...paths[2]), { memo: 'a' })
 
     for (const path of paths) {
       await denied(getDoc(doc(other, ...path)))
@@ -69,11 +61,9 @@ for (const [label, other] of [['다른 계정', bob], ['비로그인', guest]]) 
     }
     await denied(getDocs(collection(other, 'users')))
     await denied(getDocs(collection(other, 'users', 'alice', 'cart')))
-    await denied(getDocs(collection(other, 'users', 'alice', 'orders')))
     // 남의 경로에 새 문서 만들기
     await denied(setDoc(doc(other, 'users', 'carol'), profile('bob@example.com')))
     await denied(setDoc(doc(other, 'users', 'alice', 'cart', 'new'), item()))
-    await denied(setDoc(doc(other, 'users', 'alice', 'orders', 'new'), { memo: 'x' }))
 
     for (const path of paths.toReversed()) await deleteDoc(doc(alice, ...path))
   })
