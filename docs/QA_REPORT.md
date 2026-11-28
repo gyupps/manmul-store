@@ -231,3 +231,7 @@ node -e "const fs=require('node:fs'); for(const name of ['products','reviews','n
 ## 모바일 메뉴 캐시 수정
 
 firebase deploy --only hosting --project manmul-store --non-interactive 성공. 배포 후 GET /, /index.html, /?v=side-menu-2 모두 200, no-store, max-age=0 및 index-ClhWTawn.js 확인. 공개 새 링크에서 Edge 393×852 터치 열기·닫기의 중간 프레임을 검사했다. 패널 X는 -288에서 0으로 이동한 뒤 되돌아갔고 Y는 0, 카테고리 상단은 112px로 유지됐다. 이전 빌드 산출물을 그대로 사용했다. iOS 실기기와 전체 회귀는 미검증.
+
+## 방문 기록 복귀와 모바일 커스텀 주문서
+
+운영 설정으로 npm.cmd run build 통과(500 kB 청크 경고), npm.cmd run lint 통과. Windows WebKit의 iPhone 크기(393×852)에서 이전 배포 → 새 배포 → 뒤로 가기로 구버전 드롭다운을 재현했다. 수정본에서는 같은 순서로 전체 높이 패널이 복구됐다. firebase deploy --only hosting --project manmul-store --non-interactive 후 기본 공개 주소에서 상품·후기·계정·홈·뒤로·앞으로·새로고침 경로에서 너비 288px, 높이 852px, 본문 위치 유지 확인. 예전 진입 파일 두 주소와 현재 CSS의 응답 바이트를 배포본과 비교했다. 모바일 Edge와 로컬 Auth/Firestore에서 주문 입력·재열람·연출 등 집중 검사 41개 통과. 초기 실행에서 예전 테스트의 상품 6개 가정과 과거 규칙으로 실패해 격리된 테스트에서는 현재 상품 7개를 준비하고 작업 폴더의 규칙을 사용했다. 실기기, 전체 회귀 및 운영 회원 주문 생성은 미검증.

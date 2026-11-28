@@ -1,6 +1,9 @@
 {
   "hosting": {
     "public": "dist",
+    "rewrites": [
+      { "source": "/assets/index-*.js", "destination": "/recover-entry.js" }
+    ],
     "headers": [
       {
         "source": "/",

@@ -181,3 +181,7 @@
 ## 모바일 메뉴 캐시 수정
 
 홈과 /index.html의 캐시 정책을 firebase.json에서 no-store로 변경해 Hosting에 배포했다. 기존 탭에는 https://manmul-store.web.app/?v=side-menu-2 를 새로 열면 된다. 실제 아이폰 확인은 사용자 기기에서 남아 있다. 단독 작업, 독립 리뷰 미실시.
+
+## 방문 기록 복귀와 모바일 커스텀 주문서
+
+firebase.json, public/recover-entry.js, public/storefront-navigation.js, src/main.tsx에서 이전 진입 파일을 요청하는 방문 기록을 복구한다. 현재 위치와 해시를 보존한다. src/styles/global.css와 src/pages/CheckoutPage.tsx에 있던 사양서 검은 테마를 배포본에 포함했다. 공개 홈에서 다른 페이지를 거쳐 돌아오는 경로는 확인했다. 실제 아이폰에서의 최종 확인은 남아 있다. 단독 수행, 독립 리뷰 미실시.

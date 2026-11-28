@@ -268,19 +268,22 @@ code { overflow-wrap: anywhere; }
 fieldset.law-sheet { min-width: 0; }
 .law-sheet legend { padding: 0 4px; font-size: 1rem; font-weight: 700; }
 .law-field { display: grid; grid-template-columns: 6rem minmax(0, 8rem) auto; gap: 4px 8px; align-items: center; padding-block: 4px; }
-.law-field input { width: 100%; font-size: 1rem; }
-.law-field input[aria-invalid='true'] { border-color: var(--accent); }
-.law-field p { grid-column: 2 / -1; margin: 0; color: var(--accent); font-size: 0.8125rem; }
-
+.law-field input { width: 100%; font-size: 1rem; border-color: #686868; }
+.law-field input[aria-invalid='true'] { border-color: #ff7373; }
+.law-field p { grid-column: 2 / -1; margin: 0; color: #ff7373; font-size: 0.8125rem; }
+.custom-checkout .actions .primary:not(:disabled), .custom-checkout .button {
+  color: var(--text); background: var(--bg); border: 1px solid var(--sub);
+}
+.custom-checkout .actions .primary:enabled:hover, .custom-checkout .button:hover { border-color: var(--accent); }
 .law-stage { position: relative; }
 .law-covered { opacity: 0; pointer-events: none; }
 .law-message { position: absolute; inset: 0 0 auto; text-align: center; }
 .law-message p { margin: 0; padding: 40px 16px; }
 .law-toast { position: fixed; inset: 8px 16px auto; z-index: 40; display: flex; justify-content: center; pointer-events: none; }
-.law-toast p { margin: 0; padding: 8px 16px; font-size: 0.8125rem; color: var(--bg); background: var(--text); border-radius: 2px; }
+.law-toast p { margin: 0; padding: 8px 16px; font-size: 0.8125rem; color: var(--text); background: var(--bg); border: 1px solid var(--sub); border-radius: 2px; }
 
 /* 붉은 글자: 먹색 타일을 마스크로 써서 색을 입힌다. */
-.law-panel { --law-red: #a1161c; scroll-margin-top: 8px; }
+.law-panel { --law-red: #ff5458; scroll-margin-top: 8px; }
 .law-panel .alien { color: var(--law-red); }
 .law-paper { position: relative; }
 .law-grow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -345,14 +348,13 @@ fieldset.law-sheet { min-width: 0; }
 @media (prefers-reduced-motion: no-preference) { .language-arrived { animation: language-arrival 2.2s ease-out; } }
 
 /* 배너 원본의 밝은 팔레트. */
-.banner, .law-panel, fieldset.law-sheet {
+.banner {
   color-scheme: light;
   --bg: #faf9f6; --surface: #efede7; --line: #dedbd3;
   --text: #232220; --sub: #66635c; --accent: #6e3b32;
   color: var(--text);
 }
 .law-panel, fieldset.law-sheet { background: var(--bg); }
-.law-panel .price { color: var(--text); }
 .law-sheet legend { background: var(--bg); }
 
 .login-marquee { display: flex; align-items: center; background: #111; color: #fff; height: 32px; }

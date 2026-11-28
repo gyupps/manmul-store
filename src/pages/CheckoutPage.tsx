@@ -18,7 +18,7 @@ export function CheckoutPage({ params }: { params: URLSearchParams }) {
   const buy = params.get('buy')
   const custom = params.get('custom') === '1' && buy === lawOrder.productId
   if (custom && !user) {
-    return <section className="section empty">
+    return <section className="section empty custom-checkout">
       <h1>커스텀 주문</h1>
       <p>회원 로그인 후 이용할 수 있습니다.</p>
       <a className="button" href="#/account">로그인하기</a>
@@ -199,7 +199,7 @@ function Checkout({ owner, buy, quantity, custom }: { owner: Owner; buy: string 
   }
 
   return (
-    <section className="section order">
+    <section className={custom ? 'section order custom-checkout' : 'section order'}>
       <h1>{custom ? '커스텀 주문 확인' : '주문 확인'}</h1>
       {body}
       <p><a href={buy === null ? '#/cart' : `#/product/${buy}`}>{buy === null ? '장바구니로 돌아가기' : '상품으로 돌아가기'}</a></p>

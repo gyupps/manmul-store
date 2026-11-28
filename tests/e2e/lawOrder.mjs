@@ -60,6 +60,7 @@ export async function lawOrderScenarios({ p, main, MEMORY, expect, scenario, log
     await p.type('input[name=quantity]', '3')
     await p.click('main button', '커스텀 주문')
     await p.wait(`!!document.querySelector('#law-spec-0')`, '사양 입력')
+    expect('사양서·제목·입력칸·확정 버튼의 검은 배경', await p.js(`['fieldset.law-sheet', '.law-sheet legend', '#law-spec-0', '.custom-checkout .primary'].every(s => getComputedStyle(document.querySelector(s)).backgroundColor === 'rgb(5, 5, 5)')`), true)
     expect('입력칸 6개, 수량은 이어받음', await p.js(`[...document.querySelectorAll('.law-field input')].map((i) => i.value).join('|')`), '|||||3')
     expect('한국어 단위', await p.js(`[...document.querySelectorAll('.law-field span')].map((s) => s.textContent).join()`), '센티미터,센티미터,그램,초,도,개')
     await p.go(`#/checkout?buy=${MEMORY}&quantity=1&custom=1`)
@@ -132,6 +133,7 @@ export async function lawOrderScenarios({ p, main, MEMORY, expect, scenario, log
     await p.has('접수 완료')
     const top = () => p.js(`Math.round(document.querySelector('.law-sheet').getBoundingClientRect().top + scrollY)`)
     const before = await top()
+    expect('재열람 주문서의 검은 배경', await p.js(`getComputedStyle(document.querySelector('.law-panel')).backgroundColor`), 'rgb(5, 5, 5)')
     expect('건너뛰기 버튼 없음', await p.js(`[...document.querySelectorAll('button')].some((b) => b.textContent.includes('건너뛰'))`), false)
 
     await waitPhase('alien')
