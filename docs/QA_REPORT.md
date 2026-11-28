@@ -227,3 +227,7 @@ node -e "const fs=require('node:fs'); for(const name of ['products','reviews','n
 ## 사이트 메뉴 배포
 
 운영 설정으로 npm.cmd run build 통과(500 kB 청크 경고). 저장소 루트 npm.cmd run lint 통과. Firebase Hosting 배포 후 Edge에서 실제 공개 번들, 1537×865 마우스와 393×852 터치 에뮬레이션에서 메뉴 글자·전체 높이·본문 위치 유지·재클릭 닫기 및 리뷰 이동을 확인했다. 실제 휴대전화 및 전체 회귀는 미검증이다.
+
+## 모바일 메뉴 캐시 수정
+
+firebase deploy --only hosting --project manmul-store --non-interactive 성공. 배포 후 GET /, /index.html, /?v=side-menu-2 모두 200, no-store, max-age=0 및 index-ClhWTawn.js 확인. 공개 새 링크에서 Edge 393×852 터치 열기·닫기의 중간 프레임을 검사했다. 패널 X는 -288에서 0으로 이동한 뒤 되돌아갔고 Y는 0, 카테고리 상단은 112px로 유지됐다. 이전 빌드 산출물을 그대로 사용했다. iOS 실기기와 전체 회귀는 미검증.

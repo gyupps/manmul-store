@@ -177,3 +177,7 @@
 ## 사이트 메뉴 배포
 
 기능 커밋 df3b064를 운영 사이트 https://manmul-store.web.app/ 에 배포했다. 헤더의 ‘메뉴’ 텍스트로 뷰포트 왼쪽 패널을 열고 닫는다. 단독 작업이며 독립 리뷰는 미실시했다.
+
+## 모바일 메뉴 캐시 수정
+
+홈과 /index.html의 캐시 정책을 firebase.json에서 no-store로 변경해 Hosting에 배포했다. 기존 탭에는 https://manmul-store.web.app/?v=side-menu-2 를 새로 열면 된다. 실제 아이폰 확인은 사용자 기기에서 남아 있다. 단독 작업, 독립 리뷰 미실시.
