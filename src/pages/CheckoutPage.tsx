@@ -15,19 +15,16 @@ const showCompleted = (id: string) => window.location.replace(`#/orders/${id}?do
 export function CheckoutPage({ params }: { params: URLSearchParams }) {
   const { ready, user } = useSession()
   if (!ready) return <p className="section empty" role="status">로그인 상태를 확인하는 중입니다.</p>
-  if (user && !user.emailVerified) {
-    return (
-      <section className="section empty">
-        <h1>주문 확인</h1>
-        <p>회원 주문은 이메일 인증을 마친 뒤 할 수 있습니다. 장바구니는 그대로 있습니다.</p>
-        <a className="button" href="#/account">인증하러 가기</a>
-      </section>
-    )
-  }
   const buy = params.get('buy')
-  const quantity = Number(params.get('quantity') ?? '1')
-  // 커스텀 주문은 지정한 상품의 바로 구매에서만 인정한다.
   const custom = params.get('custom') === '1' && buy === lawOrder.productId
+  if (custom && !user) {
+    return <section className="section empty">
+      <h1>커스텀 주문</h1>
+      <p>회원 로그인 후 이용할 수 있습니다.</p>
+      <a className="button" href="#/account">로그인하기</a>
+    </section>
+  }
+  const quantity = Number(params.get('quantity') ?? '1')
   // 계정이나 주문 대상이 바뀌면 처음부터 다시 만든다.
   return <Checkout key={`${user?.uid}|${buy}|${quantity}|${custom}`} owner={user?.uid ?? null} buy={buy} quantity={quantity} custom={custom} />
 }
@@ -35,7 +32,7 @@ export function CheckoutPage({ params }: { params: URLSearchParams }) {
 function Checkout({ owner, buy, quantity, custom }: { owner: Owner; buy: string | null; quantity: number; custom: boolean }) {
   const catalog = useCatalog()
   const cart = useCart()
-  const source: OrderSource = buy === null ? 'cart' : 'buy'
+  const source: OrderSource = custom ? 'custom' : buy === null ? 'cart' : 'buy'
   // 커스텀 주문은 주문 번호를 따로 예약해 일반 바로 구매와 섞이지 않게 한다.
   const key = buy === null ? 'cart' : `${custom ? 'custom' : 'buy'}:${buy}`
   const [checked, setChecked] = useState<'checking' | 'ok' | 'failed'>('checking')

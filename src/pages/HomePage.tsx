@@ -38,7 +38,8 @@ export function HomePage() {
         <aside className="section notice-line" aria-label="최근 공지">
           <strong>공지</strong>
           <span className="notice-title">{notice.title}</span>
-          <time className="sub" dateTime={notice.date}>{notice.date}</time>
+          {notice.date && (notice.sortYear ? <span className="sub">{notice.date}</span> :
+            <time className="sub" dateTime={notice.date}>{notice.date}</time>)}
           <a href="#/notices">더보기</a>
         </aside>
       )}

@@ -7,7 +7,10 @@ import reviewData from './reviews.json'
 
 export const categories: Category[] = categoryData
 export const inquiries: Inquiry[] = inquiryData
-export const notices: Notice[] = noticeData
+const noticeYear = (n: Notice) => n.sortYear ?? Number(n.date?.slice(0, 4) || 0)
+export const notices: Notice[] = [...noticeData].sort((a, b) =>
+  noticeYear(b) - noticeYear(a) || (b.date ?? '').localeCompare(a.date ?? '')
+)
 export const reviews: Review[] = reviewData
 
 export const productName = (product?: Product) => product?.name || '상품명 미등록'

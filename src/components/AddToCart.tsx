@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { addToCart, MAX_QUANTITY, useCart } from '../store/cart'
 import { lawOrder } from '../story/lawOrder'
+import { useSession } from '../store/session'
 
 export function AddToCart({ productId }: { productId: string }) {
   const { ready, error } = useCart()
+  const { user } = useSession()
   const [busy, setBusy] = useState(false)
   const [added, setAdded] = useState(false)
 
@@ -34,7 +36,8 @@ export function AddToCart({ productId }: { productId: string }) {
       </div>
       {productId === lawOrder.productId && (
         <div className="actions">
-          <button type="button" onClick={(event) => checkout(event.currentTarget.form!, { custom: '1' })}>커스텀 주문</button>
+          <button type="button" disabled={!user} onClick={(event) => checkout(event.currentTarget.form!, { custom: '1' })}>커스텀 주문</button>
+          {!user && <a href="#/account">로그인 후 이용</a>}
         </div>
       )}
       <p role="status">{added && <>장바구니에 담았습니다. <a href="#/cart">장바구니 보기</a></>}</p>

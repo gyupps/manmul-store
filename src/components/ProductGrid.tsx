@@ -12,10 +12,10 @@ function ProductCard({ product, rank, note }: { product: Product; rank?: number;
     <a className="card" href={`#/product/${product.id}`} aria-labelledby={rank ? `${rankId} ${nameId}` : nameId} aria-describedby={note ? noteId : undefined}>
       {rank && <span className="rank" id={rankId}>{rank}위</span>}
       <ProductImage src={product.imagePath} />
+      {note && <span className="memory-signal" id={noteId}>{note}</span>}
       <span className="card-name" id={nameId}>{productName(product)}</span>
       <strong><Price product={product} /></strong>
       {product.status && <span className="sub">{product.status}</span>}
-      {note && <span className="sub" id={noteId}>{note}</span>}
     </a>
   )
 }

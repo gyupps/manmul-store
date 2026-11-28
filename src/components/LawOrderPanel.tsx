@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { markShown } from '../store/lawOrderMarks'
+import { markShown, recordLanguage } from '../store/lawOrderMarks'
 import { lawOrder } from '../story/lawOrder'
 import { LawSpecSheet } from './LawSpecSheet'
 
@@ -98,6 +98,9 @@ export function LawOrderPanel({ owner, orderId, quantity, values, mark, play, ch
   }, [phase])
 
   const covered = phase === 'blank' || phase === 'fixed'
+  useEffect(() => {
+    if (phase === 'added' || phase === 'summary') recordLanguage(owner, 'added')
+  }, [owner, phase])
   const growing = phase === 'grow' || phase === 'overflow'
 
   return (

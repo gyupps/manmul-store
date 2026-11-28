@@ -3,6 +3,24 @@
 // 주문마다 키를 따로 두어, 다른 탭이 다른 주문을 기록해도 서로 덮어쓰지 않는다.
 const PREFIX = 'manmul-store:law-order:v1:'
 
+const languageKey = (owner: string | null, event: 'added' | 'read') =>
+  `manmul-store:earth-language:v1:${JSON.stringify(owner)}:${event}`
+
+export function recordLanguage(owner: string | null, event: 'added' | 'read') {
+  try {
+    localStorage.setItem(languageKey(owner, event), '1')
+  } catch { /* 주문 열람은 브라우저 저장 없이도 가능하다. */ }
+}
+
+export function documentLanguage(owner: string | null) {
+  try {
+    if (!localStorage.getItem(languageKey(owner, 'added'))) return null
+    return localStorage.getItem(languageKey(owner, 'read')) ? 'read' : 'new'
+  } catch {
+    return null
+  }
+}
+
 /** new: 아직 보지 않음, seen: 한 번 보여 줌 */
 export type LawMark = 'new' | 'seen'
 

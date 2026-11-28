@@ -1,14 +1,17 @@
 import '../styles/balletReviews.css'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { balletFilms } from '../story/reviewFilms'
 import { ReviewAttachment } from './ReviewAttachment'
 import { reviews } from '../data'
 import { noteReviewSeen, useDejaVu } from '../store/dejaVu'
 import { dejaVu } from '../story/dejaVu'
+import { ReviewOrderSelect } from './ReviewOrder'
+import { orderReviews, type ReviewOrder } from '../data/reviewOrder'
 import { ReviewList } from './ReviewList'
 
 // 공개 상품 상세의 후기 영역. 관리자 미리보기에는 쓰지 않는다.
 export function ProductReviews({ productId }: { productId: string }) {
+  const [order, setOrder] = useState<ReviewOrder>('default')
   const section = useRef<HTMLElement>(null)
   const ballet = productId === balletFilms.productId
   const state = useDejaVu()
@@ -17,7 +20,7 @@ export function ProductReviews({ productId }: { productId: string }) {
 
   // 첫 후기가 절반 이상 화면에 들어오면 본 것으로 한다. 처음부터 보이는 경우도 관찰기가 알려 준다.
   useEffect(() => {
-    const target = section.current?.querySelector('li')
+    const target = section.current?.querySelector(`[data-review-id="${watched}"]`)
     if (!watched || !target) return
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5)) {
@@ -37,7 +40,8 @@ export function ProductReviews({ productId }: { productId: string }) {
     <section className={ballet ? 'section ballet-reviews' : 'section'} ref={section}>
       <h2>상품 리뷰</h2>
       {ballet && <p className="review-warning">{balletFilms.warning}</p>}
-      <ReviewList fullText items={items} note={note} attachment={ballet ? review => {
+      <ReviewOrderSelect value={order} onChange={setOrder} />
+      <ReviewList fullText items={orderReviews(items, order)} note={note} attachment={ballet ? review => {
         const film = balletFilms.recordings.find(item => item.reviewId === review.id)
         return film && <ReviewAttachment item={film} />
       } : undefined} />

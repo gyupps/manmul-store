@@ -3,6 +3,10 @@ import { productName } from '../data'
 import { useCatalog } from '../store/catalog'
 import type { Review } from '../types'
 import type { ReactNode } from 'react'
+import { ScarfPhoto } from './ScarfPhoto'
+import { ScarfReply } from './ScarfReply'
+
+import { authorKey } from '../data/reviewOrder'
 
 interface Props {
   items: Review[]
@@ -18,18 +22,21 @@ export function ReviewList({ items, fullText = false, note, attachment }: Props)
   return (
     <ul className="reviews">
       {items.map((review) => (
-        <li key={review.id}>
-          <a href={`#/product/${review.productId}`}>
+        <li key={review.id} data-review-id={review.id}>
+          {review.archivedName ? <span>{review.archivedName}</span> : <a href={`#/product/${review.productId}`}>
             {productName(products.find((product) => product.id === review.productId))}
-          </a>
+          </a>}
+          {review.title && <h3>{review.title}</h3>}
           <p>
             <span aria-hidden="true">{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)} {review.rating}.0</span>
             <span className="visually-hidden">별점 5점 만점에 {review.rating}점</span>
           </p>
-          <p className={fullText ? 'manuscript' : 'review-body'}>{review.body}</p>
+          {review.verified && <small>구매 인증</small>}
+          {review.id === 'scarf-photo' && <ScarfPhoto />}
+          {review.body && <p className={fullText ? 'manuscript' : 'review-body'}>{review.body}</p>}
           {attachment?.(review)}
-          <p className="sub">{review.displayName}{review.date && <> · <time dateTime={review.date}>{review.date}</time></>}{note?.reviewId === review.id && <> · <span className="memory-signal">{note.text}</span></>}</p>
-          {review.replies?.map((reply, index) => (
+          <p className="sub"><a href={'#/reviews/by/' + authorKey(review)}>{review.authorId && <img className="review-avatar" src="/images/story/thread-avatar.svg" alt="" />}{review.displayName}</a>{review.date && <> · <time dateTime={review.date}>{review.date}</time></>}{note?.reviewId === review.id && <> · <span className="memory-signal">{note.text}</span></>}</p>
+          {review.replies?.map((reply, index) => review.id === 'scarf-wait' ? <ScarfReply key={index} text={reply.body} label={reply.by} /> : (
             <p className="review-reply" key={index}>
               <span aria-hidden="true">ㄴ </span><strong>{reply.by ?? brand.nameKo}</strong>: {reply.body}
             </p>

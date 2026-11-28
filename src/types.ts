@@ -30,8 +30,12 @@ export interface Review {
   id: string
   productId: string
   displayName: string
+  authorId?: string
+  archivedName?: string
+  title?: string
+  verified?: boolean
   rating: number
-  date?: string
+  date: string
   body: string
   /** 후기에 달린 답글. by가 없으면 만물상점 */
   replies?: { by?: string; body: string }[]
@@ -40,18 +44,23 @@ export interface Review {
 export interface Notice {
   id: string
   title: string
-  date: string
+  date?: string
+  sortYear?: number
   body: string
 }
 
 export interface Inquiry {
   id: string
+  authorId?: string
+  reviewId?: string
+  date?: string
   featured?: boolean
   productId?: string
   title?: string
   type?: string
   displayName?: string
   answerBy?: string
+  collection?: { quantity: string; refund: string; pickup: string; packaging: string }
   question: string
   answer: string
 }

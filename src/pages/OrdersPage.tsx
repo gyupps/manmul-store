@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { LawOrderPanel } from '../components/LawOrderPanel'
+import { makingLog, scarfId } from '../story/scarf'
 import { OrderLines } from '../components/OrderLines'
 import { formatPrice } from '../data'
-import { lawRecord } from '../store/lawOrderMarks'
+import { documentLanguage, lawRecord, recordLanguage } from '../store/lawOrderMarks'
 import { getOrder, listOrders, type Order, type Owner } from '../store/orders'
 import { lawOrder } from '../story/lawOrder'
 import { paymentMessage } from '../story/payment'
@@ -19,7 +20,7 @@ export function OrdersPage({ id, done }: { id: string | null; done: boolean }) {
   const key = `${owner}|${id}`
   const note = !user
     ? '이 브라우저에 저장된 비회원 주문입니다.'
-    : `${user.email} 계정의 주문입니다.${user.emailVerified ? '' : ' 새 주문은 이메일 인증 뒤에 할 수 있습니다.'}`
+    : `${user.email} 계정의 주문입니다.`
   return (
     <section className="section order">
       <h1>{id ? '주문 상세' : '주문 내역'}</h1>
@@ -84,7 +85,16 @@ function List({ owner }: { owner: Owner }) {
   )
 }
 
+function DocumentLanguage({ owner }: { owner: Owner }) {
+  const [state] = useState(() => documentLanguage(owner))
+  useEffect(() => {
+    if (state === 'new') recordLanguage(owner, 'read')
+  }, [owner, state])
+  return state && <div><dt>문서 언어</dt><dd className={state === 'new' ? 'language-arrived' : undefined}>지구</dd></div>
+}
+
 function Detail({ owner, id, done }: { owner: Owner; id: string; done: boolean }) {
+  const [openedAt] = useState(() => Date.now())
   const { result, retry } = useLoad<Order | null>(() => getOrder(owner, id))
   if (result === 'failed') return <Failed retry={retry} />
   if (!result) return loading
@@ -97,19 +107,23 @@ function Detail({ owner, id, done }: { owner: Owner; id: string; done: boolean }
       </div>
     )
   }
+  const custom = order.items.find((line) => line.productId === lawOrder.productId)
+  const record = custom ? lawRecord(owner, order.id) : null
   const details = (
     <>
       <dl className="specs">
         <div><dt>주문번호</dt><dd>{order.id}</dd></div>
         <div><dt>주문 시각</dt><dd>{when(order.createdAt)}</dd></div>
+        {!done && !record && order.source !== 'custom' && <DocumentLanguage owner={owner} />}
         <div><dt>상태</dt><dd>{STATUS[order.status]}</dd></div>
       </dl>
       <OrderLines lines={order.items} />
+      {order.items.some(line => line.productId === scarfId) && <section><h2>하얀 머플러 · 제작 현황</h2>
+        <ol className="making-log">{makingLog(order.createdAt, openedAt).map(step => <li key={step.label}>
+          <strong>{step.label}</strong> · {new Date(step.time).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })} {step.completed ? '작업 기록' : '예정'}
+        </li>)}</ol></section>}
     </>
   )
-  const custom = order.items.find((line) => line.productId === lawOrder.productId)
-
-  const record = custom ? lawRecord(owner, order.id) : null
 
   return (
     <>

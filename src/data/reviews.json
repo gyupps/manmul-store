@@ -28,6 +28,7 @@
     "productId": "mini-glow-star-stickers",
     "displayName": "주말정리",
     "rating": 5,
+    "date": "2026-10-14",
     "body": "배송 빠르고 수량도 24개 맞게 왔어요. 생각보다 작아서 처음엔 아쉬웠는데 침대 위쪽에 모아서 붙이니까 예쁘네요. 포장도 구겨진 데 없이 잘 왔습니다."
   },
   {
@@ -35,6 +36,7 @@
     "productId": "mini-glow-star-stickers",
     "displayName": "연두두부간장",
     "rating": 4,
+    "date": "2026-10-29",
     "body": "노란빛인 줄 알았는데 불 끄면 연두색에 가까워요. 밝기가 세지 않아서 마음에 듭니다. 벽면에 붙였는데 접착력도 괜찮아요. 색상 참고하시라고 후기 남겨요."
   },
   {
@@ -42,6 +44,7 @@
     "productId": "mini-glow-star-stickers",
     "displayName": "종이배",
     "rating": 3,
+    "date": "2026-11-09",
     "body": "한 개를 떼었는데 그 아래에서 소리가 나더라고요. 처음에는 접착면에서 나는 줄 알았습니다. 원래 자리에 다시 붙이니까 조용해졌어요.\n\n별 하나 옮기는 데 이렇게 시끄러울 줄은 몰랐네요."
   },
   {
@@ -49,6 +52,7 @@
     "productId": "p-331c90a0",
     "displayName": "몸이뜨거워증발하는중",
     "rating": 5,
+    "date": "2026-10-06",
     "body": "진짜 옛날에 먹었던 맛이에요. 먹다가 울었습니다... goat.. 어떻게 이렇게 똑같이 만드시는지 모르겠어요ㅠ"
   },
   {
@@ -56,22 +60,33 @@
     "productId": "p-331c90a0",
     "displayName": "92세지구인",
     "rating": 2,
+    "date": "2026-10-18",
     "body": "돌아가신 어머니가 직접 배달 오셨습니다. 처음엔 너무 좋았는데 저를 보더니 자기가 아는 자식이 아니라고 하네요?",
-    "replies": [{ "body": "해당 메뉴는 고객님과 가장 유사한 평행세계의 가족을 파견하는 서비스입니다. 기억이 일부 다를 수 있습니다." }]
+    "replies": [
+      {
+        "body": "해당 메뉴는 고객님과 가장 유사한 평행세계의 가족을 파견하는 서비스입니다. 기억이 일부 다를 수 있습니다."
+      }
+    ]
   },
   {
     "id": "r12",
     "productId": "p-331c90a0",
     "displayName": "eventHorizon32281",
     "rating": 1,
+    "date": "2026-11-04",
     "body": "저희 집에 오신 분이 자기 세계로 돌아가기를 거부하고 있어요;; 저쪽 세계에서는 제가 사라졌다고 하시는데 어떡하죠?",
-    "replies": [{ "body": "가족 구성원의 개인적인 사정은 매장에서 해결해 드리기 어렵습니다." }]
+    "replies": [
+      {
+        "body": "가족 구성원의 개인적인 사정은 매장에서 해결해 드리기 어렵습니다."
+      }
+    ]
   },
   {
     "id": "r13",
     "productId": "p-331c90a0",
     "displayName": "이영호",
     "rating": 1,
+    "date": "2026-11-19",
     "body": "동생이 저를 볼 때마다 미안하다고 합니다. 저를 다시 살리려면 이쪽 세계의 제가 없어져야 한답니다. 제발 환불해 주세요 부탁드립니다."
   },
   {
@@ -79,6 +94,7 @@
     "productId": "ballerina-music-box",
     "displayName": "6시퇴근",
     "rating": 5,
+    "date": "2026-09-12",
     "body": "나의 가장 소중한 이들과 재회할 수 있었습니다."
   },
   {
@@ -86,6 +102,7 @@
     "productId": "ballerina-music-box",
     "displayName": "만물의영장",
     "rating": 1,
+    "date": "2026-10-03",
     "body": "오르골을 산 뒤로 악몽을 꿔요 환불해주세요",
     "replies": [
       {
@@ -98,6 +115,7 @@
     "productId": "ballerina-music-box",
     "displayName": "J15046252",
     "rating": 4,
+    "date": "2026-10-22",
     "body": "가격 대비 성능 좋은"
   },
   {
@@ -105,6 +123,7 @@
     "productId": "ballerina-music-box",
     "displayName": "똑똑한부엉이",
     "rating": 1,
+    "date": "2026-11-16",
     "body": "밤마다 자꾸 발레리나가 춤을 춰요 불량아닌가요?",
     "replies": [
       {
@@ -117,6 +136,7 @@
     "productId": "laughter-supplement",
     "displayName": "리어왕",
     "rating": 5,
+    "date": "2026-10-11",
     "body": "딸의 심심한 모습을 보니 웃음이 나오는군요"
   },
   {
@@ -124,6 +144,7 @@
     "productId": "laughter-supplement",
     "displayName": "볼프강폰요한",
     "rating": 2,
+    "date": "2026-10-24",
     "body": "웃고 싶지 않습니다. 환불 부탁합니다.",
     "replies": [
       {
@@ -146,6 +167,7 @@
     "productId": "laughter-supplement",
     "displayName": "서릿발발자국",
     "rating": 2,
+    "date": "2026-11-05",
     "body": "입이 찢어진거 같음"
   },
   {
@@ -153,6 +175,95 @@
     "productId": "laughter-supplement",
     "displayName": "화이트페이스",
     "rating": 5,
+    "date": "2026-11-21",
     "body": "알바중인데 큰 도움이 됐습니다! 이젠 마음놓고 웃을 수 있겠어요 그런데 입이 아파요 언제까지 효과가 지속되는건가요?이제그만 아파요이제그만이제그만이제그만이제그만이제그만"
+  },
+  {
+    "id": "house-1",
+    "productId": "weatherstrip",
+    "archivedName": "문풍지",
+    "authorId": "cotton-thread",
+    "displayName": "무명실",
+    "rating": 5,
+    "date": "1972-01-02",
+    "title": "소리가 많이 줄었어요",
+    "body": "밤마다 문 쪽에서 소리가 나서 붙였어요.\n길이가 넉넉해서 아래쪽까지 다 막았습니다.\n이제 가까이 가야 들리는 정도예요."
+  },
+  {
+    "id": "house-2",
+    "productId": "door-handle",
+    "archivedName": "문고리",
+    "authorId": "cotton-thread",
+    "displayName": "무명실",
+    "rating": 5,
+    "date": "1972-01-03",
+    "title": "이제 안 열려요",
+    "body": "분명 닫아놨는데 아침마다 조금씩 열려 있어서 바꿨어요.\n설치하고 며칠 지났는데 아직 잘 닫혀 있습니다.\n진작 바꿀 걸 그랬네요."
+  },
+  {
+    "id": "house-3",
+    "productId": "hand-mirror",
+    "archivedName": "손거울",
+    "authorId": "cotton-thread",
+    "displayName": "무명실",
+    "rating": 5,
+    "date": "1972-01-04",
+    "title": "크기가 적당해요",
+    "body": "문밖을 확인할 때 쓰고 있어요.\n틈으로 넣기 좋고 손잡이가 길어서 편합니다.\n직접 나가보지 않아도 돼서 좋아요."
+  },
+  {
+    "id": "house-4",
+    "productId": "blackout-curtain",
+    "archivedName": "암막커튼",
+    "authorId": "cotton-thread",
+    "displayName": "무명실",
+    "rating": 5,
+    "date": "1972-01-05",
+    "title": "길이 딱 맞아요",
+    "body": "바닥까지 내려오는 걸로 샀어요.\n뒤에 서 있어도 발이 안 보여요.\n숨어 있기 딱 좋은 사이즈입니다."
+  },
+  {
+    "id": "house-final",
+    "productId": "blackout-curtain",
+    "archivedName": "암막커튼",
+    "authorId": "cotton-thread",
+    "displayName": "무명실",
+    "rating": 5,
+    "date": "1972-01-08",
+    "body": "",
+    "verified": true
+  },
+  {
+    "id": "scarf-photo",
+    "displayName": "저녁식탁",
+    "title": "오래 기다린 보람이 있어요",
+    "productId": "white-muffler",
+    "date": "2010-04-12",
+    "rating": 5,
+    "body": "생일에는 못 맞췄지만 어제 드렸어요.\n직접 둘러주고 사진도 찍었습니다.\n이제 좀 편히 잘 수 있을 것 같아요ㅎㅎ\n\n남편도 마음에 들어 하네요."
+  },
+  {
+    "id": "scarf-box",
+    "displayName": "솔바람",
+    "title": "",
+    "productId": "white-muffler",
+    "date": "2014-05-05",
+    "rating": 4,
+    "body": "색도 길이도 사진 그대로예요.\n같이 보내주신 종이를 제가 버려서 다시 문의드렸는데 친절하게 설명해 주셨어요.\n날짜가 아직 남아서 상자에 넣어두었습니다."
+  },
+  {
+    "id": "scarf-wait",
+    "displayName": "은단추",
+    "title": "아직 그대로예요",
+    "productId": "white-muffler",
+    "date": "2017-09-20",
+    "rating": 1,
+    "body": "알려주신 날짜에 맞춰 드렸는데 달라진 게 없어요. 사진 보내드렸으니 확인 부탁드립니다.",
+    "replies": [
+      {
+        "by": "달의여인",
+        "body": "보내주신 사진에서는 받으신 분이 확인되지 않습니다.\n머플러만 촬영하신 사진이 맞는지 확인 부탁드립니다."
+      }
+    ]
   }
 ]

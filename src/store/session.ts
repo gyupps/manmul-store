@@ -9,7 +9,7 @@ export type AdminState = 'checking' | 'yes' | 'no' | 'error'
 
 interface Session {
   ready: boolean
-  user: { uid: string; email: string; emailVerified: boolean } | null
+  user: { uid: string; email: string; emailVerified: boolean; lastSignIn: string } | null
   admin: AdminState
 }
 
@@ -37,7 +37,7 @@ async function apply(user: User | null) {
     update({ ready: true, user: null, admin: 'no' })
     return
   }
-  const info = { uid: user.uid, email: user.email ?? '', emailVerified: user.emailVerified }
+  const info = { uid: user.uid, email: user.email ?? '', emailVerified: user.emailVerified, lastSignIn: user.metadata.lastSignInTime ?? '' }
   const keep = state.user?.uid === info.uid && state.user.emailVerified === info.emailVerified
   update({ ready: true, user: info, admin: keep ? state.admin : info.emailVerified ? 'checking' : 'no' })
   if (!info.emailVerified) return

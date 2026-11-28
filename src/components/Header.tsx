@@ -16,6 +16,7 @@ interface HeaderProps {
 const menu = [
   ['#/', '홈'],
   ['#/products', '전체 상품'],
+  ['#/reviews', '상품 리뷰'],
   ['#/notices', '공지사항'],
   ['#/support', '고객센터'],
   ['#/cart', '장바구니'],
@@ -78,13 +79,14 @@ export function Header({ path, category, query, sort }: HeaderProps) {
           <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>
         ))}
       </nav>
-      <nav className="container categories" aria-label="카테고리">
+      <nav className="container categories" aria-label="상품 탐색">
         <a href={listHref({ q: query, sort })} aria-current={current(isList && !category)}>전체</a>
         {categories.map((item) => (
           <a key={item.id} href={listHref({ category: item.id, q: query, sort })} aria-current={current(isList && category === item.id)}>
             {item.name}
           </a>
         ))}
+        <a className="reviews-nav" href="#/reviews" aria-current={current(path === '/reviews')}>상품 리뷰</a>
       </nav>
     </header>
   )

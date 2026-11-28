@@ -14,7 +14,7 @@ export function SupportPage() {
       <h1>고객센터</h1>
       <section className="section">
         <h2>상점 이용 FAQ</h2>
-        {inquiries.filter((item) => !item.productId).map((item) => (
+        {inquiries.filter((item) => !item.productId && !item.authorId).map((item) => (
           <InquiryEntry key={item.id} item={item} />
         ))}
       </section>
@@ -35,7 +35,8 @@ export function NoticePage() {
       {notices.map((notice) => (
         <details key={notice.id}>
           <summary>
-            {notice.title} <time className="sub" dateTime={notice.date}>{notice.date}</time>
+            {notice.title} {notice.date && (notice.sortYear ? <span className="sub">{notice.date}</span> :
+            <time className="sub" dateTime={notice.date}>{notice.date}</time>)}
           </summary>
           <p>{notice.body}</p>
         </details>

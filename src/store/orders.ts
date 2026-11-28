@@ -23,7 +23,7 @@ export interface OrderLine {
   quantity: number
 }
 
-export type OrderSource = 'cart' | 'buy'
+export type OrderSource = 'cart' | 'buy' | 'custom'
 
 export interface Order {
   id: string
@@ -301,6 +301,7 @@ export async function abandonReservation(owner: Owner, key: string, id: string) 
 export async function placeOrder(request: Request): Promise<Order> {
   const { owner, key, lines } = request
   checkLines(lines)
+  if (request.source === 'custom' && !owner) throw new OrderChanged('커스텀 주문은 회원 로그인 후 이용할 수 있습니다.')
   if (currentOwner() !== owner) throw new OrderChanged('로그인 상태가 바뀌었습니다. 내용을 다시 확인해 주세요.')
   const id = await reserveId(owner, key, request.signature)
   await request.onReserved?.(id)
