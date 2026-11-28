@@ -114,3 +114,7 @@ DONE · 하얀 머플러 상품·제작 현황, 후기 사진 전환, 전체 리
 - DONE · 물리법칙 사양서의 다섯 항목과 수량 직접 입력, 붉은 문자 증식·화면 전체 확산, 건너뛰기 제거.
 - DONE · Firebase Hosting 공개 폴더 dist 설정 및 실제 프로젝트 환경으로 로컬 배포본 빌드.
 - DONE · Firebase Hosting 공개 주소 https://manmul-store.web.app 에서 현재 빌드 제공 확인.
+
+## 사이트 메뉴 배포
+
+DONE · PC·모바일 공통 전체 높이 메뉴를 Firebase Hosting에 공개했다.

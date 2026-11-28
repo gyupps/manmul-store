@@ -173,3 +173,7 @@
 - 새 사양은 같은 브라우저에서 주문별로 저장한다. 충돌 시 기존 번호에 다른 사양을 덮어쓰지 않도록 IndexedDB 예약에 수량과 사양 서명을 함께 저장한다. 기존 주문은 접수 당시 기본값을 표시한다.
 - Hosting 준비는 Coordinator 단독 수행. firebase.json의 hosting.public은 dist이며 상품 시안 PNG는 Hosting 업로드에서 제외한다. 다음 단계는 사용자 승인 후 Hosting만 배포하고 공개 URL을 확인하는 것이다.
 - Hosting 공개 완료. manmul-store.web.app에서 로컬 dist와 동일한 index.html 및 상품 탐색 확인. 실제 휴대전화 데이터망 확인은 사용자 환경에서 가능하다.
+
+## 사이트 메뉴 배포
+
+기능 커밋 df3b064를 운영 사이트 https://manmul-store.web.app/ 에 배포했다. 헤더의 ‘메뉴’ 텍스트로 뷰포트 왼쪽 패널을 열고 닫는다. 단독 작업이며 독립 리뷰는 미실시했다.

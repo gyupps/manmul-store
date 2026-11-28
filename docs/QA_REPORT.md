@@ -223,3 +223,7 @@ node -e "const fs=require('node:fs'); for(const name of ['products','reviews','n
 - 필터 없는 전체 화면 회귀 276/276 통과(실패 0). 실제 휴대전화와 스크린리더는 미검증.
 - Hosting 준비: production 환경의 Firebase 프로젝트 ID와 .firebaserc 기본 대상 일치, 에뮬레이터 비활성 확인. npm.cmd run build 성공, 메인 JS 514.12 kB 크기 경고. 공개 주소 검증과 독립 리뷰는 미실시.
 - 공개 URL HTTPS 200, index.html과 로컬 빌드 일치. 새 Edge 비회원 프로필로 상품 목록 7개, 상품 이미지 7개(이미지 응답), 로그인 폼과 커스텀 주문 입력 6개 확인. 실제 계정 로그인·주문 제출 및 휴대전화 데이터망 미검증. 단독 확인, 독립 리뷰 미실시.
+
+## 사이트 메뉴 배포
+
+운영 설정으로 npm.cmd run build 통과(500 kB 청크 경고). 저장소 루트 npm.cmd run lint 통과. Firebase Hosting 배포 후 Edge에서 실제 공개 번들, 1537×865 마우스와 393×852 터치 에뮬레이션에서 메뉴 글자·전체 높이·본문 위치 유지·재클릭 닫기 및 리뷰 이동을 확인했다. 실제 휴대전화 및 전체 회귀는 미검증이다.
