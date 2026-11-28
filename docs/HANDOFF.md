@@ -2,6 +2,8 @@
 
 ## 하얀 머플러와 상품 리뷰
 
+`089ef60`을 manmul-store Firebase Hosting에 배포했다. 운영 Firestore에 products/white-muffler 한 건을 99,999원으로 생성했고 공개 상세 주소는 https://manmul-store.web.app/#/product/white-muffler 이다.
+
 하얀 머플러와 리뷰 디렉터리의 운영 배포본을 준비했다. 공개 상품 ID는 white-muffler, 판매가는 99,999원이다. 사진 후기에서 제작 문의와 답변을 읽고 돌아와 확대하면 봉제인형이 사라지고 의자와 머플러만 남는다. 기존 공개본에 이번 화면과 데이터 변경을 더해 빌드했다.
 
 ## 발레리나 오르골 후기 재생
