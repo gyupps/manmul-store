@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { brand } from '../brand'
 import { categories } from '../data'
 import { listHref } from '../router'
@@ -26,6 +26,23 @@ const menu = [
 
 export function Header({ path, category, query, sort }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!menuOpen) return
+    const desktop = window.matchMedia('(min-width: 768px)')
+    const close = () => setMenuOpen(false)
+    desktop.addEventListener('change', close)
+    window.addEventListener('hashchange', close)
+    return () => {
+      desktop.removeEventListener('change', close)
+      window.removeEventListener('hashchange', close)
+    }
+  }, [menuOpen])
+
+  const dismissMenu = () => {
+    setMenuOpen(false)
+    menuButton.current?.focus({ preventScroll: true })
+  }
   const isList = path === '/products'
   const { user, items } = useCart()
   const { status, products } = useCatalog()
@@ -47,17 +64,37 @@ export function Header({ path, category, query, sort }: HeaderProps) {
   const current = (active: boolean) => (active ? 'page' : undefined)
 
   return (
-    <header className="header" onKeyDown={(event) => event.key === 'Escape' && setMenuOpen(false)}>
+    <header className="header">
       <div className="container header-top">
-        <button
-          type="button"
-          className="menu-button"
-          aria-expanded={menuOpen}
-          aria-controls="site-menu"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          메뉴
-        </button>
+        <div className="site-navigation"
+          onBlur={event => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
+          }}
+          onKeyDown={event => {
+            if (menuOpen && event.key === 'Escape') dismissMenu()
+          }}>
+          <button
+            ref={menuButton}
+            type="button"
+            className="menu-button"
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            메뉴
+          </button>
+          {menuOpen && <div className="menu-backdrop" aria-hidden="true" onPointerDown={event => {
+            event.preventDefault()
+            dismissMenu()
+          }} />}
+          <nav id="site-menu" className={menuOpen ? 'site-menu open' : 'site-menu'} inert={!menuOpen} aria-label="전체 메뉴">
+            <div className="site-menu-links">
+              {links.map(([href, label]) => (
+                <a key={href} href={href} aria-current={current(href === '#' + path)} onClick={dismissMenu}>{label}</a>
+              ))}
+            </div>
+          </nav>
+        </div>
         <a className="logo" href="#/">
           {brand.nameKo}
           <small>{brand.nameEn}</small>
@@ -74,11 +111,6 @@ export function Header({ path, category, query, sort }: HeaderProps) {
           <a href="#/cart" aria-current={current(path === '/cart')}>장바구니{count > 0 && ` ${count}`}</a>
         </nav>
       </div>
-      <nav id="site-menu" className={menuOpen ? 'container site-menu open' : 'container site-menu'} aria-label="전체 메뉴">
-        {links.map(([href, label]) => (
-          <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>
-        ))}
-      </nav>
       <nav className="container categories" aria-label="상품 탐색">
         <a href={listHref({ q: query, sort })} aria-current={current(isList && !category)}>전체</a>
         {categories.map((item) => (
