@@ -1,6 +1,3 @@
-.home-section-nav { display: flex; align-items: center; gap: 1.5rem; }
-.home-section-nav button { padding-inline: .25rem; border: 0; background: transparent; font-weight: 650; }
-.home-section-nav button:hover { color: var(--accent); }
 .home-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .home-section-head a, .home-all-reviews { text-underline-offset: .2em; }
 .home-products .card-name, .home-best .card-name { display: block; overflow: visible; }

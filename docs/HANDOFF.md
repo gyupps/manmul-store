@@ -227,3 +227,5 @@ Paseo Code Reviewer가 독립 정적 검토와 재검토를 수행했다. Coordi
 홈에서 BEST 상품은 공개 상품의 bestRank, BEST 리뷰는 src/data/bestReviewIds.json 순서로 진열한다. 카드 상품명·본문·작성자를 누르면 각각 상품 상세·해당 후기·작성자 기록으로 이동한다.
 
 카탈로그 운영 변경은 Hosting과 Firestore 가격 규칙, products/paper-catalog의 price를 함께 반영한다. 판매 수량 99권까지 정확히 합산한다. 문의의 두 명사는 기존 law-script 글리프를 조합해 표시한다.
+
+홈 헤더에는 상품 카테고리를 표시하고 BEST·전체 상품·BEST 리뷰는 본문에서 탐색한다.
