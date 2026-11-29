@@ -405,3 +405,5 @@ firebase deploy --only hosting --project manmul-store --non-interactive 종료 �
 이후 확정된 요약과 상품 정보 전체로 교체했다. npm.cmd run build 통과. 로컬 WebKit 390px에서 Firestore 상품 상세의 요약 및 본문을 원본과 줄바꿈까지 대조했다. 단독 확인, 독립 리뷰 미실시.
 
 1773 레코드 환영 문구 수정 후 로컬 WebKit 390px에서 표시된 본문과 원본이 일치함을 단독 확인했다. 독립 리뷰 미실시.
+
+5711099 배포 검증. npm.cmd run build, npm.cmd run lint -- src, 기존 단위 테스트 24/24 통과. 스테이징된 상품 원고와 사진을 dist와 대조했다. firebase deploy --only hosting --project manmul-store 실행 후 운영 상품을 생성하고 데이터 값을 대조했다. 공개 목록에서 상품 상세로 들어가 배포 JS 경로, 27,999원, 요약, 본문 전문, 사진 로딩을 Edge 1280px와 WebKit 390px에서 확인했다. 페이지 예외 0건. 단독 검증, 독립 리뷰 및 운영 회원 로그인·주문·실기기 검사는 미실시.

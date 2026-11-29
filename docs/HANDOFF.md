@@ -344,3 +344,5 @@ art/price-tag/index.html의 최신 시안은 가격 영역이 보이면 6,900원
 ProductView와 ProductInscription에서 미번역 접속지의 상품별 재진입·새로고침을 처리한다. Price의 정가·할인가 모두 기존 숫자 정보를 유지하며 기존 문자 자산을 사용한다. 1773 레코드는 src/data/products.json, src/data/productImages.json 및 public/images/products/record-1773.jpg에 있다. 내장 이미지 생성 도구로 제작한 상품 사진의 요청은 '검은 음반 한 장, 1773 도장이 찍힌 갈색 종이 슬리브, 자주색 중앙 라벨, 회색 탁자 위에 비친 가는 조명'이다. 로컬 확인 주소는 http://127.0.0.1:5177/?preview-inscription#/product/record-1773 이다. 운영 반영 시에는 Hosting 배포와 관리자 상품 가져오기가 각각 필요하다.
 
 1773 레코드의 요약은 ‘1773년 음반 1매 · 최고의 숙면을 보장합니다.’이며, 상품 정보는 ‘수면에 드셨습니까? 행복의 저편으로 오신 것을 환영합니다.’로 끝난다. 원본과 로컬 상품 문서에 반영했다.
+
+5711099를 manmul-store Hosting에 배포하고 운영 products/record-1773 한 건을 신규 등록했다. 공개 주소는 https://manmul-store.web.app/#/product/record-1773 이다.
