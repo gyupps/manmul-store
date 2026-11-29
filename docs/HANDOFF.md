@@ -348,3 +348,5 @@ ProductView와 ProductInscription에서 미번역 접속지의 상품별 재진�
 5711099를 manmul-store Hosting에 배포하고 운영 products/record-1773 한 건을 신규 등록했다. 공개 주소는 https://manmul-store.web.app/#/product/record-1773 이다.
 
 상품 열람 효과는 src/store/readingHistory.ts에서 공개 상품 ID 여섯 개를 계정별로 집계하고 여섯 번째 상세를 벗어나면 활성화한다. src/components/ReadingLabel.tsx와 StoreGlyphs가 카드·상세·후기 표기를 공유한다. 후기 선택 어휘는 ReviewInk.tsx, 화면 내 단어 순서와 노출 시간은 src/store/useReviewInk.ts에서 조정한다. 일반 계정의 후기 글자는 잠시 뒤 돌아오며 미번역 계정이 본 어휘는 남는다. 진행 상태는 브라우저 localStorage의 manmul:reading:v1: 아래에서 UID별로 분리한다. 비회원은 여섯 상품 연출 대상에서 제외하고 시간 착오 표식만 별도로 보관한다. 기기 간 동기화는 제공하지 않는다. 로컬 에뮬레이터와 5177 개발 서버에서 체험 가능하다.
+
+커스텀 주문 안내는 src/data/notices.json의 custom-order-guide와 src/pages/OrdersPage.tsx에서 관리한다. 내 계정 → 주문 내역 → 주문번호에서 접수 상태가 표시되며 주문한 브라우저에서는 사양서도 보인다. 완료 화면과 실제 목록을 잇는 경로는 tests/e2e/lawOrder.mjs에 포함했다. 일반 주문은 기존 완료 문구를 사용한다.

@@ -185,7 +185,10 @@ export async function lawOrderScenarios({ p, main, MEMORY, expect, scenario, log
     const id = await order(2)
     await sleep(2000)
     expect('완료 화면에는 연출 없음', await effectShown(), false)
-    await p.go('#/orders')
+    expect('커스텀 완료 안내는 주문번호 선택을 안내', (await text()).includes('주문 내역에서 주문번호를 선택해 접수 상태를 확인해 주세요.'), true)
+    await p.click('main a[href="#/orders"]', '주문 내역 확인하기')
+    await p.wait("!!document.querySelector('.order-list')", '주문 내역 목록')
+    expect('목록에서는 연출 없음', await effectShown(), false)
     await p.js(`window.__phases = []; new MutationObserver(() => {
       const now = document.querySelector('.law-panel')?.dataset.phase
       if (now && __phases.at(-1)?.[0] !== now) __phases.push([now, performance.now()])

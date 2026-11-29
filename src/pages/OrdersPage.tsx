@@ -109,6 +109,7 @@ function Detail({ owner, id, done }: { owner: Owner; id: string; done: boolean }
     )
   }
   const custom = order.items.find((line) => line.productId === lawOrder.productId)
+  const customCompleted = done && order.source === 'custom' && !!custom
   const record = custom ? lawRecord(owner, order.id) : null
   const details = (
     <>
@@ -130,14 +131,16 @@ function Detail({ owner, id, done }: { owner: Owner; id: string; done: boolean }
     <>
       {done && <p className="done" role="status">주문이 접수되었습니다.<br />고객님의 소중한 {paymentMaterial(order.id) === '(외계어)로'
         ? <>(<span className="visually-hidden">외계어</span><StoreGlyphs word="payment" />)로</>
-        : paymentMaterial(order.id)} 결제되었습니다.</p>}
+        : paymentMaterial(order.id)} 결제되었습니다.
+        {customCompleted && <><br />주문 내역에서 주문번호를 선택해 접수 상태를 확인해 주세요.</>}
+      </p>}
       {custom && record ? (
         <LawOrderPanel key={String(done)} owner={owner} orderId={order.id} quantity={custom.quantity}
           values={record.values} mark={record.mark} play={!done}>
           {details}
         </LawOrderPanel>
       ) : details}
-      <p><a href="#/orders">주문 내역으로</a></p>
+      <p><a href="#/orders">{customCompleted ? '주문 내역 확인하기' : '주문 내역으로'}</a></p>
     </>
   )
 }
