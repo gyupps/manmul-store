@@ -194,7 +194,7 @@ function ProductForm({ id, product }: { id: string; product?: Product }) {
   }
 
   const save = async (next: Visibility) => {
-    const invalid = validateProduct(input)
+    const invalid = validateProduct(input, id)
     setError(invalid)
     setNotice('')
     if (invalid) return

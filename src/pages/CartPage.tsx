@@ -1,3 +1,4 @@
+import { exactLineAmount } from '../data/money'
 import { CatalogStatus } from '../components/CatalogStatus'
 import { ProductImage } from '../components/ProductImage'
 import { formatPrice, productName } from '../data'
@@ -9,7 +10,7 @@ export function CartPage() {
   const held = heldQuantity(user?.uid)
   const { status, products } = useCatalog()
   const lines = products.filter((product) => items[product.id]).map((product) => ({ product, quantity: items[product.id] }))
-  const total = lines.reduce((sum, { product, quantity }) => sum + (product.price ?? 0) * quantity, 0)
+  const total = lines.reduce((sum, { product, quantity }) => sum + exactLineAmount(product.price ?? 0, quantity), 0n)
   // 담아 둔 뒤 비공개가 된 상품. 저장된 항목은 지우지 않고 알려만 준다.
   const unavailable = Object.keys(items).filter((id) => !products.some((product) => product.id === id))
 

@@ -15,8 +15,8 @@ export const reviews: Review[] = reviewData
 
 export const productName = (product?: Product) => product?.name || '상품명 미등록'
 
-export const formatPrice = (price?: number | null) =>
-  typeof price === 'number' ? `${price.toLocaleString('ko-KR')}원` : '가격 미정'
+export const formatPrice = (price?: number | bigint | string | null) =>
+  price == null ? '가격 미정' : `${(typeof price === 'string' ? BigInt(price) : price).toLocaleString('ko-KR')}원`
 
 type RankKey = 'recommendRank' | 'popularRank' | 'bestRank'
 

@@ -1,20 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
-import { catalogPlates, plateStatus, type CatalogPlate } from '../data/paperCatalog'
+import { catalogPlates, plateStatus } from '../data/paperCatalog'
 import { catalogPencil, turnCatalogPage, type PencilState } from '../story/catalogPencil'
 import { CatalogPlateImage } from './CatalogPlateImage'
-import { CatalogWord } from './CatalogWord'
 import '../styles/paperCatalog.css'
-
-function PlateTranscript({ plate, marked }: { plate: CatalogPlate; marked: boolean }) {
-  return <section className="catalog-transcript-page">
-    <h4>{plate.folio}면 · {plate.title ?? <CatalogWord />}</h4>
-    <p className="sub">{plate.section} · {plateStatus(plate)}</p>
-    <p>{plate.illustration}</p>
-    <p>{plate.directions.join(' ')}</p>
-    {plate.marginalia.length > 0 && <p><i>{plate.marginalia.join(' ')}</i></p>}
-    {plate.id === 'seed' && marked && <p>{catalogPencil.marks}</p>}
-  </section>
-}
 
 export function PaperCatalogReader() {
   const regionId = useId()
@@ -73,10 +61,6 @@ export function PaperCatalogReader() {
       aria-controls={regionId} onClick={() => { toggleRequested.current = true; setExpanded(!expanded) }}>
       {expanded ? '상품 상세 접기' : '상품 상세 더보기'}
     </button>
-    <details className="catalog-transcript">
-      <summary>카탈로그 텍스트로 보기</summary>
-      {catalogPlates.map(item => <PlateTranscript key={item.id} plate={item} marked={marked} />)}
-    </details>
 
     <dialog className="catalog-dialog" ref={dialog} aria-label="카탈로그 확대 보기"
       onClose={() => opener.current?.focus({ preventScroll: true })}>

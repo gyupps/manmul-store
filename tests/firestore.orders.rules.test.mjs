@@ -70,8 +70,24 @@ test('만든 주문은 본인도 고치거나 지우거나 덮어쓸 수 없다'
   await denied(deleteDoc(existing(buyer)))
 })
 
-test('이메일 미인증 계정은 주문을 만들 수 없다', async () => {
-  await denied(setDoc(newRef(unverified), order()))
+test('카탈로그 99권 합계는 마지막 원까지 일치해야 한다', async () => {
+  const catalog = line({ productId: 'paper-catalog', unitPrice: 2357111317232931, quantity: 99 })
+  const total = String(BigInt(catalog.unitPrice) * 99n)
+  await setDoc(newRef(buyer), order([catalog], { total }))
+  await denied(setDoc(newRef(buyer), order([catalog], { total: Number(total) })))
+  await denied(setDoc(newRef(buyer), order([catalog], { total: String(BigInt(total) - 1n) })))
+  await setDoc(newRef(buyer), order([{ ...catalog, quantity: 1 }]))
+})
+
+test('미인증 회원은 자신의 일반 주문과 물리법칙 단일 커스텀 주문을 만들 수 있다', async () => {
+  await setDoc(newRef(unverified), order())
+  const law = line({ productId: 'undiscovered-law' })
+  await setDoc(newRef(unverified), order([law], { source: 'buy' }))
+  await setDoc(newRef(unverified), order([law], { source: 'custom' }))
+  for (const items of [[line()], [law, line()]]) {
+    await denied(setDoc(newRef(unverified), order(items, { source: 'custom' })))
+  }
+  for (const db of [guest, other]) await denied(setDoc(newRef(db), order([law], { source: 'custom' })))
 })
 
 for (const [label, db] of [['다른 회원', other], ['비로그인', guest]]) {

@@ -1,3 +1,4 @@
+import { exactLineAmount } from '../data/money'
 import { formatPrice } from '../data'
 import { totals, type OrderLine } from '../store/orders'
 import { useCatalog } from '../store/catalog'
@@ -15,7 +16,7 @@ export function OrderLines({ lines }: { lines: OrderLine[] }) {
               ? <a href={`#/product/${line.productId}`}>{line.name}</a>
               : <span>{line.name}</span>}
             <span className="sub">{formatPrice(line.unitPrice)} × {line.quantity}개</span>
-            <strong>{formatPrice(line.unitPrice * line.quantity)}</strong>
+            <strong>{formatPrice(exactLineAmount(line.unitPrice, line.quantity))}</strong>
           </li>
         ))}
       </ul>

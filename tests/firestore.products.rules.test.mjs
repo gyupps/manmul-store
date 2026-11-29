@@ -128,3 +128,11 @@ test('숨긴 상품은 바로 방문자에게서 사라진다', async () => {
   await denied(getDoc(doc(guest, 'products', 'pub')))
   assert.equal((await getDocs(publicQuery(guest))).size, 0)
 })
+
+
+test('카탈로그 지정가는 해당 상품에만 허용한다', async () => {
+  const price = 2357111317232931
+  await setDoc(doc(admin, 'products', 'paper-catalog'), product({ price }))
+  await denied(setDoc(doc(admin, 'products', 'other-catalog'), product({ price })))
+  await denied(updateDoc(doc(admin, 'products', 'paper-catalog'), { price: price + 1, updatedAt: serverTimestamp() }))
+})

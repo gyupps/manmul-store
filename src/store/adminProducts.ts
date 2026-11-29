@@ -15,12 +15,13 @@ export interface ProductInput {
 const IMAGE_PATH = /^\/images\/[A-Za-z0-9_./-]{1,200}$/
 
 /** 문제가 없으면 빈 문자열 */
-export function validateProduct(input: ProductInput) {
+export function validateProduct(input: ProductInput, id: string) {
   const name = input.name.trim()
   const description = input.description.trim()
   const price = Number(input.price)
   if (!name || name.length > 100) return '상품명을 1~100자로 입력해 주세요.'
-  if (!/^\d+$/.test(input.price.trim()) || price > 100_000_000) return '가격은 0~100,000,000 사이의 정수로 입력해 주세요.'
+  const catalogPrice = id === 'paper-catalog' && price === 2357111317232931
+  if (!/^\d+$/.test(input.price.trim()) || (!catalogPrice && price > 100_000_000)) return '가격은 0~100,000,000 사이의 정수로 입력해 주세요.'
   if (!categories.some((item) => item.id === input.categoryId)) return '분류를 선택해 주세요.'
   if (!description || description.length > 5000) return '설명을 1~5,000자로 입력해 주세요.'
   if (input.imagePath.trim() && !IMAGE_PATH.test(input.imagePath.trim())) {

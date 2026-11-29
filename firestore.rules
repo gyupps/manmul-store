@@ -17,6 +17,11 @@ service cloud.firestore {
     }
 
     // 상품: 방문자는 공개 상품만 읽는다. 목록 조회도 visibility == 'public' 조건이 있어야 한다.
+    function validPrice(id, price) {
+      return price is int && price >= 0
+        && (price <= 100000000 || (id == 'paper-catalog' && price == 2357111317232931));
+    }
+
     match /products/{productId} {
       function validProduct() {
         let data = request.resource.data;
@@ -26,7 +31,7 @@ service cloud.firestore {
           && data.keys().hasAll(['name', 'price', 'categoryId', 'description', 'imagePath', 'visibility',
             'createdAt', 'updatedAt'])
           && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
-          && data.price is int && data.price >= 0 && data.price <= 100000000
+          && validPrice(productId, data.price)
           && data.categoryId is string && data.categoryId.matches('^[a-z0-9-]{1,40}$')
           && data.description is string && data.description.size() >= 1 && data.description.size() <= 5000
           && (data.imagePath == null
@@ -97,7 +102,7 @@ service cloud.firestore {
           return item.size() == 4
             && item.productId.matches('^[a-z0-9-]{1,100}$')
             && item.name is string && item.name.size() > 0 && item.name.size() <= 100
-            && item.unitPrice is int && item.unitPrice >= 0 && item.unitPrice <= 100000000
+            && validPrice(item.productId, item.unitPrice)
             && item.quantity is int && item.quantity > 0 && item.quantity < 100;
         }
         function validLine(items, i) {
@@ -111,6 +116,9 @@ service cloud.firestore {
         }
         // 규칙에는 반복문이 없어 줄마다 검사한다.
         // 한 번의 평가 한도(식 1000개) 안에서 확인된 최대가 7줄이다. 늘리면 정상 주문도 거부된다.
+        function matchesTotal(value, total) {
+          return total <= 9007199254740991 ? (value is int && value == total) : value == string(total);
+        }
         function validOrder() {
           let data = request.resource.data;
           let items = data.items;
@@ -118,18 +126,18 @@ service cloud.firestore {
             && data.keys().hasAll(['items', 'totalQuantity', 'total', 'status', 'source', 'createdAt'])
             && items is list && items.size() >= 1 && items.size() <= 7
             && validLine(items, 0) && validLine(items, 1) && validLine(items, 2) && validLine(items, 3) && validLine(items, 4) && validLine(items, 5) && validLine(items, 6)
-            && data.total is int && data.total ==
-              amount(items, 0) + amount(items, 1) + amount(items, 2) + amount(items, 3) + amount(items, 4) + amount(items, 5) + amount(items, 6)
+            && matchesTotal(data.total,
+              amount(items, 0) + amount(items, 1) + amount(items, 2) + amount(items, 3) + amount(items, 4) + amount(items, 5) + amount(items, 6))
             && data.totalQuantity is int && data.totalQuantity ==
               count(items, 0) + count(items, 1) + count(items, 2) + count(items, 3) + count(items, 4) + count(items, 5) + count(items, 6)
             && data.status == 'received'
-            && data.source in ['cart', 'buy']
+            && (data.source in ['cart', 'buy']
+              || (data.source == 'custom' && items.size() == 1 && items[0].productId == 'undiscovered-law'))
             && data.createdAt == request.time;
         }
 
         allow read: if isOwner();
         allow create: if isOwner()
-          && request.auth.token.email_verified == true
           && orderId.matches('^MM-[0-9]{8}-[0-9A-F]{8}$')
           && validOrder();
       }

@@ -272,3 +272,5 @@ firebase deploy --only hosting --project manmul-store --non-interactive 종료 �
 배포 검증. 최종 인덱스의 빌드·타입 검사와 동일 앱 소스 린트 통과, 단위 테스트 21/21. 주 JS 청크 500kB 경고가 있다. node dist-ssr/verify-review-release.cjs로 Git 트리 db3f40d의 빌드와 공개 https://manmul-store.web.app/ 모두에서 Edge 1360px·터치 WebKit 320px 화면을 검사했다. 후기 세 정렬값에 따른 실제 순서, 키보드 선택·포커스 복귀, 문의·추가 글, 회수·머플러 답변, 삽화 드래그와 별도 본문 복사가 통과했다. 공개 파일 75/75의 SHA-256이 배포본과 일치했다. 전체 E2E 및 실제 휴대전화 미검증.
 
 메인 카드 복원. 로컬 Edge 1360·390px, WebKit 800·320px에서 검은 테두리 한 열 카드, 썸네일 부재, 섹션 메뉴 및 상품·후기·작성자 이동을 확인했다. 모바일 BEST 수동 이동, 터치 가로 스와이프와 세로 스크롤 통과. 실제 iPhone Chrome 미검증.
+
+운영 사전 대조에서 카탈로그 가격 8000원을 확인했다. 활성 Firestore 규칙과 후보 규칙의 차이는 지정가 허용과 안전 정수 범위 밖 합계 검증이다. 에뮬레이터 규칙 검사 31/31. 공개 화면은 배포 후 별도 대조한다.

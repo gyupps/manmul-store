@@ -1,6 +1,7 @@
 // 가상 주문. 비회원은 이 브라우저(localStorage), 회원은 users/{uid}/orders에 저장한다.
 // 실제 결제가 아니며 이 기록을 결제나 유료 권한의 증명으로 쓰지 않는다.
 // 데이터 구조와 허용 범위는 firestore.rules의 validOrder()와 함께 바꾼다.
+import { exactLineAmount, storedAmount } from '../data/money'
 import {
   collection, doc, getDoc, getDocs, orderBy, query, runTransaction, serverTimestamp, type DocumentSnapshot,
 } from 'firebase/firestore/lite'
@@ -29,7 +30,7 @@ export interface Order {
   id: string
   items: OrderLine[]
   totalQuantity: number
-  total: number
+  total: number | string
   status: 'received'
   source: OrderSource
   createdAt: number
@@ -55,7 +56,7 @@ export class OrderConflict extends OrderChanged {
 
 export const totals = (lines: OrderLine[]) => ({
   totalQuantity: lines.reduce((sum, line) => sum + line.quantity, 0),
-  total: lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0),
+  total: storedAmount(lines.reduce((sum, line) => sum + exactLineAmount(line.unitPrice, line.quantity), 0n)),
 })
 
 const CHANGED_PRODUCT = '상품의 가격이나 판매 상태가 바뀌었습니다. 내용을 확인한 뒤 다시 주문해 주세요.'

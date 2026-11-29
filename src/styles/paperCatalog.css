@@ -31,11 +31,6 @@
   .catalog-sheet figcaption button:hover { color: var(--accent); }
 }
 .catalog-bottom-toggle { width: 100%; margin-top: 1rem; }
-.catalog-transcript { border-block: 1px solid var(--line); margin-top: 1.25rem; }
-.catalog-transcript summary { padding: .75rem 0; cursor: pointer; }
-.catalog-transcript-page { border-top: 1px solid var(--line); padding: .75rem 0; }
-.catalog-transcript-page h4, .catalog-transcript-page p { margin: .4rem 0; }
-.catalog-transcript-page svg { vertical-align: middle; max-width: 8em; }
 .catalog-dialog {
   box-sizing: border-box; margin: auto; padding: 0; width: min(100%, 64rem);
   height: min(94vh, 76rem); height: min(94dvh, 76rem); max-width: 100%; max-height: 100%;

@@ -18,6 +18,7 @@ test('종이 카탈로그 한 권만 이전 대상이며 기존 진열 순위에
   assert.equal(products[0].name, '만물상점 종이 카탈로그')
   assert.equal(products[0].imagePath, data('productImages')['paper-catalog'])
   assert.equal(products[0].categoryId, 'tools')
+  assert.equal(products[0].price, 2357111317232931)
   assert.equal(products[0].bestRank, undefined)
 })
 
