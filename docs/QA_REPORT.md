@@ -268,3 +268,5 @@ firebase deploy --only hosting --project manmul-store --non-interactive 종료 �
 서체 개정. node dist-ssr/verify-catalog-type.cjs로 Edge 1360px·터치 WebKit 320px에서 카탈로그 서체 5종 로딩, 필기 경계, 확대 간판을 확인했다. Edge에서 실제 사용자 정의 폰트 사용도 대조했다. npm.cmd run build 및 앱 린트 통과, 카탈로그 단위 테스트 5/5. 실제 휴대전화 미검증.
 
 공통 문의·후기 개정. 로컬 Edge 1360px 및 터치 WebKit 320px에서 세 정렬값과 실제 후기 순서, 열림 위치, Escape·키보드 선택, 전체 및 작성자 화면, 교정구 문의 날짜·원문, 머플러 답변과 스티커 회수 안내를 확인했다. 상세·확대 삽화 드래그 선택은 차단됐고 별도 텍스트는 선택됐다. 다섯 로컬 서체 로딩을 두 엔진에서 확인했다. 실제 iPhone Chrome과 주문 E2E는 이번 검사에 포함하지 않았다.
+
+배포 검증. 최종 인덱스의 빌드·타입 검사와 동일 앱 소스 린트 통과, 단위 테스트 21/21. 주 JS 청크 500kB 경고가 있다. node dist-ssr/verify-review-release.cjs로 Git 트리 db3f40d의 빌드와 공개 https://manmul-store.web.app/ 모두에서 Edge 1360px·터치 WebKit 320px 화면을 검사했다. 후기 세 정렬값에 따른 실제 순서, 키보드 선택·포커스 복귀, 문의·추가 글, 회수·머플러 답변, 삽화 드래그와 별도 본문 복사가 통과했다. 공개 파일 75/75의 SHA-256이 배포본과 일치했다. 전체 E2E 및 실제 휴대전화 미검증.

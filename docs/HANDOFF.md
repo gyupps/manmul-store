@@ -221,3 +221,5 @@ Paseo Code Reviewer가 독립 정적 검토와 재검토를 수행했다. Coordi
 간판과 필기 전용 웹폰트는 상점 파일에서 제공한다. 원문과 기본 텍스트 보기를 보존했다. 서체 비교는 art/paper-catalog/preview/type-samples.png에 있다. 단독 수정이며 독립 리뷰는 진행하지 않았다.
 
 새 상품의 후기와 문의는 ProductReviews, ReviewOrderSelect, InquiryEntry를 재사용한다. 문의의 날짜와 추가 글은 선택 데이터다. 종이 카탈로그 삽화와 확대본은 선택을 막고 텍스트 보기는 복사를 지원한다.
+
+공개 카탈로그 및 후기 화면은 e351a31 기준이다. Code Reviewer가 WebKit의 Escape와 터치 선택 회귀를 재현했고, 수정 후 두 화면 폭에서 선택 순서와 포커스 복귀를 재검토해 배포 차단을 해제했다.
