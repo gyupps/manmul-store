@@ -114,6 +114,14 @@ export function Header({ path, category, query, sort }: HeaderProps) {
           <a href="#/cart" aria-current={current(path === '/cart')}>장바구니{count > 0 && ` ${count}`}</a>
         </nav>
       </div>
+      {path === '/' && <nav className="container home-section-nav" aria-label="메인 섹션">
+        {[['home-best', 'BEST'], ['home-products', '전체 상품'], ['home-reviews', 'BEST 리뷰']].map(([id, label]) =>
+          <button key={id} onClick={() => {
+            const heading = document.getElementById(id)
+            heading?.focus({ preventScroll: true })
+            heading?.scrollIntoView({ block: 'start' })
+          }}>{label}</button>)}
+      </nav>}
       <nav className="container categories" aria-label="상품 탐색">
         <a href={listHref({ q: query, sort })} aria-current={current(isList && !category)}>전체</a>
         {categories.map((item) => (
@@ -121,7 +129,7 @@ export function Header({ path, category, query, sort }: HeaderProps) {
             {item.name}
           </a>
         ))}
-        <a className="reviews-nav" href="#/reviews" aria-current={current(path === '/reviews')}>상품 리뷰</a>
+        {path !== '/' && <a className="reviews-nav" href="#/reviews" aria-current={current(path === '/reviews')}>상품 리뷰</a>}
       </nav>
     </header>
   )

@@ -223,3 +223,5 @@ Paseo Code Reviewer가 독립 정적 검토와 재검토를 수행했다. Coordi
 새 상품의 후기와 문의는 ProductReviews, ReviewOrderSelect, InquiryEntry를 재사용한다. 문의의 날짜와 추가 글은 선택 데이터다. 종이 카탈로그 삽화와 확대본은 선택을 막고 텍스트 보기는 복사를 지원한다.
 
 공개 카탈로그 및 후기 화면은 e351a31 기준이다. Code Reviewer가 WebKit의 Escape와 터치 선택 회귀를 재현했고, 수정 후 두 화면 폭에서 선택 순서와 포커스 복귀를 재검토해 배포 차단을 해제했다.
+
+홈에서 BEST 상품은 공개 상품의 bestRank, BEST 리뷰는 src/data/bestReviewIds.json 순서로 진열한다. 카드 상품명·본문·작성자를 누르면 각각 상품 상세·해당 후기·작성자 기록으로 이동한다.

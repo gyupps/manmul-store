@@ -50,6 +50,14 @@ function App() {
     mainRef.current?.focus({ preventScroll: true })
   }, [path])
 
+  const reviewId = params.get('review')
+  useEffect(() => {
+    if (!reviewId || !product) return
+    const target = mainRef.current?.querySelector<HTMLElement>(`[data-review-id="${CSS.escape(reviewId)}"]`)
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: 'start' })
+  }, [product, reviewId])
+
   const page = () => {
     if (path === '/reviews') return <ReviewPage key={path} />
     if (path.startsWith('/reviews/by/')) return <ReviewPage key={path} author={path.slice('/reviews/by/'.length)} />

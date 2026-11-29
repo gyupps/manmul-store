@@ -1,0 +1,26 @@
+.home-section-nav { display: flex; align-items: center; gap: 1.5rem; }
+.home-section-nav button { padding-inline: .25rem; border: 0; background: transparent; font-weight: 650; }
+.home-section-nav button:hover { color: var(--accent); }
+.home-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.home-section-head a, .home-all-reviews { text-underline-offset: .2em; }
+.home-products .card-name, .home-best .card-name { display: block; overflow: visible; }
+.home-products .card, .home-best .card { overflow-wrap: anywhere; }
+.home-best .grid-best { grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); }
+.rail-controls { display: none; }
+.reviews.home-reviews { grid-template-columns: minmax(0,1fr); }
+.home-review-detail { display: block; margin-top: 8px; text-decoration: none; }
+.home-review-detail:hover { text-decoration: underline; }
+.home-all-reviews { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 767px) {
+  .home-products .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .home-best .grid-best {
+    display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 81%;
+    overflow-x: auto; scroll-snap-type: x mandatory; gap: .875rem; overscroll-behavior-x: contain;
+    padding-block: 3px;
+  }
+  .home-best li { scroll-snap-align: start; }
+  .home-best .card:focus-visible { outline-offset: -2px; }
+  .rail-controls { display: flex; align-items: center; justify-content: end; gap: .75rem; margin-top: .5rem; }
+  .rail-controls span { color: var(--sub); font-variant-numeric: tabular-nums; }
+  .rail-controls button { min-width: 44px; font-size: 1.3rem; }
+}

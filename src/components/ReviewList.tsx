@@ -22,7 +22,7 @@ export function ReviewList({ items, fullText = false, note, attachment }: Props)
   return (
     <ul className="reviews">
       {items.map((review) => (
-        <li key={review.id} data-review-id={review.id}>
+        <li key={review.id} data-review-id={review.id} tabIndex={-1}>
           {review.archivedName ? <span>{review.archivedName}</span> : <a href={`#/product/${review.productId}`}>
             {productName(products.find((product) => product.id === review.productId))}
           </a>}
