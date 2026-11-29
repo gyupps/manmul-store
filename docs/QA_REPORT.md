@@ -397,3 +397,11 @@ firebase deploy --only hosting --project manmul-store --non-interactive 종료 �
 별 스티커 재생 주기: 빌드와 변경 컴포넌트 린트 통과. Edge 1280px 및 WebKit 390px 로컬 미리보기에서 첫 진입·새로고침·목록에서 뒤로 가기마다 plain→noise→settled 확인. 단독 검증, 실기기·독립 리뷰 미실시.
 
 전광판·스티커 배포 후보: 스테이징본으로 npm.cmd run build 통과, 단위 테스트 24/24, Firestore 에뮬레이터 보안 규칙 테스트 32/32. 동일 src 린트 통과. 배포 전 운영 규칙과 이전 커밋의 일치 확인. 이번 릴리스에서 전체 E2E·실기기·운영 회원 주문은 미검증.
+
+전체 상품 미번역 표기·1773 레코드. npm.cmd run build, npm.cmd run lint -- src와 기존 단위 테스트(dejaVu, lawOrder, paperCatalogRecords, payment) 24/24 통과. Edge 1280px와 WebKit 390px에서 로컬 상품 9개 연속 이동 및 새로고침, 원래 가격·할인가 변환, 비회원 레코드 제목·가격·본문과 가로 넘침 검사를 통과했다. 미리보기 옵션 없이 Auth/Firestore 에뮬레이터에서 접속지 네 종류로 로그인해 레코드 사진 로딩 및 untranslated에만 변환되는 것을 확인했다. 단독 검증. 실제 휴대전화·운영 주문·독립 리뷰·배포 미실시.
+
+1773 레코드 결말 문구 수정 후 npm.cmd run build 통과. 로컬 WebKit 390px 상품 상세의 본문 전체를 원본과 대조하고 마지막 문단 분리를 확인했다. 단독 확인, 독립 리뷰 미실시.
+
+이후 확정된 요약과 상품 정보 전체로 교체했다. npm.cmd run build 통과. 로컬 WebKit 390px에서 Firestore 상품 상세의 요약 및 본문을 원본과 줄바꿈까지 대조했다. 단독 확인, 독립 리뷰 미실시.
+
+1773 레코드 환영 문구 수정 후 로컬 WebKit 390px에서 표시된 본문과 원본이 일치함을 단독 확인했다. 독립 리뷰 미실시.

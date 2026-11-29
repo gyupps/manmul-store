@@ -4,7 +4,7 @@ import type { Product } from '../types'
 import { Price } from './Price'
 import { ProductImage } from './ProductImage'
 import { DiscardViewer } from './DiscardViewer'
-import { StickerInscription } from './StickerInscription'
+import { ProductInscription } from './ProductInscription'
 import { useSession } from '../store/session'
 
 // 상세 화면과 관리자 미리보기가 같이 쓴다. 본문은 글자 그대로 표시하며 HTML로 해석하지 않는다.
@@ -20,8 +20,8 @@ export function ProductView({ product, children }: { product: Product; children?
           {children && product.id === 'gods-discard' && <DiscardViewer product={product} />}
         </div>
         <div>
-          {children && owner && product.id === 'mini-glow-star-stickers'
-            ? <StickerInscription key={owner} product={product} />
+          {children && owner
+            ? <ProductInscription key={JSON.stringify([owner, product.id])} product={product} />
             : <><h1>{productName(product)}</h1><p className="price"><Price product={product} /></p></>}
           {product.summary && <p>{product.summary}</p>}
           {children}

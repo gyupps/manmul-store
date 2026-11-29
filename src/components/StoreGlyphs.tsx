@@ -4,8 +4,10 @@ const inscriptions = {
   payment: [1, 13, 4, 10],
 } as const
 
-export function StoreGlyphs({ word }: { word: keyof typeof inscriptions }) {
-  const ids = inscriptions[word]
+type GlyphProps = { word: keyof typeof inscriptions } | { ids: readonly number[] }
+
+export function StoreGlyphs(props: GlyphProps) {
+  const ids = 'ids' in props ? props.ids : inscriptions[props.word]
   return <svg className="store-glyphs" aria-hidden="true" viewBox={`0 0 ${ids.length * 17} 17`}
     style={{ width: `${ids.length * .93}em` }} fill="none" stroke="currentColor" strokeWidth="1.1"
     strokeLinecap="round" strokeLinejoin="round">

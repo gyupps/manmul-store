@@ -1,11 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
-import { productName } from '../data'
+import { formatPrice, productName } from '../data'
 import type { Product } from '../types'
 import { Price } from './Price'
 import { StoreGlyphs } from './StoreGlyphs'
 import '../styles/stickerInscription.css'
 
-export function StickerInscription({ product }: { product: Product }) {
+function encode(text: string) {
+  return Array.from(text.replace(/\s+/g, ''), char => {
+    const code = char.codePointAt(0)!
+    return (code ^ (code >>> 4) ^ (code >>> 8)) & 15
+  })
+}
+
+function renderAmount(amount: Product['price']) {
+  const label = formatPrice(amount)
+  return <span className="inscribed-amount">
+    <span className="sticker-original">{label}</span>
+    {amount === 6900 ? <StoreGlyphs word="price" /> : <StoreGlyphs ids={encode(label)} />}
+  </span>
+}
+
+export function ProductInscription({ product }: { product: Product }) {
   const [phase, setPhase] = useState('plain')
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
@@ -22,10 +37,11 @@ export function StickerInscription({ product }: { product: Product }) {
   }, [])
   return <>
     <h1 ref={heading} className="sticker-reading" data-phase={phase}>
-      <span className="sticker-original">{productName(product)}</span><StoreGlyphs word="sticker" />
+      <span className="sticker-original">{productName(product)}</span>
+      {product.id === 'mini-glow-star-stickers' ? <StoreGlyphs word="sticker" /> : <StoreGlyphs ids={encode(productName(product))} />}
     </h1>
     <p className="price sticker-reading" data-phase={phase}>
-      <span className="sticker-original"><Price product={product} /></span><StoreGlyphs word="price" />
+      <Price product={product} renderAmount={renderAmount} />
     </p>
   </>
 }
