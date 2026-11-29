@@ -120,6 +120,27 @@ const UNAVAILABLE = '지금은 볼 수 없는 상품입니다'
 const adminEmail = 'admin@example.com'
 let productId
 
+await scenario('로그인 전광판', async () => {
+  const tape = '.login-marquee'
+  expect('비회원에게 전광판 숨김', await p.js(`!!document.querySelector('${tape}')`), false)
+  await account(p, 'signup', 'marquee@example.com')
+  await p.wait("!!document.querySelector('.alien-tape')", '가입 직후 외계어')
+  const offset = () => p.js("getComputedStyle(document.querySelector('.login-tape')).transform")
+  const first = await offset()
+  await sleep(350)
+  expect('문구가 이동함', (await offset()) !== first, true)
+  await p.go('#/support')
+  await p.wait("document.querySelector('.login-tape text')?.textContent === 'SBbc 지구에서 로그인하다'", '12초 후 한국어')
+  await p.click('.login-marquee button')
+  await p.reload()
+  expect('닫은 상태 유지', await p.js(`!!document.querySelector('${tape}')`), false)
+  await logout()
+  await account(p, 'login', 'marquee@example.com')
+  await p.wait("!!document.querySelector('.alien-tape')", '재로그인 후 다시 시작')
+  await logout()
+  expect('로그아웃하면 숨김', await p.js(`!!document.querySelector('${tape}')`), false)
+})
+
 await scenario('이메일 인증', async () => {
   await account(p, 'signup', adminEmail)
   await p.has('인증 메일을 보냈습니다')
@@ -162,7 +183,17 @@ await scenario('기존 상품 가져오기', async () => {
   expect('새 상품의 취소선 정가', (await visitorDetail('ballerina-music-box'), await visitor.js(`document.querySelector('.price del')?.textContent`)), '30,139,211원')
   expect('답글 4개 순서대로', (await visitorDetail('laughter-supplement'), await visitor.js(`[...document.querySelectorAll('.review-reply strong')].map((e) => e.textContent).join()`)), '만물상점,볼프강폰요한,만물상점,만물상점')
   await visitorDetail(STAR)
-  expect('문의 연결 유지', await visitor.js(`document.querySelectorAll('main details').length`), 2)
+  expect('문의 연결 유지', await visitor.js(`document.querySelectorAll('main details:not(details details)').length`), 2)
+})
+
+await scenario('스티커 공개 회수 안내', async () => {
+  for (const route of ['#/support', '#/product/' + STAR]) {
+    await visitor.go(route)
+    await visitor.click('summary', '한 장만 반품할 수 있나요?')
+    await visitor.click('summary', '회수 안내 보기')
+    expect(route + ' 운송장', await visitor.js(`[...document.querySelectorAll('.collection-slip[open] dd')].map(e => e.textContent).join('|')`), '1매|처리 완료|해당 지역 일몰|불필요')
+    expect(route + ' 공개 기록 작성자', await visitor.js(`document.querySelector('.collection-slip .sub').textContent`), '종이배 · 공개 문의 기록')
+  }
 })
 
 await scenario('상품 이미지 연결', async () => {
@@ -495,7 +526,7 @@ await orderScenarios({
 
 await dejaVuScenarios({ p, MEMORY, STAR, expect, scenario, logout, account, adminEmail })
 
-await lawOrderScenarios({ p, main, MEMORY, expect, scenario, logout, account, openMailLink, add })
+await lawOrderScenarios({ p, main, MEMORY, expect, scenario, logout, account, openMailLink, add, documents, asConsole })
 
 await closeAll()
 server.close()

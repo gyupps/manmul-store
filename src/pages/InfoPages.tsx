@@ -28,12 +28,12 @@ export function SupportPage() {
   )
 }
 
-export function NoticePage() {
+export function NoticePage({ selectedId }: { selectedId: string | null }) {
   return (
     <section className="section notices">
       <h1>공지사항</h1>
       {notices.map((notice) => (
-        <details key={notice.id}>
+        <details key={notice.id} open={notice.id === selectedId}>
           <summary>
             {notice.title} {notice.date && (notice.sortYear ? <span className="sub">{notice.date}</span> :
             <time className="sub" dateTime={notice.date}>{notice.date}</time>)}

@@ -1,7 +1,7 @@
 // 커스텀 주문 연출 기록과 지정 문구. 실행: node --test tests/lawOrder.test.mjs
 import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
-import { lawRecord, markShown, saveCustomOrder } from '../src/store/lawOrderMarks.ts'
+import { documentLanguage, lawRecord, markShown, recordLanguage, saveCustomOrder } from '../src/store/lawOrderMarks.ts'
 import { lawOrder, parseCount } from '../src/story/lawOrder.ts'
 
 const VALUES = [1, 1000, 7, 8, 9]
@@ -15,6 +15,17 @@ globalThis.localStorage = {
   setItem: (key, value) => { if (full) throw new Error('quota'); data[key] = value },
 }
 beforeEach(() => { data = {}; full = false })
+
+test('문서 언어는 고객별로 해금되며 다른 결말을 봐도 첫 열람 표시를 되돌리지 않는다', () => {
+  recordLanguage(null, 'added')
+  assert.equal(documentLanguage(null), 'new')
+  assert.equal(documentLanguage('alice'), null)
+  recordLanguage(null, 'read')
+  recordLanguage(null, 'added')
+  assert.equal(documentLanguage(null), 'read')
+  recordLanguage('alice', 'added')
+  assert.equal(documentLanguage('alice'), 'new')
+})
 
 test('표시한 주문만 커스텀 주문이며 한 번 본 기록은 되돌아가지 않는다', () => {
   assert.equal(lawMark(null, 'A'), null)

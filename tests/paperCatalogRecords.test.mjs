@@ -36,19 +36,24 @@ test('교정구 문의와 답변, 미답변 추가 문의가 같은 스레드에
   assert.equal(days(fitting.answerDate, post.date), 6)
 })
 
-test('관련 식품 문의는 카탈로그 해당 면과 연결되고 공지는 후속 문의 다음에 게시된다', () => {
+test('관련 식품 문의는 카탈로그 해당 면과 연결되고 환영 공지는 날짜 없이 표시된다', () => {
   assert.equal(weight.catalogWordPage, 31)
   assert.equal(weight.question, '원재료는 신선한가요? 그리고 옷이나 소지품들도 중량에 포함된건가요.')
   assert.equal(weight.answer, '표기 중량에는 의복과 소지품이 포함되지 않습니다.')
   assert.equal(welcome.title, '만물상점에 어서오세요')
-  assert.equal(welcome.body, [
-    '처음 방문하신 고객님께서는 상품 설명과 구매 후기를 함께 확인해 주세요. 판매가 종료된 상품의 후기도 보관하고 있습니다.',
-    '구매 후기는 기본순·오래된순·최신순으로 정렬할 수 있습니다. 추가 후기가 있는 경우 최초 작성 내용과 함께 확인해 주세요.',
-    '종이 카탈로그에는 현재 판매하지 않는 상품이 포함되어 있습니다. 카탈로그에만 수록된 상품은 주문을 도와드리기 어렵습니다.',
-    '사용 그림과 신체 구조가 맞지 않는 상품은 사용 대상이 아닙니다. 그림에 맞추실 필요가 없습니다.',
-    '상품 문의 시에는 상품명이나 해당 페이지를 첨부해 주세요.',
-  ].join('\n\n'))
-  assert.ok(welcome.date > fitting.followUps[0].date)
+  assert.equal(welcome.body, `만물상점은 지금까지 경험하지 못했던 물건을 제공합니다
+
+구매 후기를 보고 다양한 물건을 만나보세요
+
+신체 구조와 맞지 않는 물건은 다른 고객님을 대상으로 제공되는 것입니다
+귀하를 물건에 맞추실 필요가 없습니다
+
+상품에 따라 환불, 교환 빛 반품 조건이 다릅니다
+귀하에게 피해가 발생하더라도 만물상점은 책임지지 않습니다
+반드시 확인하시기 바랍니다
+
+감사합니다`)
+  assert.equal(welcome.date, undefined)
   assert.equal(catalogPlates.find(plate => plate.id === 'ration').folio, weight.catalogWordPage)
 })
 

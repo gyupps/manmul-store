@@ -19,7 +19,7 @@ React + TypeScript + Vite 단일 프런트엔드. 자체 백엔드와 결제는 
 | --- | --- | --- |
 | users/{uid}, cart | 기존과 동일 | 본인만 |
 | users/{uid}/merges/{병합 id} | createdAt | 본인 생성·조회. 수정·삭제 불가 |
-| users/{uid}/orders/{MM-날짜-8자리} | items[{productId, name, unitPrice, quantity}](1~7줄), totalQuantity, total, status(received), source(cart·buy), createdAt | 본인 조회, 이메일 인증한 본인 생성. 수정·삭제 불가 |
+| users/{uid}/orders/{MM-날짜-8자리} | items[{productId, name, unitPrice, quantity}](1~7줄), totalQuantity, total, status(received), source(cart·buy·custom), createdAt | 본인 조회. 일반 주문은 이메일 인증 여부와 관계없이 본인 계정에 생성. custom은 로그인한 본인의 물리법칙 단일 상품 주문에 허용. 수정·삭제 불가 |
 | products/{id} | name, price, categoryId, description, imagePath, visibility(draft·public·hidden), createdAt, updatedAt, 선택: summary, specs, recommendRank, popularRank, bestRank | 공개 상품은 누구나 읽기. 전체 읽기·쓰기는 관리자. 삭제 불가 |
 | config/admin | uid | 해당 본인만 읽기. 콘솔에서만 작성 |
 

@@ -12,7 +12,7 @@ import { useCatalog } from '../store/catalog'
 export function HomePage() {
   const { status, products } = useCatalog()
   const ready = status === 'ready'
-  const notice = notices[0]
+  const notice = notices.find(item => item.id === 'catalog-welcome')
   // 공개 중인 상품의 후기만 대표로 보여 준다.
   const best = rankedProducts(products, 'bestRank', products.length)
   const bestReviews = bestReviewIds.flatMap(id => {
@@ -31,12 +31,12 @@ export function HomePage() {
       </section>
 
       {notice && (
-        <aside className="section notice-line" aria-label="최근 공지">
+        <aside className="section notice-line" aria-label="주요 공지">
           <strong>공지</strong>
-          <span className="notice-title">{notice.title}</span>
+          <a className="notice-title" href={`#/notices?notice=${notice.id}`}>{notice.title}</a>
           {notice.date && (notice.sortYear ? <span className="sub">{notice.date}</span> :
             <time className="sub" dateTime={notice.date}>{notice.date}</time>)}
-          <a href="#/notices">더보기</a>
+          <a href="#/notices">공지 전체보기</a>
         </aside>
       )}
 

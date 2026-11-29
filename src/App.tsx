@@ -69,7 +69,7 @@ function App() {
       case '/': return <HomePage />
       case '/products': return <ListPage params={params} />
       case '/support': return <SupportPage />
-      case '/notices': return <NoticePage />
+      case '/notices': return <NoticePage selectedId={params.get('notice')} />
       case '/cart': return <CartPage />
       case '/account': return <AccountPage />
       case '/checkout': return <CheckoutPage params={params} />
