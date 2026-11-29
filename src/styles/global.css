@@ -378,12 +378,15 @@ fieldset.law-sheet { min-width: 0; }
 
 .login-marquee { display: flex; align-items: center; background: #111; color: #fff; height: 32px; }
 .login-marquee-window { flex: 1; min-width: 0; overflow: hidden; }
-.login-tape { display: block; width: calc(100% + var(--stride)); max-width: none; animation: login-ticker linear infinite; }
-.alien-tape { color: #ff5458; }
+.login-tape { display: block; width: calc(100% + var(--stride)); max-width: none; animation: login-ticker var(--lap) linear infinite; }
+.login-address { filter: drop-shadow(0 0 1px #8fe7df); }
+.login-scan { opacity: 0; animation: login-scan var(--lap) steps(1, end) infinite; }
+@keyframes login-scan { 97% { opacity: 0.85; } 100% { opacity: 0; } }
+.alien-tape { color: #ff5458; filter: drop-shadow(0 0 1px #d94e58); }
 .login-marquee button { flex: 0 0 42px; min-height: 0; height: 32px; padding: 0; border: 0; background: #111; color: white; font: 20px/1 sans-serif; }
 .login-marquee button:focus-visible { outline: 2px solid white; outline-offset: -3px; }
 @keyframes login-ticker { to { transform: translateX(calc(-1 * var(--stride))); } }
-@media (prefers-reduced-motion: reduce) { .login-tape { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .login-tape, .login-scan { animation: none; } }
 
 .review-avatar { width: 24px; height: 24px; margin-right: 6px; border-radius: 50%; vertical-align: middle; }
 .scarf-photo { margin: 1rem 0; }

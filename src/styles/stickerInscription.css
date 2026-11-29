@@ -1,0 +1,16 @@
+.store-glyphs { display: inline-block; height: 1em; max-width: 100%; vertical-align: -.12em; }
+.sticker-reading { position: relative; width: fit-content; max-width: 100%; }
+.sticker-reading .store-glyphs { position: absolute; left: 0; top: 50%; transform: translateY(-50%); opacity: 0; color: #ff646b; filter: drop-shadow(0 0 2px #ef323e) drop-shadow(0 0 5px #dd182a88); }
+.sticker-reading:is([data-phase="translating"],[data-phase="settled"]) .sticker-original { opacity: 0; }
+.sticker-reading:is([data-phase="translating"],[data-phase="settled"]) .store-glyphs { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .sticker-reading:is([data-phase="noise"],[data-phase="translating"])::after {
+    content: ""; position: absolute; pointer-events: none; inset: 14% 0; opacity: .65;
+    background: repeating-linear-gradient(0deg, transparent 0 4px, #ff687d 4px 5px, transparent 5px 9px);
+    mask-image: repeating-linear-gradient(107deg, transparent 0 8px, #000 10px 17px, transparent 20px 29px);
+    animation: sticker-static .18s steps(3,end) infinite alternate;
+  }
+  .sticker-reading:is([data-phase="noise"],[data-phase="translating"]) { animation: sticker-drift .24s steps(1,end) infinite; }
+  @keyframes sticker-static { to { background-position: 0 8px; mask-position: 19px 0; } }
+  @keyframes sticker-drift { 32% { transform: translateX(-1px) skewX(2deg); } 74% { transform: translateX(2px); } }
+}

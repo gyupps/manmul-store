@@ -121,3 +121,17 @@ test('정해 두지 않은 경로는 로그인해도 거부한다', async () => 
     await denied(setDoc(doc(alice, ...path), { a: 1 }))
   }
 })
+
+test('로그인 주소는 본인만 처음 한 번 지정하고 읽을 수 있다', async () => {
+  const path = ['users', 'alice', 'preferences', 'loginAddress']
+  const ref = doc(alice, ...path)
+  await denied(setDoc(ref, { address: 'unknown' }))
+  await denied(setDoc(ref, { address: 'mixed', other: true }))
+  await denied(setDoc(doc(bob, ...path), { address: 'mixed' }))
+  await setDoc(ref, { address: 'untranslated' })
+  assert.equal((await getDoc(ref)).data().address, 'untranslated')
+  await denied(updateDoc(ref, { address: 'earth' }))
+  await denied(deleteDoc(ref))
+  await denied(getDoc(doc(guest, ...path)))
+  await denied(getDoc(doc(bob, ...path)))
+})

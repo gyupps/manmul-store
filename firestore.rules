@@ -71,6 +71,12 @@ service cloud.firestore {
       allow update: if isOwner() && validProfile()
         && request.resource.data.createdAt == resource.data.createdAt;
 
+      match /preferences/loginAddress {
+        allow get: if isOwner();
+        allow create: if isOwner() && request.resource.data.keys().hasOnly(['address'])
+          && request.resource.data.address in ['earth', 'iora', 'mixed', 'untranslated'];
+      }
+
       // 장바구니: 문서 ID는 상품 id, 내용은 { quantity, updatedAt }
       match /cart/{productId} {
         allow read, delete: if isOwner();

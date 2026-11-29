@@ -9,6 +9,7 @@ import { closeAll, launch, pageErrors, sleep } from './browser.mjs'
 import { dejaVuScenarios } from './dejaVu.mjs'
 import { lawOrderScenarios } from './lawOrder.mjs'
 import { orderScenarios } from './orders.mjs'
+import { legacyLoginAddress } from '../../src/story/loginAnnouncement.ts'
 
 const firestore = process.env.FIRESTORE_EMULATOR_HOST
 const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST
@@ -130,13 +131,40 @@ await scenario('로그인 전광판', async () => {
   await sleep(350)
   expect('문구가 이동함', (await offset()) !== first, true)
   await p.go('#/support')
-  await p.wait("document.querySelector('.login-tape text')?.textContent === 'SBbc 지구에서 로그인하다'", '12초 후 한국어')
+  const translated = "document.querySelector('.login-marquee [role=status]')?.textContent"
+  await p.wait("!!document.querySelector('.login-tape:not(.alien-tape) .login-scan')", '12초 후 접속지 표시')
+  const address = await p.js(translated)
+  expect('승인된 주소', ['M31 이오라', 'SBbc 미번역', '미번역 미번역', 'SBbc 지구'].includes(address.replace('에서 로그인하다', '')), true)
+  expect('한 바퀴마다 같은 주기로 주사선 반복', await p.js("getComputedStyle(document.querySelector('.login-scan')).animationDuration === getComputedStyle(document.querySelector('.login-tape')).animationDuration && getComputedStyle(document.querySelector('.login-scan')).animationIterationCount === 'infinite'"), true)
   await p.click('.login-marquee button')
   await p.reload()
   expect('닫은 상태 유지', await p.js(`!!document.querySelector('${tape}')`), false)
   await logout()
   await account(p, 'login', 'marquee@example.com')
   await p.wait("!!document.querySelector('.alien-tape')", '재로그인 후 다시 시작')
+  await p.wait("!!document.querySelector('.login-tape:not(.alien-tape) .login-scan')", '재로그인 후 접속지')
+  expect('같은 계정 주소 유지', await p.js(translated), address)
+  const accounts = await (await fetch(`http://${authHost}/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:lookup`, {
+    method: 'POST', headers: asConsole, body: JSON.stringify({ email: ['marquee@example.com'] }),
+  })).json()
+  const uid = accounts.users[0].localId
+  const ref = `${documents}/users/${uid}/preferences/loginAddress`
+  for (const [key, label, glyphCount] of [
+    ['iora', 'M31 이오라', 0], ['mixed', 'SBbc 미번역', 3], ['untranslated', '미번역 미번역', 6], ['earth', 'SBbc 지구', 0],
+  ]) {
+    const seeded = await fetch(ref, { method: 'PATCH', headers: asConsole, body: JSON.stringify({ fields: { address: { stringValue: key } } }) })
+    if (!seeded.ok) throw new Error('접속지 시나리오 준비 실패')
+    await p.reload()
+    await p.wait(`${translated} === '${label}에서 로그인하다'`, label)
+    expect(label + ' 글리프 수', await p.js("document.querySelectorAll('.login-tape defs > g use').length"), glyphCount)
+  }
+  await fetch(ref, { method: 'DELETE', headers: asConsole })
+  await p.reload()
+  const labels = { earth: 'SBbc 지구', iora: 'M31 이오라', mixed: 'SBbc 미번역', untranslated: '미번역 미번역' }
+  const legacy = labels[await legacyLoginAddress(uid)] + '에서 로그인하다'
+  await p.wait(`${translated} === ${JSON.stringify(legacy)}`, '기존 회원 고정 접속지')
+  await p.reload()
+  await p.wait(`${translated} === ${JSON.stringify(legacy)}`, '다시 열어도 같은 접속지')
   await logout()
   expect('로그아웃하면 숨김', await p.js(`!!document.querySelector('${tape}')`), false)
 })
@@ -372,7 +400,9 @@ await scenario('상품 조회의 로딩·실패 상태', async () => {
   expect('다시 시도로 복구', true, true)
 })
 
-await logout()
+await p.go('#/account')
+await p.wait("!!document.querySelector('main input[name=email]') || [...document.querySelectorAll('main button')].some(b => b.textContent === '로그아웃')", '계정 상태 확인')
+if (await p.js("!!document.querySelector('main .account p') && !document.querySelector('main input[name=email]')")) await logout()
 
 await scenario('일반 회원은 관리 화면을 쓸 수 없음', async () => {
   const email = 'member@example.com'

@@ -332,3 +332,11 @@ Paseo Code Reviewer가 독립 정적 검토와 재검토를 수행했다. Coordi
 현재 작업 기준: 홈 고정 공지는 catalog-welcome이며 본문은 src/data/notices.json의 사용자 원문을 유지한다(‘교환 빛 반품’ 포함). 이 공지만 날짜 없음. Footer.tsx의 ‘상담 회선 · 2–1–2’는 상자를 두드리는 통신 방식의 로컬 시안. 마지막 공개 사진 교체 커밋 ba4d979 이후 홈 공지·상담 회선 변경은 로컬 단계. 진행 중인 결제 관련 변경과 분리한다.
 
 이번 통합 릴리스에는 메인 환영 공지와 상담 회선, 주문번호별 결제 소재, 누적 작업 문서와 테스트를 함께 포함한다. 프로젝트 스킬과 상품 시안·모델·미리보기는 Git에 보관한다. 웹 게시 대상은 firebase.json의 Hosting 설정을 따른다.
+
+접속지는 src/story/loginAnnouncement.ts의 earth, iora, mixed, untranslated를 사용한다. 가입할 때만 users/{uid}/preferences/loginAddress에 저장한다. 문서가 없는 기존 회원은 UID 해시로 4종 중 하나를 고정 배정한다. 기존 주소를 유지하려면 해시 입력 접두사와 배정 목록 순서를 보존한다. 지정받은 본인 계정의 예외 문서만 운영에 등록했다. 공개 화면 적용 시 새 firestore.rules와 Hosting을 함께 배포한다. 주사선은 src/styles/global.css의 login-scan에서 조정한다.
+
+인외 계정 가격표는 시안 단계다. art/price-tag/index.html은 상품 사진과 글리프를 내장하며 앞면을 누르면 6,900원으로 뒤집힌다. 실제 상품 화면 적용은 미정이다.
+
+art/price-tag/index.html의 최신 시안은 가격 영역이 보이면 6,900원 → 주사선과 시각 잡음 → 붉은 글리프 순으로 재생한다. 상품 정보는 아래 별도 섹션이다. 소리와 다시 보기 버튼은 미리보기용이다.
+
+스티커 시안은 별도 디자인을 폐기하고 ProductView의 제목·가격만 변경한다. 접속지 untranslated에 한해 상세 진입·새로고침마다 제목이 보이면 한 번 변환한다. 개발 서버 127.0.0.1의 ?preview-inscription#/product/mini-glow-star-stickers로 확인한다. 화면과 주문 데이터·금액은 기존 상세 로직을 사용한다. 재생·음향 조작 없음. 결제 소재 5종은 시간·안구·성대·첫 기억·외계 문자다.

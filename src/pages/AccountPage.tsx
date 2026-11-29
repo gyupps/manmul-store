@@ -4,7 +4,7 @@ import {
 } from 'firebase/auth'
 import { useState, type FormEvent } from 'react'
 import { auth } from '../firebase'
-import { refreshVerification, useSession } from '../store/session'
+import { refreshVerification, registerLoginAddress, useSession } from '../store/session'
 
 const messages: Record<string, string> = {
   'auth/invalid-credential': '이메일 또는 비밀번호가 맞지 않습니다.',
@@ -99,9 +99,12 @@ export function AccountPage() {
     const password = String(form.get('password'))
     run(async () => {
       if (!signingUp) return signInWithEmailAndPassword(firebaseAuth, email, password)
-      await createUserWithEmailAndPassword(firebaseAuth, email, password)
-      // 메일 발송이 실패해도 가입은 끝났으므로 계정 화면에서 다시 보낼 수 있다.
-      await sendVerification()
+      const { user: member } = await createUserWithEmailAndPassword(firebaseAuth, email, password)
+      const [addressResult, mailResult] = await Promise.allSettled([
+        registerLoginAddress(member.uid), sendVerification(),
+      ])
+      if (addressResult.status === 'rejected') setError('계정은 생성되었습니다. 접속지 저장에 실패하여 기본 주소를 표시합니다.')
+      if (mailResult.status === 'rejected') throw mailResult.reason
     })
   }
 

@@ -6,7 +6,8 @@ import { formatPrice } from '../data'
 import { documentLanguage, lawRecord, recordLanguage } from '../store/lawOrderMarks'
 import { getOrder, listOrders, type Order, type Owner } from '../store/orders'
 import { lawOrder } from '../story/lawOrder'
-import { paymentMessage } from '../story/payment'
+import { paymentMaterial } from '../story/payment'
+import { StoreGlyphs } from '../components/StoreGlyphs'
 import { useSession } from '../store/session'
 
 const when = (time: number) => new Date(time).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })
@@ -127,7 +128,9 @@ function Detail({ owner, id, done }: { owner: Owner; id: string; done: boolean }
 
   return (
     <>
-      {done && <p className="done" role="status">주문이 접수되었습니다.<br />{paymentMessage(order.id)}</p>}
+      {done && <p className="done" role="status">주문이 접수되었습니다.<br />고객님의 소중한 {paymentMaterial(order.id) === '(외계어)로'
+        ? <>(<span className="visually-hidden">외계어</span><StoreGlyphs word="payment" />)로</>
+        : paymentMaterial(order.id)} 결제되었습니다.</p>}
       {custom && record ? (
         <LawOrderPanel key={String(done)} owner={owner} orderId={order.id} quantity={custom.quantity}
           values={record.values} mark={record.mark} play={!done}>
