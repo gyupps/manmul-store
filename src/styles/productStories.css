@@ -1,0 +1,20 @@
+.discard-view { border: 1px solid var(--line); margin-top: .5rem; }
+.discard-view summary { padding-inline: .9rem; font-variant-numeric: tabular-nums; }
+.turn-stage { height: clamp(205px, 32vw, 355px); position: relative; perspective: 900px; background: #040404; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; }
+.turn-stage:active { cursor: grabbing; }
+.turn-board, .turn-front, .turn-back { position: absolute; inset: 0; }
+.turn-board { transform-style: preserve-3d; transform: rotateY(var(--reverse)); }
+.turn-front, .turn-back { display: grid; place-items: center; backface-visibility: hidden; }
+.turn-front { container-type: size; background: radial-gradient(ellipse at 46% 68%, #46433b 0%, #1b1b19 55%, #101111 98%); }
+.turn-front::before { content: ''; position: absolute; top: 68%; width: 49%; height: 12%; border-radius: 50%; background: #080808; filter: blur(10px); }
+.stone-spin { position: relative; width: min(96cqw, 150cqh); aspect-ratio: 3 / 2; background: url('/images/story/discard-stone.webp') var(--stone-x) var(--stone-y) / 900% 800% no-repeat; }
+.turn-back { transform: rotateY(180deg); background: #0c0c0c; }
+.reverse-shop { width: min(85%, 20rem); border: 1px solid #494644; padding: 12px 18px; text-align: start; color: #c5c2bc; transform: scaleX(-1); }
+.reverse-shop p { margin: .3rem 0; }
+.reverse-shop hr { border: 0; border-top: 1px solid #444; }
+.reverse-buy { display: inline-block; position: relative; padding: 3px 16px; background: #d3cec2; color: #1c1b18; }
+.plush-paw { position: absolute; height: 60px; width: auto; max-width: none; top: 55%; right: 0; transform-origin: 50% 5%; transform: rotate(-18deg); pointer-events: none; }
+.reverse-shop small { float: right; font-variant-numeric: tabular-nums; }
+.turn-control { display: flex; align-items: center; gap: .6rem; padding: .3rem .8rem; font-size: .8rem; }
+.turn-control input { min-width: 0; flex: 1; padding: 0; accent-color: var(--accent); }
+.turn-control output { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }

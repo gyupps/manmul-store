@@ -235,3 +235,11 @@ firebase deploy --only hosting --project manmul-store --non-interactive 성공. 
 ## 방문 기록 복귀와 모바일 커스텀 주문서
 
 운영 설정으로 npm.cmd run build 통과(500 kB 청크 경고), npm.cmd run lint 통과. Windows WebKit의 iPhone 크기(393×852)에서 이전 배포 → 새 배포 → 뒤로 가기로 구버전 드롭다운을 재현했다. 수정본에서는 같은 순서로 전체 높이 패널이 복구됐다. firebase deploy --only hosting --project manmul-store --non-interactive 후 기본 공개 주소에서 상품·후기·계정·홈·뒤로·앞으로·새로고침 경로에서 너비 288px, 높이 852px, 본문 위치 유지 확인. 예전 진입 파일 두 주소와 현재 CSS의 응답 바이트를 배포본과 비교했다. 모바일 Edge와 로컬 Auth/Firestore에서 주문 입력·재열람·연출 등 집중 검사 41개 통과. 초기 실행에서 예전 테스트의 상품 6개 가정과 과거 규칙으로 실패해 격리된 테스트에서는 현재 상품 7개를 준비하고 작업 폴더의 규칙을 사용했다. 실기기, 전체 회귀 및 운영 회원 주문 생성은 미검증.
+
+## 공통 기준 3건 구현
+- `npm.cmd run build`, `npm run lint` 성공(경고는 .claude·.agents의 스킬 스크립트). 빌드 결과를 헤드리스 브라우저로 확인: 320/1280px 상세·공지 본문 16px, PC 폭 640px, 가로 넘침 없음, 입력 경계 #686868, 검색·배너 버튼 hover·누름 표시와 크기 불변, 페이지 예외 0. 스크린샷은 1280px 공지와 320px 상세를 눈으로 확인.
+- 미실시: 에뮬레이터 화면 검사, 실제 휴대전화 누름 표시, 200% 확대, 고객센터·리뷰 화면의 눈 확인.
+
+## 공통 UI 독립 리뷰 및 운영 반영
+
+1차 리뷰의 테두리 없는 버튼 hover와 사양 줄높이 1.7을 수정했다. 모바일 WebKit에서 재현한 메뉴 토글 포커스 결함도 수정했다. Code Reviewer가 코드상의 차단 결함이 없으며 CSS가 인덱스와 빌드에 포함되어야 한다고 회신했다. git diff --exit-code 및 git show :src/styles/global.css로 일치 확인. git write-tree로 뽑은 소스에서 npm.cmd run build 통과(500kB 초과 청크 경고), 동일 앱 소스 npm.cmd run lint -- src 통과, node --test tests/lawOrder.test.mjs tests/dejaVu.test.mjs 16/16. 임시 브라우저 검사 check-common-ui.cjs로 1280px Edge·320px WebKit에서 상품·후기·문의·공지 읽기 배치, 가로 넘침, 키보드와 메뉴, 돌 회전, 검색 빈 결과 확인. 데스크톱에서는 버튼 hover·누름·비활성, 조회 로딩·오류·재시도를 추가 확인했다. 고객센터 모바일·리뷰 데스크톱 캡처도 확인했다. 실제 휴대전화와 200% 확대, 전체 E2E, 운영 계정 생성·주문은 미검증.

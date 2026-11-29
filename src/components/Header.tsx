@@ -79,7 +79,10 @@ export function Header({ path, category, query, sort }: HeaderProps) {
             className="menu-button"
             aria-expanded={menuOpen}
             aria-controls="site-menu"
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={event => {
+              event.currentTarget.focus({ preventScroll: true })
+              setMenuOpen(open => !open)
+            }}
           >
             메뉴
           </button>

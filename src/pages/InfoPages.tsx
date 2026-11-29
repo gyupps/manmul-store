@@ -30,7 +30,7 @@ export function SupportPage() {
 
 export function NoticePage() {
   return (
-    <section className="section">
+    <section className="section notices">
       <h1>공지사항</h1>
       {notices.map((notice) => (
         <details key={notice.id}>
@@ -38,7 +38,7 @@ export function NoticePage() {
             {notice.title} {notice.date && (notice.sortYear ? <span className="sub">{notice.date}</span> :
             <time className="sub" dateTime={notice.date}>{notice.date}</time>)}
           </summary>
-          <p>{notice.body}</p>
+          <p className="manuscript">{notice.body}</p>
         </details>
       ))}
     </section>

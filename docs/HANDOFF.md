@@ -185,3 +185,21 @@
 ## 방문 기록 복귀와 모바일 커스텀 주문서
 
 firebase.json, public/recover-entry.js, public/storefront-navigation.js, src/main.tsx에서 이전 진입 파일을 요청하는 방문 기록을 복구한다. 현재 위치와 해시를 보존한다. src/styles/global.css와 src/pages/CheckoutPage.tsx에 있던 사양서 검은 테마를 배포본에 포함했다. 공개 홈에서 다른 페이지를 거쳐 돌아오는 경로는 확인했다. 실제 아이폰에서의 최종 확인은 남아 있다. 단독 수행, 독립 리뷰 미실시.
+
+## UI/UX 공통 기준 정리 (2026-11-29)
+- UI/UX Designer 역할(Claude Code) 단독, 위임·독립 리뷰 없음. 브랜치 `feat/login-marquee`, 다른 작업의 미커밋 변경은 그대로 두었고 커밋하지 않음.
+- 수정: docs/DESIGN_SYSTEM.md, TASKS.md, HANDOFF.md. 코드 변경·화면 검증 없음. 색 대비만 계산.
+- ui-ux-pro-max 스킬 확인(.claude/skills). Python이 없어 검색 스크립트는 미실행.
+- 다음: 사용자 승인 후 Frontend Developer가 공통 기준의 구현 순서대로 진행.
+
+## 공통 기준 승인 (2026-11-29)
+- 사용자가 DESIGN_SYSTEM.md 공통 기준의 읽기 배치(40rem·16px)와 `--control-line` 경계색을 승인. 같은 절의 "[개선] 미승인" 표시는 이 두 항목에는 해당하지 않는다. 코드 미변경.
+
+## 공통 기준 3건 구현
+- Frontend Developer 역할(Claude Code) 단독, 독립 리뷰 미실시. 사용자가 3건 모두 승인. 수정: src/styles/global.css, src/pages/InfoPages.tsx. 커밋하지 않음.
+- `.manuscript` 규칙은 고객센터 문의·리뷰 화면의 긴 글에도 적용된다(답글 제외). 상세 후기를 구분선 목록으로 바꾸는 항목과 `--error` 토큰은 이번 범위가 아니다.
+- 앞의 TASKS ‘(Frontend Developer) 승인 2건 구현’과 hover·누름 결정 대기를 완료 처리.
+
+## 공통 UI 독립 리뷰 및 운영 반영
+
+Paseo Code Reviewer가 독립 정적 검토와 재검토를 수행했다. Coordinator는 테두리 없는 버튼의 hover, 상품 사양의 줄높이, WebKit 메뉴 열기 후 Escape를 수정했다. 이전 검수본의 탭 복귀 처리와 폐기품 360° 뷰어·두 이미지를 포함한다. Hosting만 배포 대상으로 삼았다. 운영 회원 주문과 실제 iPhone Chrome은 이번 검사에서 미검증이다.
