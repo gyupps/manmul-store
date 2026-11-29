@@ -35,13 +35,13 @@ export function CatalogPlateImage({ plate, marked }: { plate: CatalogPlate; mark
           ? <text x={layout.margin} y={layout.titleY} className="catalog-plate-title">{plate.title}</text>
           : <svg x={layout.margin} y="84" width="170" height="42" viewBox="0 0 120 30"><CatalogWord /></svg>}
         <text x="552" y="111" textAnchor="end" className="catalog-stock">{plateStatus(plate)}</text>
-        {store && <text x={layout.sign.x} y={layout.sign.y} fontSize={layout.sign.fontSize} textAnchor="middle">만물상점</text>}
+        {store && <text className="catalog-shop-sign" x={layout.sign.x} y={layout.sign.y} textAnchor="middle">만물상점</text>}
         <text x={layout.margin} y={layout.directionsY} className="catalog-directions">
           {plate.directions.map((line, index) => <tspan key={line} x={layout.margin} dy={index ? layout.directionsLeading : 0}>{line}</tspan>)}
         </text>
         {plate.marginalia.length > 0 && <>
           <path d="M 62 643 Q 116 641 150 642" stroke="#8c7960" strokeWidth=".9" fill="none" />
-          <text x="67" y={layout.noteY} className="catalog-pencil-note" transform="rotate(-2 67 682)">
+          <text x="67" y={layout.noteY} className={`catalog-pencil-note note-${plate.id}`}>
             {plate.marginalia.map((line, index) => <tspan key={line} x="67" dy={index ? layout.noteLeading : 0}>{line}</tspan>)}
           </text>
         </>}

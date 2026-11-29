@@ -1,3 +1,5 @@
+@import './catalogFonts.css';
+
 .paper-catalog { max-width: 46rem; margin-inline: auto; }
 .catalog-heading, .catalog-sheet figcaption, .catalog-viewer-bar {
   display: flex; align-items: center; justify-content: space-between; gap: .5rem;
@@ -10,11 +12,17 @@
 .catalog-pages[data-expanded='false'] .catalog-plate-clip { max-height: clamp(14rem, 68vw, 25rem); }
 .catalog-print { display: block; width: 100%; height: auto; color: #332c22; font-family: Batang, '바탕', 'Songti TC', serif; }
 .catalog-engraving { mix-blend-mode: multiply; }
+.catalog-print, .catalog-print * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .catalog-running-head { font-size: 15px; letter-spacing: 2.2px; font-weight: 600; }
 .catalog-plate-title { font-size: 42px; font-weight: bold; letter-spacing: -1.4px; }
 .catalog-stock { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 15px; }
 .catalog-directions { font-size: 19px; }
-.catalog-pencil-note { font-family: Gungsuh, '궁서', 'AppleMyungjo', cursive; font-size: 20px; fill: #65513e; }
+.catalog-shop-sign { font: 400 24px 'Do Hyeon', sans-serif; letter-spacing: 1.3px; fill: #38291c; }
+.catalog-pencil-note { fill: #574438; font-weight: 400; transform-origin: 67px 682px; }
+.catalog-pencil-note.note-seed { font-family: 'Nanum Pen Script', cursive; font-size: 30px; transform: rotate(-1.5deg); }
+.catalog-pencil-note.note-mouth { font-family: 'Gaegu', cursive; font-size: 26px; transform: rotate(1deg); }
+.catalog-pencil-note.note-throne { font-family: 'Nanum Brush Script', cursive; font-size: 29px; transform: rotate(-1deg); }
+.catalog-pencil-note.note-ration { font-family: 'Hi Melody', cursive; font-size: 28px; transform: rotate(-2.5deg); }
 .catalog-folio { font-size: 15px; font-variant-numeric: tabular-nums; }
 .catalog-sheet figcaption { border-bottom: 1px solid var(--line); padding: .375rem 0; }
 .catalog-sheet figcaption span { color: var(--sub); font-size: .875rem; }

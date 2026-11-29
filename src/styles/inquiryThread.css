@@ -1,4 +1,2 @@
 .thread-subject { display: flex; align-items: center; gap: .75rem; }
-.inquiry-thread { list-style: none; margin: 1rem 0; padding: 0; max-width: 40rem; }
-.inquiry-thread > li { margin: 0; padding: 1rem 0; border-top: 1px solid var(--line); }
-.inquiry-thread .manuscript { overflow-wrap: anywhere; }
+.inquiry-meta { margin-top: 0; }

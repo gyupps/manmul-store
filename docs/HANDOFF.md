@@ -217,3 +217,7 @@ Paseo Code Reviewer가 독립 정적 검토와 재검토를 수행했다. Coordi
 운영 대상은 manmul-store Hosting과 products/paper-catalog 상품 한 건이다. 확인한 카탈로그의 도구 분류와 8,000원을 배포값으로 사용한다. 해당 상품 ID가 이미 사용 중이면 다른 내용을 덮어쓰지 않는다.
 
 공개 주소 https://manmul-store.web.app/#/product/paper-catalog 에서 열람 가능하다. 운영 Firestore에 누락된 products/paper-catalog 한 건을 이름·필드 대조 후 8,000원, 도구, 공개 상태로 등록했다. 배포는 Hosting으로 한정했다.
+
+간판과 필기 전용 웹폰트는 상점 파일에서 제공한다. 원문과 기본 텍스트 보기를 보존했다. 서체 비교는 art/paper-catalog/preview/type-samples.png에 있다. 단독 수정이며 독립 리뷰는 진행하지 않았다.
+
+새 상품의 후기와 문의는 ProductReviews, ReviewOrderSelect, InquiryEntry를 재사용한다. 문의의 날짜와 추가 글은 선택 데이터다. 종이 카탈로그 삽화와 확대본은 선택을 막고 텍스트 보기는 복사를 지원한다.

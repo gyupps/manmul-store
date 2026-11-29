@@ -33,7 +33,7 @@ export function InquiryPage({ id }: { id: string }) {
   if (q.productId && status !== 'ready') return <section className="section"><CatalogStatus status={status} /></section>
   const product = products.find(p => p.id === q.productId)
   if (q.productId && !product) return <NotFoundPage />
-  if (q.answerDate) return <article className="section">
+  if (!q.reviewId) return <article className="section">
     <a href="#/support">고객센터</a><h1>{q.title ?? q.question}</h1>
     {product && <p><a href={'#/product/' + product.id}>{product.name}</a></p>}
     <InquiryThread item={q} />

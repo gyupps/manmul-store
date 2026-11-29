@@ -1,0 +1,14 @@
+.review-order { position: relative; width: max-content; }
+.review-order button { border: 0; background: transparent; text-align: start; }
+.review-order-trigger { padding-inline: .125rem; min-width: 44px; }
+.review-order-trigger span { color: var(--sub); font-size: .75em; }
+.review-order-options {
+  position: absolute; z-index: 2; top: 100%; left: 0;
+  width: max-content; min-width: 100%; border: 1px solid var(--line); background: var(--bg);
+}
+.review-toolbar .review-order-options { left: auto; right: 0; }
+.review-order-options button { display: block; width: 100%; padding-inline: .875rem; }
+.review-order-options button[aria-pressed='true'] { color: var(--accent); font-weight: 700; }
+@media (hover: hover) {
+  .review-order button:hover { text-decoration: underline; text-underline-offset: .2em; }
+}

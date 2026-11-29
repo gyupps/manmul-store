@@ -1,0 +1,244 @@
+/* Fontsource 5.3.0. Original WOFF2 subsets, served with the catalog. */
+
+@font-face {
+  font-family: 'Nanum Pen Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/nanum-pen-script-108-400-normal.woff2') format('woff2');
+  unicode-range: U+b800;
+}
+
+@font-face {
+  font-family: 'Nanum Pen Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/nanum-pen-script-115-400-normal.woff2') format('woff2');
+  unicode-range: U+ba38;
+}
+
+@font-face {
+  font-family: 'Nanum Pen Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/nanum-pen-script-116-400-normal.woff2') format('woff2');
+  unicode-range: U+b984, U+bd88;
+}
+
+@font-face {
+  font-family: 'Nanum Pen Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/nanum-pen-script-118-400-normal.woff2') format('woff2');
+  unicode-range: U+c5b4, U+b2c8, U+c744;
+}
+
+@font-face {
+  font-family: 'Nanum Pen Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/nanum-pen-script-119-400-normal.woff2') format('woff2');
+  unicode-range: U+20, U+c774, U+b2e4;
+}
+
+@font-face {
+  font-family: 'Gaegu';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/gaegu-110-400-normal.woff2') format('woff2');
+  unicode-range: U+ce78;
+}
+
+@font-face {
+  font-family: 'Gaegu';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/gaegu-114-400-normal.woff2') format('woff2');
+  unicode-range: U+cabd, U+d480;
+}
+
+@font-face {
+  font-family: 'Gaegu';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/gaegu-116-400-normal.woff2') format('woff2');
+  unicode-range: U+c5c8;
+}
+
+@font-face {
+  font-family: 'Gaegu';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/gaegu-117-400-normal.woff2') format('woff2');
+  unicode-range: U+b978, U+ad6d, U+b0a8;
+}
+
+@font-face {
+  font-family: 'Gaegu';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/gaegu-118-400-normal.woff2') format('woff2');
+  unicode-range: U+c624, U+c5d0, U+b9cc, U+c790, U+c544, U+b098, U+b97c, U+d55c;
+}
+
+@font-face {
+  font-family: 'Gaegu';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/gaegu-119-400-normal.woff2') format('woff2');
+  unicode-range: U+20, U+c774, U+c0ac, U+b2e4, U+2e;
+}
+
+@font-face {
+  font-family: 'Nanum Brush Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/nanum-brush-script-110-400-normal.woff2') format('woff2');
+  unicode-range: U+d758;
+}
+
+@font-face {
+  font-family: 'Nanum Brush Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/nanum-brush-script-112-400-normal.woff2') format('woff2');
+  unicode-range: U+c989;
+}
+
+@font-face {
+  font-family: 'Nanum Brush Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/nanum-brush-script-114-400-normal.woff2') format('woff2');
+  unicode-range: U+c9f8, U+c654;
+}
+
+@font-face {
+  font-family: 'Nanum Brush Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/nanum-brush-script-116-400-normal.woff2') format('woff2');
+  unicode-range: U+b298, U+b2eb;
+}
+
+@font-face {
+  font-family: 'Nanum Brush Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/nanum-brush-script-117-400-normal.woff2') format('woff2');
+  unicode-range: U+c2dd, U+b0a8, U+d45c;
+}
+
+@font-face {
+  font-family: 'Nanum Brush Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/nanum-brush-script-118-400-normal.woff2') format('woff2');
+  unicode-range: U+c704, U+c5f0, U+c624, U+b3c4, U+bb38, U+c744, U+c73c, U+b77c, U+b294, U+b098;
+}
+
+@font-face {
+  font-family: 'Nanum Brush Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/nanum-brush-script-119-400-normal.woff2') format('woff2');
+  unicode-range: U+20, U+ae30, U+c0ac, U+2e, U+ac00, U+b2e4;
+}
+
+@font-face {
+  font-family: 'Hi Melody';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/hi-melody-114-400-normal.woff2') format('woff2');
+  unicode-range: U+b9db;
+}
+
+@font-face {
+  font-family: 'Hi Melody';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/hi-melody-115-400-normal.woff2') format('woff2');
+  unicode-range: U+ba39, U+c2f6;
+}
+
+@font-face {
+  font-family: 'Hi Melody';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/hi-melody-116-400-normal.woff2') format('woff2');
+  unicode-range: U+d658, U+b610;
+}
+
+@font-face {
+  font-family: 'Hi Melody';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/hi-melody-117-400-normal.woff2') format('woff2');
+  unicode-range: U+c801;
+}
+
+@font-face {
+  font-family: 'Hi Melody';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/hi-melody-118-400-normal.woff2') format('woff2');
+  unicode-range: U+c0c1, U+c5b4, U+c694;
+}
+
+@font-face {
+  font-family: 'Hi Melody';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/hi-melody-119-400-normal.woff2') format('woff2');
+  unicode-range: U+c778, U+20, U+21, U+ace0;
+}
+
+@font-face {
+  font-family: 'Do Hyeon';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/do-hyeon-116-400-normal.woff2') format('woff2');
+  unicode-range: U+c810;
+}
+
+@font-face {
+  font-family: 'Do Hyeon';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/do-hyeon-117-400-normal.woff2') format('woff2');
+  unicode-range: U+bb3c;
+}
+
+@font-face {
+  font-family: 'Do Hyeon';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/catalog/do-hyeon-118-400-normal.woff2') format('woff2');
+  unicode-range: U+b9cc, U+c0c1;
+}
