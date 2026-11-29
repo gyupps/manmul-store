@@ -1,0 +1,14 @@
+// 31면과 상품 문의가 같은 활자판을 참조한다.
+const glyphs = [9, 2, 14, 6, 11, 3]
+
+export function CatalogWord() {
+  return (
+    <svg width="120" height="30" viewBox="0 0 120 30" role="img" aria-label="31면 식품의 품명 표기"
+      fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round">
+      {glyphs.map((id, index) => (
+        <use key={id} href={`/images/story/law-script.svg#g${id}`}
+          transform={`translate(${2 + index * 20} 7) scale(1.25)`} />
+      ))}
+    </svg>
+  )
+}

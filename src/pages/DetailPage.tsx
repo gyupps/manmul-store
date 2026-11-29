@@ -2,6 +2,7 @@ import { AddToCart } from '../components/AddToCart'
 import { CatalogStatus } from '../components/CatalogStatus'
 import { ProductView } from '../components/ProductView'
 import { ProductReviews } from '../components/ProductReviews'
+import { PaperCatalogReader } from '../components/PaperCatalogReader'
 import { InquiryEntry } from '../components/InquiryEntry'
 import { categories, inquiries } from '../data'
 import { backToListHref, listHref } from '../router'
@@ -36,6 +37,7 @@ export function DetailPage({ id }: { id: string }) {
       <ProductView product={product}>
         <AddToCart key={product.id} productId={product.id} />
       </ProductView>
+      {product.id === 'paper-catalog' && <PaperCatalogReader />}
       <ProductReviews key={product.id} productId={product.id} />
       <section className="section">
         <h2>관련 고객센터 문의</h2>

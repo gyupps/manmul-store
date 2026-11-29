@@ -37,6 +37,7 @@ export interface Review {
   rating: number
   date: string
   body: string
+  followUp?: { date: string; body: string }
   /** 후기에 달린 답글. by가 없으면 만물상점 */
   replies?: { by?: string; body: string }[]
 }
@@ -60,6 +61,9 @@ export interface Inquiry {
   type?: string
   displayName?: string
   answerBy?: string
+  answerDate?: string
+  catalogWordPage?: number
+  followUps?: { authorId: string; displayName: string; date: string; body: string }[]
   collection?: { quantity: string; refund: string; pickup: string; packaging: string }
   question: string
   answer: string

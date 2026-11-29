@@ -3,6 +3,7 @@ import { scarfId, markScarfRead } from '../story/scarf'
 import { productName } from '../data'
 import { useCatalog } from '../store/catalog'
 import type { Inquiry } from '../types'
+import { InquiryThread } from './InquiryThread'
 
 export function InquiryEntry({ item, showProduct = true }: { item: Inquiry; showProduct?: boolean }) {
   const { products } = useCatalog()
@@ -11,12 +12,14 @@ export function InquiryEntry({ item, showProduct = true }: { item: Inquiry; show
     <details onToggle={e => { if (item.productId === scarfId && e.currentTarget.open) markScarfRead('question') }}>
       <summary>{item.title ?? item.question}</summary>
       {showProduct && product && <p><a href={`#/product/${product.id}`}>{productName(product)}</a></p>}
+      {item.answerDate ? <InquiryThread item={item} /> : <>
       {item.title && <>
         <p className="sub">{item.type} · {item.displayName}</p>
         <p className="manuscript">{item.question}</p>
       </>}
       <strong>답변{item.answerBy && ` · ${item.answerBy}`}</strong>
       {item.productId === scarfId ? <ScarfReply text={item.answer} /> : <p className="manuscript">{item.answer}</p>}
+      </>}
       {item.collection && (
         <details className="collection-slip">
           <summary>회수 안내 보기</summary>

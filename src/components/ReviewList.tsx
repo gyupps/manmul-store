@@ -36,6 +36,11 @@ export function ReviewList({ items, fullText = false, note, attachment }: Props)
           {review.body && <p className={fullText ? 'manuscript' : 'review-body'}>{review.body}</p>}
           {attachment?.(review)}
           <p className="sub"><a href={'#/reviews/by/' + authorKey(review)}>{review.authorId && <img className="review-avatar" src="/images/story/thread-avatar.svg" alt="" />}{review.displayName}</a>{review.date && <> · <time dateTime={review.date}>{review.date}</time></>}{note?.reviewId === review.id && <> · <span className="memory-signal">{note.text}</span></>}</p>
+          {review.followUp && <section className="review-reply" aria-label="추가 후기">
+            <strong>추가 후기</strong>
+            <p className="sub">{review.displayName} · <time dateTime={review.followUp.date}>{review.followUp.date}</time></p>
+            <p className={fullText ? 'manuscript' : 'review-body'}>{review.followUp.body}</p>
+          </section>}
           {review.replies?.map((reply, index) => review.id === 'scarf-wait' ? <ScarfReply key={index} text={reply.body} label={reply.by} /> : (
             <p className="review-reply" key={index}>
               <span aria-hidden="true">ㄴ </span><strong>{reply.by ?? brand.nameKo}</strong>: {reply.body}

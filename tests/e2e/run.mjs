@@ -19,6 +19,7 @@ const BASE = 'http://127.0.0.1:5199/'
 const PASSWORD = 'test-pass-123'
 const STAR = 'mini-glow-star-stickers'
 const MEMORY = 'tomorrows-memory'
+const seedCount = JSON.parse(readFileSync(new URL('../../src/data/products.json', import.meta.url), 'utf8')).length
 
 const work = mkdtempSync(join(tmpdir(), 'manmul-e2e-'))
 const dist = join(work, 'dist')
@@ -151,10 +152,10 @@ await scenario('관리자 지정', async () => {
 await scenario('기존 상품 가져오기', async () => {
   expect('가져오기 전 방문자 목록 비어 있음', await visitorSees('내일의 기억'), false)
   await p.click('main button', '기존 상품 가져오기')
-  await p.has('6개를 가져왔습니다')
+  await p.has(`${seedCount}개를 가져왔습니다`)
   await p.click('main button', '기존 상품 가져오기')
   await p.has('0개를 가져왔습니다')
-  expect('두 번 실행해도 6개', await productCount(), 6)
+  expect('두 번 실행해도 이전용 상품 수 유지', await productCount(), seedCount)
   expect('방문자에게 기존 상품 표시', await visitorSees('내일의 기억'), true)
   expect('기존 ID 상세 유지', await visitorDetail(STAR), '미니 야광 별 스티커 · 24매')
   expect('후기 연결 유지', await visitor.js(`document.querySelectorAll('.reviews li').length`), 3)
@@ -283,7 +284,7 @@ await scenario('상품 등록: 초안 → 미리보기 → 공개 → 수정 →
   await p.has('현재 상태: 초안')
   await p.click('.admin-form button', '초안 저장')
   await p.has('현재 상태: 초안')
-  expect('초안을 다시 저장해도 상품 7개', await productCount(), 7)
+  expect('초안을 다시 저장해도 한 개만 추가', await productCount(), seedCount + 1)
   await p.click('.admin-form button', '미리보기')
   await p.has('저장하지 않은 입력도 반영')
   expect('설명은 글자로만 표시', await p.js(`!window.hacked && !document.querySelector('.preview .manuscript img') && document.querySelector('.preview .manuscript').textContent.startsWith('<img')`), true)

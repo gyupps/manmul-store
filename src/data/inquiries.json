@@ -96,5 +96,38 @@
     "question": "지난번에 직접 만들어 보겠다고 했던 사람입니다. 씨앗은 잘 자라고 있어요^^ 물도 같은 날 주면 되나요?",
     "answer": "네, 처음 심으셨을 때처럼 달이 잘 보이는 밤에 주세요. 이후 작업 일정은 따로 보내드리겠습니다.",
     "answerBy": "달의여인"
+  },
+  {
+    "id": "catalog-fitting",
+    "productId": "paper-catalog",
+    "type": "상품 문의",
+    "authorId": "folded-corner",
+    "displayName": "접은모서리",
+    "date": "2024-10-07",
+    "question": "카탈로그에 나온 발음 교정구는 지금 안 파나요?",
+    "answerBy": "만물상점",
+    "answerDate": "2024-10-08",
+    "answer": "해당 상품은 판매가 종료되었습니다. 재입고 일정은 없습니다.",
+    "followUps": [
+      {
+        "authorId": "folded-corner",
+        "displayName": "접은모서리",
+        "date": "2024-10-14",
+        "body": "치과에갔더니정상이라고합니다,,,\n인륲.인류?.인류보여드렸는데.사람혀는 원래원래원래원래원래원래.하나하네요,,세세한.정보까진몰랐는데.드디어.연습할.수있겠어요,,,"
+      }
+    ]
+  },
+  {
+    "id": "catalog-weight",
+    "productId": "paper-catalog",
+    "type": "상품 문의",
+    "authorId": "brass-scoop",
+    "displayName": "놋되",
+    "catalogWordPage": 31,
+    "date": "2024-10-09",
+    "question": "원재료는 신선한가요? 그리고 옷이나 소지품들도 중량에 포함된건가요.",
+    "answerBy": "만물상점",
+    "answerDate": "2024-10-10",
+    "answer": "표기 중량에는 의복과 소지품이 포함되지 않습니다."
   }
 ]

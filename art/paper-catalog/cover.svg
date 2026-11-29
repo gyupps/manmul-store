@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" lang="ko">
+  <title>만물상점 종이 카탈로그 표지</title>
+  <image href="plates-original.png" x="-1024" y="-512" width="1536" height="1024"/>
+  <g fill="#3d3022" text-anchor="middle" transform="translate(246 189) rotate(-16)"
+     font-family="Batang, 바탕, AppleMyungjo, serif">
+    <text font-size="24" font-weight="bold" letter-spacing="2" y="-3">만물상점</text>
+    <text font-size="14" letter-spacing="1.5" y="20">종이 카탈로그</text>
+  </g>
+</svg>

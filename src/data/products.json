@@ -136,5 +136,18 @@
         "value": "달의여인 · 개인 판매품"
       }
     ]
+  },
+  {
+    "id": "paper-catalog",
+    "name": "만물상점 종이 카탈로그",
+    "categoryId": "tools",
+    "price": 8000,
+    "imagePath": "/images/catalog/cover.webp",
+    "summary": "이전 판매 목록과 사용 그림을 묶은 종이책입니다.",
+    "description": "판매를 마친 물건의 사용 그림과 주문 제작 목록을 함께 실었습니다. 여백의 필기와 뜯긴 자리는 입고 당시 상태로 남겨 두었습니다.\n\n주문 시 카탈로그 한 권을 보내드립니다.",
+    "specs": [
+      { "label": "구성", "value": "종이 카탈로그 1권" },
+      { "label": "발행처", "value": "만물상점" }
+    ]
   }
 ]

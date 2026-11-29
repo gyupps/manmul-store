@@ -245,3 +245,20 @@ firebase deploy --only hosting --project manmul-store --non-interactive 성공. 
 1차 리뷰의 테두리 없는 버튼 hover와 사양 줄높이 1.7을 수정했다. 모바일 WebKit에서 재현한 메뉴 토글 포커스 결함도 수정했다. Code Reviewer가 코드상의 차단 결함이 없으며 CSS가 인덱스와 빌드에 포함되어야 한다고 회신했다. git diff --exit-code 및 git show :src/styles/global.css로 일치 확인. git write-tree로 뽑은 소스에서 npm.cmd run build 통과(500kB 초과 청크 경고), 동일 앱 소스 npm.cmd run lint -- src 통과, node --test tests/lawOrder.test.mjs tests/dejaVu.test.mjs 16/16. 임시 브라우저 검사 check-common-ui.cjs로 1280px Edge·320px WebKit에서 상품·후기·문의·공지 읽기 배치, 가로 넘침, 키보드와 메뉴, 돌 회전, 검색 빈 결과 확인. 데스크톱에서는 버튼 hover·누름·비활성, 조회 로딩·오류·재시도를 추가 확인했다. 고객센터 모바일·리뷰 데스크톱 캡처도 확인했다. 실제 휴대전화와 200% 확대, 전체 E2E, 운영 계정 생성·주문은 미검증.
 
 firebase deploy --only hosting --project manmul-store --non-interactive 종료 코드 0. 66ec8aa에 대응하는 스테이징 빌드와 공개 홈·배포 파일 37/37의 바이트 일치. 운영 check-common-ui.cjs에서 Edge 1280px와 WebKit 320px 모두 통과. 실제 iPhone Chrome은 미검증.
+
+## 종이 카탈로그 로컬 검증
+
+- `npm.cmd run build` 타입 검사와 Vite 빌드 통과. 주 청크 500kB 초과 경고. `npm.cmd run lint` 종료 0, 기존 디자인 스킬의 미사용 변수 경고 2개. `git diff --check` 통과.
+- `node --test tests/paperCatalogRecords.test.mjs tests/dejaVu.test.mjs tests/lawOrder.test.mjs` 22/22. 교정구 원문과 시차, 식품의 면수, 후기·공지 원문, 실제 정렬, 연필 효과 조건·비활성화를 확인했다.
+- `node scripts/previewPaperCatalog.mjs --seed-only`로 기존 상품 보존 확인. 로컬 Firestore에서 상품 8개 중 카탈로그 1개. 원본 JSON의 이전 상품 7개·후기 26개·문의 14개·공지 3개 값과 순서를 대조했다.
+- Edge에서 검색 결과→상세, 표지, 다섯 면, 조판 경계, 문의와 식품 품명의 글리프 일치, 후기 정렬 3종과 공지 본문을 검증했다. 전체 및 모바일 캡처는 `art/paper-catalog/preview/`. 글자 없는 원화와 합성본을 육안 대조했고 최초 표지에서 물음표로 출력된 한글을 SVG 실제 글자로 고쳐 다시 확인했다.
+- 터치 WebKit 320px와 393px에서 접기·펼치기, 실제 확대와 폭 맞춤, 12→24→12면, 텍스트 보기, 닫기 및 Escape 포커스 복귀, 새로고침 초기화를 확인했다. 5면의 조판 경계·글리프 획과 가로 넘침을 검사했다. 처음 발견된 확대 버튼 포커스 복귀 결함은 수정 후 재검증했다.
+- Edge 390×844에서 기존 무명실의 후기 4개→반품 문의와 답변→1972년 공지, 하얀 머플러 문의·답변 열람 뒤 사진 변화와 후기 본문 유지, 별밭 배경을 확인했다.
+- 로컬 서버 담당자가 자신의 구현 영역을 제외하고 리더·기록·공개 문자열을 독립 검토했다. 차단 결함 0건, 카탈로그 테스트 재실행 5/5. 최종 WebP 6개는 빌드 사본과 해시가 일치했다. 로컬 서버에서 작가용 세계관 파일 요청은 HTTP 403이었다.
+- 실제 휴대전화, 스크린리더, 전체 주문 E2E와 Firestore 보안 규칙 전체 검사는 이번 범위에서 미검증. 이번 작업은 로컬 구현과 체험 확인까지 진행했다.
+
+17면 교체 후 `npm.cmd run build`와 `node --test tests/paperCatalogRecords.test.mjs` 5/5 통과. `node dist-ssr/check-paper-catalog.cjs`로 Edge 데스크톱과 모바일 에뮬레이션 캡처를 갱신하고 17면을 육안 확인했다. 실제 기기 검사는 미실시.
+
+버튼 이동·메모·48면 수정 후 npm.cmd run build 및 npm.cmd run lint -- src 통과, node --test tests/paperCatalogRecords.test.mjs 5/5. Edge에서 버튼의 실제 위치와 두 메모 원문을 검사하고 합성본을 확인했다. 320·393px 터치 WebKit에서 펼치기·접기·확대·포커스 복귀 통과. 실제 휴대전화 미검증.
+
+공개 전 독립 리뷰. Code Reviewer는 17면 삽화, 12·31면 원문, 48면 찢김, 320px WebKit 메뉴·포커스·문의 및 기존 반품 경로를 확인했다. 테스트 5/5, 페이지 예외 0. 마우스에서 확대 보기 글자색을 보완한 뒤 같은 리뷰어가 재검토했고 차단 결함은 없었다.

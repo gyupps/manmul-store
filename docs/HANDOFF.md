@@ -205,3 +205,13 @@ firebase.json, public/recover-entry.js, public/storefront-navigation.js, src/mai
 Paseo Code Reviewer가 독립 정적 검토와 재검토를 수행했다. Coordinator는 테두리 없는 버튼의 hover, 상품 사양의 줄높이, WebKit 메뉴 열기 후 Escape를 수정했다. 이전 검수본의 탭 복귀 처리와 폐기품 360° 뷰어·두 이미지를 포함한다. Hosting만 배포 대상으로 삼았다. 운영 회원 주문과 실제 iPhone Chrome은 이번 검사에서 미검증이다.
 
 운영 https://manmul-store.web.app/ 에 66ec8aa의 빌드가 공개됐다. Firebase Hosting만 배포했다. 운영 파일 37개 일치와 모바일·데스크톱 화면을 확인했다.
+
+## 종이 카탈로그 로컬 체험
+
+브랜치 `feat/paper-catalog`. 상품은 demo-manmul의 공개 상품으로 준비했다. `http://127.0.0.1:5177/#/product/paper-catalog`에서 바로 체험할 수 있다. 재시작 방법, 변경 파일, 조판 원본·합성본과 검토 대상은 [카탈로그 작업 기록](PAPER_CATALOG.md)에 정리했다. 리더·콘텐츠·에뮬레이터를 각 담당자가 작성했고 Coordinator가 이미지 제작, 통합 및 검수를 맡았다. 운영 배포와 원격 작업은 수행하지 않았다. 다음 단계는 작성자가 원고, 8,000원 가격, 31면 품명 표기와 여백 연출을 검토하는 것이다.
+
+17면의 원화는 `art/paper-catalog/mouth-original.png`, 상점용 이미지는 `public/images/catalog/mouth.webp`다. 내장 imagegen으로 빈 황동 받침 두 개, 고정 고리, 조절 나사만 조판용 원화에 그렸다. 이번 교체는 단독 작업이며 독립 리뷰는 생략했다.
+
+48면의 찢긴 부분에 맞춰 상품 설명과 얇은골판지의 포장 후기도 맞췄다. 로컬 demo-manmul 상품 설명과 미리보기를 갱신했다. 단독 수정으로 독립 리뷰는 진행하지 않았다.
+
+운영 대상은 manmul-store Hosting과 products/paper-catalog 상품 한 건이다. 확인한 카탈로그의 도구 분류와 8,000원을 배포값으로 사용한다. 해당 상품 ID가 이미 사용 중이면 다른 내용을 덮어쓰지 않는다.
