@@ -7,6 +7,9 @@ import { ScarfPhoto } from './ScarfPhoto'
 import { ScarfReply } from './ScarfReply'
 
 import { authorKey } from '../data/reviewOrder'
+import { useReviewInk } from '../store/useReviewInk'
+import { ReviewInk } from './ReviewInk'
+import { ReviewProductName } from './ReadingLabel'
 
 interface Props {
   items: Review[]
@@ -18,13 +21,14 @@ interface Props {
 
 export function ReviewList({ items, fullText = false, note, attachment }: Props) {
   const { products } = useCatalog()
+  const ink = useReviewInk(items.map(item => item.id).join('/'))
   if (items.length === 0) return <p className="empty">등록된 리뷰가 없습니다.</p>
   return (
-    <ul className="reviews">
+    <ul className="reviews" ref={ink}>
       {items.map((review) => (
         <li key={review.id} data-review-id={review.id} tabIndex={-1}>
           {review.archivedName ? <span>{review.archivedName}</span> : <a href={`#/product/${review.productId}`}>
-            {productName(products.find((product) => product.id === review.productId))}
+            <ReviewProductName id={review.productId} name={productName(products.find((product) => product.id === review.productId))} />
           </a>}
           {review.title && <h3>{review.title}</h3>}
           <p>
@@ -33,13 +37,13 @@ export function ReviewList({ items, fullText = false, note, attachment }: Props)
           </p>
           {review.verified && <small>구매 인증</small>}
           {review.id === 'scarf-photo' && <ScarfPhoto />}
-          {review.body && <p className={fullText ? 'manuscript' : 'review-body'}>{review.body}</p>}
+          {review.body && <p className={fullText ? 'manuscript' : 'review-body'}><ReviewInk text={review.body} /></p>}
           {attachment?.(review)}
           <p className="sub"><a href={'#/reviews/by/' + authorKey(review)}>{review.authorId && <img className="review-avatar" src="/images/story/thread-avatar.svg" alt="" />}{review.displayName}</a>{review.date && <> · <time dateTime={review.date}>{review.date}</time></>}{note?.reviewId === review.id && <> · <span className="memory-signal">{note.text}</span></>}</p>
           {review.followUp && <section className="review-reply" aria-label="추가 후기">
             <strong>추가 후기</strong>
             <p className="sub">{review.displayName} · <time dateTime={review.followUp.date}>{review.followUp.date}</time></p>
-            <p className={fullText ? 'manuscript' : 'review-body'}>{review.followUp.body}</p>
+            <p className={fullText ? 'manuscript' : 'review-body'}><ReviewInk text={review.followUp.body} /></p>
           </section>}
           {review.replies?.map((reply, index) => review.id === 'scarf-wait' ? <ScarfReply key={index} text={reply.body} label={reply.by} /> : (
             <p className="review-reply" key={index}>

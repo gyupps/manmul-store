@@ -28,7 +28,8 @@ const subscribe = (listener: () => void) => {
   return () => { listeners.delete(listener) }
 }
 
-export const useSession = () => useSyncExternalStore(subscribe, () => state)
+export const getSession = () => state
+export const useSession = () => useSyncExternalStore(subscribe, getSession)
 
 // 늦게 끝난 이전 확인 결과는 버린다.
 let sequence = 0

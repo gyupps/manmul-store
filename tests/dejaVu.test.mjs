@@ -9,12 +9,12 @@ const shown = { type: 'card-shown' }
 const go = (from, to) => ({ type: 'navigate', from, to })
 const run = (...events) => events.reduce((state, event) => transition(state, event, P), initialState)
 
-test('후기를 보고 목록으로 돌아와 다시 열면 한 번만 진행하고 끝난다', () => {
+test('처음 카드에 표시한 후기 ID는 상세 재방문과 다음 목록에서도 유지된다', () => {
   assert.equal(run(seen).phase, 'seen')
   assert.equal(run(seen, go(P, '/products')).phase, 'marked')
-  assert.equal(run(seen, go(P, '/products'), shown, go('/products', P)).phase, 'revisit')
+  assert.equal(run(seen, go(P, '/products'), shown, go('/products', P)).phase, 'remembered')
   const done = run(seen, go(P, '/products'), shown, go('/products', P), go(P, '/products'))
-  assert.equal(done.phase, 'done')
+  assert.deepEqual(done, { phase: 'remembered', reviewId: 'r2' })
   assert.equal(transition(done, seen, P), done)
 })
 
@@ -32,9 +32,9 @@ test('상세에서 목록이 아닌 곳으로 가면 취소한다', () => {
   }
 })
 
-test('문구가 보인 뒤 필터·정렬·검색·다른 상품·홈으로 가면 정상으로 돌아간다', () => {
+test('표시된 문구는 필터·정렬·검색·다른 상품·홈 이동에도 남는다', () => {
   for (const to of ['/products?sort=name', '/products?category=food', '/products?q=x', '/product/gods-discard', '/']) {
-    assert.equal(run(seen, go(P, '/products'), shown, go('/products', to)).phase, 'done', to)
+    assert.equal(run(seen, go(P, '/products'), shown, go('/products', to)).phase, 'remembered', to)
   }
 })
 

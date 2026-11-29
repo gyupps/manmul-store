@@ -4,10 +4,17 @@ const inscriptions = {
   payment: [1, 13, 4, 10],
 } as const
 
-type GlyphProps = { word: keyof typeof inscriptions } | { ids: readonly number[] }
+function encode(text: string) {
+  return Array.from(text.replace(/\s+/g, ''), char => {
+    const code = char.codePointAt(0)!
+    return (code ^ (code >>> 4) ^ (code >>> 8)) & 15
+  })
+}
+
+type GlyphProps = { word: keyof typeof inscriptions } | { text: string }
 
 export function StoreGlyphs(props: GlyphProps) {
-  const ids = 'ids' in props ? props.ids : inscriptions[props.word]
+  const ids = 'text' in props ? encode(props.text) : inscriptions[props.word]
   return <svg className="store-glyphs" aria-hidden="true" viewBox={`0 0 ${ids.length * 17} 17`}
     style={{ width: `${ids.length * .93}em` }} fill="none" stroke="currentColor" strokeWidth="1.1"
     strokeLinecap="round" strokeLinejoin="round">

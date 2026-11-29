@@ -1,6 +1,18 @@
 .store-glyphs { display: inline-block; height: 1em; max-width: 100%; vertical-align: -.12em; }
 .sticker-reading { position: relative; width: fit-content; max-width: 100%; }
 .inscribed-amount { position: relative; display: inline-block; }
+.catalog-script .inscribed-amount, [data-ink-word] .inscribed-amount { max-width: 100%; }
+.catalog-script .store-glyphs, [data-ink-word] .store-glyphs { position: absolute; left: 0; top: 50%; transform: translateY(-50%); color: #ff646b; filter: drop-shadow(0 0 2px #ef323e); pointer-events: none; }
+.catalog-script .sticker-original, [data-ink] .sticker-original { opacity: 0; }
+[data-ink-word]:not([data-ink]) .store-glyphs { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-script[style] .inscribed-amount, .catalog-script[style] del { animation-delay: inherit; }
+  .catalog-script[style] .sticker-original { animation: shelf-original 180ms steps(1,end) backwards; animation-delay: inherit; }
+  .catalog-script[style] .store-glyphs { animation: shelf-glyph 180ms steps(1,end) backwards; animation-delay: inherit; }
+  [data-ink] .store-glyphs { animation: shelf-glyph 220ms steps(1,end); }
+  @keyframes shelf-original { from { opacity: 1; } 65% { opacity: .5; } }
+  @keyframes shelf-glyph { from { opacity: 0; } 65% { opacity: .7; transform: translate(1px,-48%) skewX(-6deg); } }
+}
 .sticker-reading .store-glyphs { position: absolute; left: 0; top: 50%; transform: translateY(-50%); opacity: 0; color: #ff646b; filter: drop-shadow(0 0 2px #ef323e) drop-shadow(0 0 5px #dd182a88); }
 .sticker-reading:is([data-phase="translating"],[data-phase="settled"]) .sticker-original { opacity: 0; }
 .sticker-reading:is([data-phase="translating"],[data-phase="settled"]) .store-glyphs { opacity: 1; }

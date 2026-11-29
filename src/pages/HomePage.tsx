@@ -8,6 +8,9 @@ import bestReviewIds from '../data/bestReviewIds.json'
 import '../styles/home.css'
 import { notices, rankedProducts, reviews } from '../data'
 import { useCatalog } from '../store/catalog'
+import { useReviewInk } from '../store/useReviewInk'
+import { ReviewInk } from '../components/ReviewInk'
+import { ReviewProductName } from '../components/ReadingLabel'
 
 export function HomePage() {
   const { status, products } = useCatalog()
@@ -21,6 +24,7 @@ export function HomePage() {
     return review && product ? [{ review, product }] : []
   })
 
+  const ink = useReviewInk(bestReviews.map(({ review }) => review.id).join('/'))
   return (
     <>
       <h1 className="visually-hidden">{brand.nameKo} 홈</h1>
@@ -46,14 +50,14 @@ export function HomePage() {
       </section>
       <section className="section">
         <h2 id="home-reviews" tabIndex={-1}>BEST 리뷰</h2>
-        {ready && (bestReviews.length ? <ul className="reviews home-reviews">
+        {ready && (bestReviews.length ? <ul className="reviews home-reviews" ref={ink}>
           {bestReviews.map(({ review, product }) => <li key={review.id}>
-              <a href={'#/product/' + product.id}>{product.name}</a>
+              <a href={'#/product/' + product.id}><ReviewProductName id={product.id} name={product.name ?? ''} /></a>
               <p><span aria-hidden="true">{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)} {review.rating.toFixed(1)}</span>
                 <span className="visually-hidden">별점 5점 만점에 {review.rating}점</span>{review.verified && ' · 구매 인증'}</p>
               <a className="home-review-detail" href={`#/product/${product.id}?review=${encodeURIComponent(review.id)}`}>
                 {review.title && <strong>{review.title}</strong>}
-                {review.body && <span className="review-body">{review.body}</span>}
+                {review.body && <span className="review-body"><ReviewInk text={review.body} /></span>}
                 {review.title || review.body ? <span className="visually-hidden">리뷰 더보기</span> : '리뷰 더보기'}
               </a>
               <p className="sub"><a href={'#/reviews/by/' + authorKey(review)}>{review.displayName}</a>{review.date && <> · <time dateTime={review.date}>{review.date}</time></>}</p>

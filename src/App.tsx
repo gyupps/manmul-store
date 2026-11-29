@@ -16,6 +16,7 @@ import { OrdersPage } from './pages/OrdersPage'
 import { ReviewPage, InquiryPage } from './pages/ReviewPages'
 import { useRoute } from './router'
 import { useCatalog } from './store/catalog'
+import { ReadingContext, useReadingRoute } from './store/readingHistory'
 
 const pageTitles: Record<string, string> = {
   '/products': '상품 목록',
@@ -34,8 +35,9 @@ function App() {
   const previousPath = useRef(path)
   const productId = path.startsWith('/product/') ? path.slice('/product/'.length) : null
 
-  const { products } = useCatalog()
+  const { products, status } = useCatalog()
   const product = products.find((item) => item.id === productId)
+  const reading = useReadingRoute(path, product?.id, status === 'ready')
   const title = product ? productName(product) : path.startsWith('/admin') ? '상품 관리' : path.startsWith('/orders/') ? '주문 상세' : pageTitles[path]
 
   useEffect(() => {
@@ -86,7 +88,9 @@ function App() {
       </button>
       <LoginMarquee />
       <Header path={path} category={params.get('category') ?? ''} query={params.get('q') ?? ''} sort={params.get('sort') ?? ''} />
-      <main className="container" ref={mainRef} tabIndex={-1}>{page()}</main>
+      <ReadingContext.Provider value={reading}>
+        <main className="container" ref={mainRef} tabIndex={-1}>{page()}</main>
+      </ReadingContext.Provider>
       <Footer />
     </>
   )

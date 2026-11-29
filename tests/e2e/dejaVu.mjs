@@ -6,10 +6,11 @@ export async function dejaVuScenarios({ p, MEMORY, STAR, expect, scenario, logou
   const META = '내일 다시 읽은 후기'
   const hasCard = () => p.js(`document.body.innerText.includes('${CARD}')`)
   const hasMeta = () => p.js(`document.body.innerText.includes('${META}')`)
-  // 새로고침으로 탭 메모리를 비우고 시작한다.
+  // 독립 시나리오마다 이 연출의 로컬 표식만 초기화한다.
   const fresh = async (hash = '#/products', height = 900) => {
     await p.send('Emulation.setDeviceMetricsOverride', { width: 1280, height, mobile: false, deviceScaleFactor: 1 })
     await p.go(hash)
+    await p.js("Object.keys(localStorage).filter(k => k.startsWith('manmul:reading:v1:') && k.endsWith('/memory')).forEach(k => localStorage.removeItem(k))")
     await p.reload()
   }
   const list = async () => {
@@ -35,7 +36,7 @@ export async function dejaVuScenarios({ p, MEMORY, STAR, expect, scenario, logou
     await sleep(600)
   }
 
-  await scenario('시간 착오: 후기를 본 뒤 목록 → 재방문 → 정상화', async () => {
+  await scenario('시간 착오: 후기를 본 뒤 목록 → 재방문 → 유지', async () => {
     await fresh()
     await list()
     expect('최초 방문에는 없음', (await hasCard()) || (await hasMeta()), false)
@@ -52,12 +53,12 @@ export async function dejaVuScenarios({ p, MEMORY, STAR, expect, scenario, logou
     await sleep(500)
     expect('머무는 동안 유지', await hasMeta(), true)
     await back()
-    expect('다음 목록은 정상', await hasCard(), false)
+    expect('다음 목록에도 표시', await hasCard(), true)
     await openFromList()
     await readReviews()
-    expect('다음 상세는 정상', await hasMeta(), false)
+    expect('다음 상세에도 표시', await hasMeta(), true)
     await back()
-    expect('같은 탭에서 반복되지 않음', await hasCard(), false)
+    expect('같은 탭에서 계속 표시', await hasCard(), true)
   })
 
   await scenario('시간 착오: 브라우저 뒤로 가기', async () => {
@@ -71,10 +72,10 @@ export async function dejaVuScenarios({ p, MEMORY, STAR, expect, scenario, logou
     expect('재방문 표시', await hasMeta(), true)
     await browserBack()
     await list()
-    expect('다시 뒤로 가면 정상', await hasCard(), false)
+    expect('다시 뒤로 가도 표시', await hasCard(), true)
     await p.js('history.forward()')
     await sleep(600)
-    expect('앞으로 가도 정상', await hasMeta(), false)
+    expect('앞으로 가도 표시', await hasMeta(), true)
   })
 
   await scenario('시간 착오: 후기가 처음부터 화면에 보이는 경우', async () => {
@@ -115,9 +116,9 @@ export async function dejaVuScenarios({ p, MEMORY, STAR, expect, scenario, logou
     await back()
     expect('표시됨', await hasCard(), true)
     await p.choose('.list-toolbar select', 'price-asc')
-    expect('정렬을 바꾸면 정상', await hasCard(), false)
+    expect('정렬을 바꿔도 표시', await hasCard(), true)
     await openFromList()
-    expect('정렬 뒤 재방문은 정상 후기', await hasMeta(), false)
+    expect('정렬 뒤 재방문 후기에도 표시', await hasMeta(), true)
   })
 
   await scenario('시간 착오: 바로 구매와 관리자 미리보기', async () => {
@@ -141,18 +142,15 @@ export async function dejaVuScenarios({ p, MEMORY, STAR, expect, scenario, logou
     await logout()
   })
 
-  await scenario('시간 착오: 저장하지 않음', async () => {
+  await scenario('시간 착오: 새로고침 후에도 유지', async () => {
     await fresh()
-    const snapshot = () => p.js('JSON.stringify([localStorage, sessionStorage])')
-    const before = await snapshot()
     await openFromList()
     await readReviews()
     await back()
     expect('표시됨', await hasCard(), true)
-    expect('브라우저 저장소 변화 없음', await snapshot(), before)
     await p.reload()
     await list()
-    expect('새로고침하면 초기화', await hasCard(), false)
+    expect('새로고침해도 카드에 표시', await hasCard(), true)
     await p.send('Emulation.clearDeviceMetricsOverride')
   })
 }

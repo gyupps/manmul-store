@@ -558,6 +558,29 @@ await dejaVuScenarios({ p, MEMORY, STAR, expect, scenario, logout, account, admi
 
 await lawOrderScenarios({ p, main, MEMORY, expect, scenario, logout, account, openMailLink, add, documents, asConsole })
 
+await scenario('여섯 상품을 열람한 계정의 진열 표기', async () => {
+  await p.go('#/account')
+  if (await p.js("!!document.querySelector('main .actions')")) await logout()
+  await account(p, 'signup', `reading-${Date.now()}@example.com`)
+  await p.go('#/products')
+  const links = await p.js("Array.from(document.querySelectorAll('a.card'), a => a.getAttribute('href')).slice(0, 6)")
+  expect('서로 다른 공개 상품 여섯 개 준비', new Set(links).size, 6)
+  const converted = () => p.js("document.querySelectorAll('a.card .card-name.catalog-script').length")
+  for (const hash of links.slice(0, 5)) await p.go(hash)
+  await p.reload()
+  await p.go('#/products')
+  expect('같은 상품 새로고침은 여섯 번째로 세지 않음', await converted(), 0)
+  await p.go(links[5])
+  expect('여섯 번째 상품에서는 후기가 그대로', await p.js("document.querySelectorAll('[data-ink-word]').length"), 0)
+  await p.go('#/products')
+  await p.reload()
+  await p.wait("!!document.querySelector('a.card .catalog-script')", '새로고침 뒤 진열 표기')
+  expect('모든 카드에 외계어 이름과 가격', await p.js("Array.from(document.querySelectorAll('a.card')).every(a => a.querySelector('.card-name use') && a.querySelector('strong use'))"), true)
+  await logout()
+  await p.go('#/products')
+  expect('로그아웃한 방문자에게 남지 않음', await converted(), 0)
+})
+
 await closeAll()
 server.close()
 try { rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }) } catch { console.log(`임시 폴더를 지우지 못했습니다: ${work}`) }

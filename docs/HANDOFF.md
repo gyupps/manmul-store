@@ -346,3 +346,5 @@ ProductView와 ProductInscription에서 미번역 접속지의 상품별 재진�
 1773 레코드의 요약은 ‘1773년 음반 1매 · 최고의 숙면을 보장합니다.’이며, 상품 정보는 ‘수면에 드셨습니까? 행복의 저편으로 오신 것을 환영합니다.’로 끝난다. 원본과 로컬 상품 문서에 반영했다.
 
 5711099를 manmul-store Hosting에 배포하고 운영 products/record-1773 한 건을 신규 등록했다. 공개 주소는 https://manmul-store.web.app/#/product/record-1773 이다.
+
+상품 열람 효과는 src/store/readingHistory.ts에서 공개 상품 ID 여섯 개를 계정별로 집계하고 여섯 번째 상세를 벗어나면 활성화한다. src/components/ReadingLabel.tsx와 StoreGlyphs가 카드·상세·후기 표기를 공유한다. 후기 선택 어휘는 ReviewInk.tsx, 화면 내 단어 순서와 노출 시간은 src/store/useReviewInk.ts에서 조정한다. 일반 계정의 후기 글자는 잠시 뒤 돌아오며 미번역 계정이 본 어휘는 남는다. 진행 상태는 브라우저 localStorage의 manmul:reading:v1: 아래에서 UID별로 분리한다. 비회원은 여섯 상품 연출 대상에서 제외하고 시간 착오 표식만 별도로 보관한다. 기기 간 동기화는 제공하지 않는다. 로컬 에뮬레이터와 5177 개발 서버에서 체험 가능하다.

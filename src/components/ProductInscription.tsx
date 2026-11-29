@@ -1,29 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { formatPrice, productName } from '../data'
+import { productName } from '../data'
 import type { Product } from '../types'
 import { Price } from './Price'
-import { StoreGlyphs } from './StoreGlyphs'
+import { ReadingLabel, InscribedPrice } from './ReadingLabel'
 import '../styles/stickerInscription.css'
 
-function encode(text: string) {
-  return Array.from(text.replace(/\s+/g, ''), char => {
-    const code = char.codePointAt(0)!
-    return (code ^ (code >>> 4) ^ (code >>> 8)) & 15
-  })
-}
-
-function renderAmount(amount: Product['price']) {
-  const label = formatPrice(amount)
-  return <span className="inscribed-amount">
-    <span className="sticker-original">{label}</span>
-    {amount === 6900 ? <StoreGlyphs word="price" /> : <StoreGlyphs ids={encode(label)} />}
-  </span>
-}
-
-export function ProductInscription({ product }: { product: Product }) {
+export function ProductInscription({ product, replay = true }: { product: Product; replay?: boolean }) {
   const [phase, setPhase] = useState('plain')
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
+    if (!replay) return
     const timers: number[] = []
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return
@@ -34,14 +20,14 @@ export function ProductInscription({ product }: { product: Product }) {
     })
     observer.observe(heading.current!)
     return () => { observer.disconnect(); timers.forEach(clearTimeout) }
-  }, [])
+  }, [replay])
+  const display = replay ? phase : 'settled'
   return <>
-    <h1 ref={heading} className="sticker-reading" data-phase={phase}>
-      <span className="sticker-original">{productName(product)}</span>
-      {product.id === 'mini-glow-star-stickers' ? <StoreGlyphs word="sticker" /> : <StoreGlyphs ids={encode(productName(product))} />}
+    <h1 ref={heading} className="sticker-reading" data-phase={display}>
+      <ReadingLabel text={productName(product)} word={product.id === 'mini-glow-star-stickers' ? 'sticker' : undefined} />
     </h1>
-    <p className="price sticker-reading" data-phase={phase}>
-      <Price product={product} renderAmount={renderAmount} />
+    <p className="price sticker-reading" data-phase={display}>
+      <Price product={product} renderAmount={amount => <InscribedPrice amount={amount} />} />
     </p>
   </>
 }
