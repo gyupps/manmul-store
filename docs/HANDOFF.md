@@ -215,3 +215,5 @@ Paseo Code Reviewer가 독립 정적 검토와 재검토를 수행했다. Coordi
 48면의 찢긴 부분에 맞춰 상품 설명과 얇은골판지의 포장 후기도 맞췄다. 로컬 demo-manmul 상품 설명과 미리보기를 갱신했다. 단독 수정으로 독립 리뷰는 진행하지 않았다.
 
 운영 대상은 manmul-store Hosting과 products/paper-catalog 상품 한 건이다. 확인한 카탈로그의 도구 분류와 8,000원을 배포값으로 사용한다. 해당 상품 ID가 이미 사용 중이면 다른 내용을 덮어쓰지 않는다.
+
+공개 주소 https://manmul-store.web.app/#/product/paper-catalog 에서 열람 가능하다. 운영 Firestore에 누락된 products/paper-catalog 한 건을 이름·필드 대조 후 8,000원, 도구, 공개 상태로 등록했다. 배포는 Hosting으로 한정했다.

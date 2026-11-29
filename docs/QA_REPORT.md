@@ -262,3 +262,5 @@ firebase deploy --only hosting --project manmul-store --non-interactive 종료 �
 버튼 이동·메모·48면 수정 후 npm.cmd run build 및 npm.cmd run lint -- src 통과, node --test tests/paperCatalogRecords.test.mjs 5/5. Edge에서 버튼의 실제 위치와 두 메모 원문을 검사하고 합성본을 확인했다. 320·393px 터치 WebKit에서 펼치기·접기·확대·포커스 복귀 통과. 실제 휴대전화 미검증.
 
 공개 전 독립 리뷰. Code Reviewer는 17면 삽화, 12·31면 원문, 48면 찢김, 320px WebKit 메뉴·포커스·문의 및 기존 반품 경로를 확인했다. 테스트 5/5, 페이지 예외 0. 마우스에서 확대 보기 글자색을 보완한 뒤 같은 리뷰어가 재검토했고 차단 결함은 없었다.
+
+운영 배포 검증. 리뷰어의 hover 보완이 포함된 Git 트리 4b5c46d에서 빌드하고 01c98ed로 커밋했다. 타입 검사와 빌드 통과(주 청크 500kB 경고), 단위 테스트 21/21. 격리 폴더는 기본 린트 탐색에서 제외되어 동일한 앱·스크립트·카탈로그 테스트 파일을 루트에서 명시해 린트를 통과했다. Firebase Hosting 공개 파일 43/43 SHA-256 일치. 공개 Edge 비회원 1360px·390px에서 상품 검색, 금액, 펼침 위치, 12·31면 원고, 17면 확대, 48면, 후기·문의·공지를 확인했다. 마우스 hover도 확인했다. 실물 휴대전화와 운영 주문은 미검증이다.
