@@ -203,3 +203,5 @@ firebase.json, public/recover-entry.js, public/storefront-navigation.js, src/mai
 ## 공통 UI 독립 리뷰 및 운영 반영
 
 Paseo Code Reviewer가 독립 정적 검토와 재검토를 수행했다. Coordinator는 테두리 없는 버튼의 hover, 상품 사양의 줄높이, WebKit 메뉴 열기 후 Escape를 수정했다. 이전 검수본의 탭 복귀 처리와 폐기품 360° 뷰어·두 이미지를 포함한다. Hosting만 배포 대상으로 삼았다. 운영 회원 주문과 실제 iPhone Chrome은 이번 검사에서 미검증이다.
+
+운영 https://manmul-store.web.app/ 에 66ec8aa의 빌드가 공개됐다. Firebase Hosting만 배포했다. 운영 파일 37개 일치와 모바일·데스크톱 화면을 확인했다.

@@ -243,3 +243,5 @@ firebase deploy --only hosting --project manmul-store --non-interactive 성공. 
 ## 공통 UI 독립 리뷰 및 운영 반영
 
 1차 리뷰의 테두리 없는 버튼 hover와 사양 줄높이 1.7을 수정했다. 모바일 WebKit에서 재현한 메뉴 토글 포커스 결함도 수정했다. Code Reviewer가 코드상의 차단 결함이 없으며 CSS가 인덱스와 빌드에 포함되어야 한다고 회신했다. git diff --exit-code 및 git show :src/styles/global.css로 일치 확인. git write-tree로 뽑은 소스에서 npm.cmd run build 통과(500kB 초과 청크 경고), 동일 앱 소스 npm.cmd run lint -- src 통과, node --test tests/lawOrder.test.mjs tests/dejaVu.test.mjs 16/16. 임시 브라우저 검사 check-common-ui.cjs로 1280px Edge·320px WebKit에서 상품·후기·문의·공지 읽기 배치, 가로 넘침, 키보드와 메뉴, 돌 회전, 검색 빈 결과 확인. 데스크톱에서는 버튼 hover·누름·비활성, 조회 로딩·오류·재시도를 추가 확인했다. 고객센터 모바일·리뷰 데스크톱 캡처도 확인했다. 실제 휴대전화와 200% 확대, 전체 E2E, 운영 계정 생성·주문은 미검증.
+
+firebase deploy --only hosting --project manmul-store --non-interactive 종료 코드 0. 66ec8aa에 대응하는 스테이징 빌드와 공개 홈·배포 파일 37/37의 바이트 일치. 운영 check-common-ui.cjs에서 Edge 1280px와 WebKit 320px 모두 통과. 실제 iPhone Chrome은 미검증.
